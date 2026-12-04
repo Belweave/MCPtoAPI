@@ -8,6 +8,7 @@ import { Clock, Console, DateTime, Effect, FileSystem, Layer, Option } from "eff
 import { Digest } from "effect/crypto";
 import { Argument, Command, Flag } from "effect/cli";
 import { createServer, type Server } from "node:http";
+import { readFileSync } from "node:fs";
 import { Readable } from "node:stream";
 import { deleteAuth, fail, readAuth, readDeployment, requireAuth, writeAuth, writeDeployment } from "./config.ts";
 import { formPost, httpJson } from "./http.ts";
@@ -16,6 +17,11 @@ const asRecord = (value: unknown): Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : {};
 const asArray = (value: unknown): ReadonlyArray<unknown> => Array.isArray(value) ? value : [];
 const text = (value: unknown) => typeof value === "string" ? value : undefined;
+
+const packageVersion = () => {
+  const manifest = asRecord(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")));
+  return typeof manifest.version === "string" ? manifest.version : "0.0.0";
+};
 
 const normalizeServer = (value: string) => value.replace(/\/+$/u, "");
 const loopbackHosts = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
@@ -422,7 +428,7 @@ export const normalizeArgv = (argv: ReadonlyArray<string>): ReadonlyArray<string
 };
 
 export const runCli = (argv: ReadonlyArray<string>) =>
-  Command.runWith(mcptoapi, { version: "0.0.0" })(normalizeArgv(argv)).pipe(
+  Command.runWith(mcptoapi, { version: packageVersion() })(normalizeArgv(argv)).pipe(
     Effect.scoped,
     Effect.provide(Layer.mergeAll(NodeServices.layer, McpUpstreamStdioLive)),
   );
