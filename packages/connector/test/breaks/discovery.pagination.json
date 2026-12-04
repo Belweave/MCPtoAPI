@@ -1,0 +1,1 @@
+{ "fails": "paginates discovery lists completely", "why": "Stopping after the first page silently truncates capability discovery for paginated servers." }

@@ -1,0 +1,1 @@
+{ "fails": "maps HTTP 401 to AuthRequired preserving resource_metadata", "why": "Dropping the RFC 9728 resource metadata link prevents callers from starting the correct OAuth flow." }
