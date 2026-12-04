@@ -5,7 +5,6 @@ import { NodeHttpServer } from "@effect/platform-node";
 import { PgClient } from "@effect/sql-pg";
 import { McpUpstreamStdioLive } from "@mcptoapi/connector";
 import {
-  BootstrapAuthnLive,
   ControlConfig,
   ControlCryptoLive,
   ControlHttpApiLive,
@@ -19,6 +18,7 @@ import { HttpRouter, HttpServer, HttpServerResponse } from "effect/http";
 import type { SqlClient, SqlError as SqlErrorModule } from "effect/sql";
 import type { SelfHostConfig } from "./config.ts";
 import { SelfHostRateLimiterLive } from "./rate-limit.ts";
+import { DeviceRoutesLive, SelfHostAuthnLive } from "./device.ts";
 import { selfHostTryRouteLayer, TryJobRunnerLive } from "./try.ts";
 
 const health = HttpServerResponse.jsonUnsafe({ ok: true, mode: "self-host" });
@@ -38,17 +38,23 @@ export const makeAppLayer = (config: SelfHostConfig) =>
         ? "mtah1|hmac-sha384|invalid"
         : yield* hashAdminToken(config.rootKey, config.adminToken).pipe(Effect.orDie);
       const rootKeyLayer = Layer.succeed(VaultRootKey, config.rootKey);
+      const database = databaseLayer(config);
       const stores = ControlStoresLive.pipe(
-        Layer.provide(databaseLayer(config)),
+        Layer.provide(database),
         Layer.provide(rootKeyLayer),
       );
-      const authn = BootstrapAuthnLive.pipe(
-        Layer.provide(rootKeyLayer),
-        Layer.provide(Layer.succeed(ControlConfig, { adminTokenHash })),
+      const authn = SelfHostAuthnLive.pipe(
+        Layer.provide(Layer.mergeAll(
+          database,
+          rootKeyLayer,
+          Layer.succeed(ControlConfig, { adminTokenHash }),
+        )),
       );
       const services = Layer.mergeAll(
         stores,
         authn,
+        database,
+        rootKeyLayer,
         McpUpstreamStdioLive,
         SelfHostRateLimiterLive,
         ControlCryptoLive,
@@ -64,9 +70,10 @@ export const makeAppLayer = (config: SelfHostConfig) =>
         HttpRouter.add("GET", "/health", health),
         selfHostTryRouteLayer({ trustProxy: config.trustProxy, allowPrivate: config.tryAllowPrivate }),
         ControlHttpApiLive,
+        DeviceRoutesLive,
         GatewayLive,
       ).pipe(
-        Layer.provide(services),
+        Layer.provideMerge(services),
         Layer.provide(HttpServer.layerServices),
       );
     }).pipe(Effect.provide(ControlCryptoLive)),

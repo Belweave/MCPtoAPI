@@ -3,5 +3,6 @@
  */
 export * from "./app.ts";
 export * from "./config.ts";
+export * from "./device.ts";
 export * from "./rate-limit.ts";
 export * from "./try.ts";
