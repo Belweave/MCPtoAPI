@@ -45,7 +45,7 @@ function ldObjects(head: ReturnType<typeof pageHead>) {
 describe('site SEO, AEO and AI surfaces', () => {
   beforeAll(() => {
     execFileSync(process.execPath, [join(siteDir, 'node_modules/vite/bin/vite.js'), 'build'], { cwd: siteDir, stdio: 'pipe' });
-  });
+  }, 180_000);
 
   it('sends noindex headers, meta and robots directives by default', () => {
     expect(pageHeaders(false)['X-Robots-Tag']).toBe('noindex, nofollow');

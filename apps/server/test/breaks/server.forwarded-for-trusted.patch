@@ -1,0 +1,13 @@
+diff --git a/apps/server/src/try.ts b/apps/server/src/try.ts
+index fb7b140..9f2446d 100644
+--- a/apps/server/src/try.ts
++++ b/apps/server/src/try.ts
+@@ -55,7 +55,7 @@ export interface TryRouteOptions {
+ }
+ 
+ const clientAddress = (request: HttpServerRequest.HttpServerRequest, options: TryRouteOptions) =>
+-  (options.trustProxy ? request.headers["x-forwarded-for"]?.split(",")[0]?.trim() : undefined) ??
++  request.headers["x-forwarded-for"]?.split(",")[0]?.trim() ??
+     request.remoteAddress.pipe(Option.getOrElse(() => "unknown"));
+ 
+ const ipv4Private = (address: string) => {

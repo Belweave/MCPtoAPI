@@ -67,6 +67,7 @@ export const ProjectServer = Schema.Struct({
   slug: Slug,
   url: Schema.String,
   transport: Schema.optionalKey(Transport),
+  command: Schema.optionalKey(Schema.NonEmptyArray(Schema.String)),
   snapshotDigest: Schema.String,
   credentialMode: CredentialMode,
   createdAt: Schema.Int,
@@ -78,6 +79,7 @@ export const AttachProjectServerInput = Schema.Struct({
   slug: Slug,
   url: Schema.String,
   transport: Schema.optionalKey(Transport),
+  command: Schema.optionalKey(Schema.NonEmptyArray(Schema.String)),
   snapshotDigest: Schema.String,
   credentialMode: CredentialMode,
 });
@@ -86,6 +88,7 @@ export type AttachProjectServerInput = typeof AttachProjectServerInput.Type;
 export const UpdateProjectServerInput = Schema.Struct({
   url: Schema.optionalKey(Schema.String),
   transport: Schema.optionalKey(Transport),
+  command: Schema.optionalKey(Schema.NonEmptyArray(Schema.String)),
   snapshotDigest: Schema.optionalKey(Schema.String),
   credentialMode: Schema.optionalKey(CredentialMode),
 });
