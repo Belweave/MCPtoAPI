@@ -3,8 +3,29 @@ import { useState } from 'react';
 type DemoState =
   | { status: 'idle' }
   | { status: 'loading' }
-  | { status: 'success'; body: unknown }
+  | { status: 'success'; body: TryResult }
   | { status: 'error'; message: string };
+
+interface TryResult {
+  readonly project: string;
+  readonly server: string;
+  readonly tools: number;
+  readonly resources: number;
+  readonly prompts: number;
+  readonly apiKey: string;
+  readonly baseUrl: string;
+  readonly openapi: string;
+  readonly docs: string;
+  readonly expiresAt: string;
+  readonly firstTool?: string;
+}
+
+const exampleServer = 'https://mcp.deepwiki.com/mcp';
+
+const curlFor = (result: TryResult): string =>
+  result.firstTool === undefined
+    ? `curl ${result.openapi}`
+    : `curl -X POST ${result.baseUrl}/v1/${result.server}/${result.firstTool} \\\n  -H "Authorization: Bearer ${result.apiKey}" \\\n  -H "content-type: application/json" \\\n  -d '{}'`;
 
 const apiBase = (): string | undefined => {
   const value = (import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env?.VITE_API_BASE;
@@ -25,28 +46,40 @@ export function DemoIsland() {
     );
   }
 
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!url.trim()) return;
+  async function compile(target: string) {
+    if (!target.trim()) return;
     setState({ status: 'loading' });
     try {
       const response = await fetch(`${base}/v1/try`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ url: url.trim() }),
+        body: JSON.stringify({ url: target.trim() }),
       });
       const body: unknown = await response.json().catch(() => null);
       if (!response.ok) {
         setState({
           status: 'error',
-          message: typeof body === 'object' && body && 'title' in body ? String(body.title) : `HTTP ${response.status}`,
+          message:
+            typeof body === 'object' && body && 'title' in body
+              ? `${String(body.title)}${'detail' in body && body.detail ? `: ${String(body.detail)}` : ''}`
+              : `HTTP ${response.status}`,
         });
         return;
       }
-      setState({ status: 'success', body });
+      setState({ status: 'success', body: body as TryResult });
     } catch (error) {
       setState({ status: 'error', message: error instanceof Error ? error.message : 'Network request failed' });
     }
+  }
+
+  function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void compile(url);
+  }
+
+  function tryExample() {
+    setUrl(exampleServer);
+    void compile(exampleServer);
   }
 
   return (
@@ -74,12 +107,49 @@ export function DemoIsland() {
       </form>
       <div aria-live="polite" className="mt-3 min-h-6 text-sm">
         {state.status === 'error' && <p className="text-red-600 dark:text-red-400">{state.message}</p>}
-        {state.status === 'success' && (
-          <pre className="max-h-64 overflow-auto rounded-lg bg-black p-3 text-xs text-green-300">
-            {JSON.stringify(state.body, null, 2)}
-          </pre>
+        {state.status === 'idle' && (
+          <p className="text-fd-muted-foreground">
+            Paste a public MCP server URL, or{' '}
+            <button type="button" onClick={tryExample} className="font-medium text-fd-primary underline underline-offset-4">
+              try DeepWiki's
+            </button>
+            .
+          </p>
         )}
+        {state.status === 'success' && <TryResultCard result={state.body} />}
       </div>
+    </div>
+  );
+}
+
+function TryResultCard({ result }: { result: TryResult }) {
+  const counts = [
+    `${result.tools} tool${result.tools === 1 ? '' : 's'}`,
+    result.resources > 0 ? `${result.resources} resources` : undefined,
+    result.prompts > 0 ? `${result.prompts} prompts` : undefined,
+  ].filter(Boolean);
+  return (
+    <div className="space-y-3 rounded-xl border border-fd-border bg-fd-card p-4">
+      <p>
+        <strong className="font-semibold">{result.server}</strong> is now a REST API with {counts.join(', ')}. This
+        project and key expire at {new Date(result.expiresAt).toLocaleString()}.
+      </p>
+      <dl className="grid gap-2 font-mono text-xs sm:grid-cols-[8rem_1fr]">
+        <dt className="text-fd-muted-foreground">Base URL</dt>
+        <dd className="break-all">{result.baseUrl}</dd>
+        <dt className="text-fd-muted-foreground">API key</dt>
+        <dd className="break-all">{result.apiKey}</dd>
+      </dl>
+      <p className="text-xs text-fd-muted-foreground">The key is shown once. Copy it now.</p>
+      <div className="flex flex-wrap gap-3 text-sm font-medium">
+        <a className="text-fd-primary underline underline-offset-4" href={result.docs} target="_blank" rel="noreferrer">
+          Interactive docs
+        </a>
+        <a className="text-fd-primary underline underline-offset-4" href={result.openapi} target="_blank" rel="noreferrer">
+          OpenAPI 3.1
+        </a>
+      </div>
+      <pre className="overflow-auto rounded-lg bg-black p-3 text-xs text-green-300">{curlFor(result)}</pre>
     </div>
   );
 }

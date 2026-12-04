@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import * as Cloudflare from "@alchemy.run/cloudflare";
 import * as Alchemy from "alchemy";
 import { Effect, Redacted } from "effect";
@@ -50,8 +51,8 @@ export default Alchemy.Stack(
         input: {
           resolve: {
             alias: {
-              ajv: new URL("./src/shims/ajv.ts", import.meta.url).pathname,
-              "ajv-formats": new URL("./src/shims/ajv-formats.ts", import.meta.url).pathname,
+              ajv: fileURLToPath(new URL("./src/shims/ajv.ts", import.meta.url)),
+              "ajv-formats": fileURLToPath(new URL("./src/shims/ajv-formats.ts", import.meta.url)),
             },
           },
         },
