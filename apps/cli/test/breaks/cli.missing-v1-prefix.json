@@ -1,0 +1,1 @@
+{"fails":"runs login deploy call events and generates a typechecking client","why":"Models forgetting the gateway's canonical /v1 prefix in the call command, so every deployed tool call is a 404."}

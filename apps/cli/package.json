@@ -1,14 +1,30 @@
 {
-  "name": "@mcptoapi/cli",
+  "name": "mcptoapi",
   "version": "0.0.0",
   "private": true,
-  "description": "`npx mcptoapi`: local gateway, deploy, call, events tail and device-code login.",
+  "description": "Compile MCP servers into REST APIs from the command line.",
   "license": "MIT",
   "type": "module",
+  "bin": {
+    "mcptoapi": "./src/main.ts"
+  },
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./sdk": "./src/sdk.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@effect/platform-node": "4.2.0",
+    "@mcptoapi/connector": "workspace:*",
+    "@mcptoapi/ir": "workspace:*",
+    "@mcptoapi/sdk": "workspace:*",
+    "@mcptoapi/surface-ts": "workspace:*",
+    "effect": "4.2.0"
+  },
+  "devDependencies": {
+    "@mcptoapi/testing": "workspace:*",
+    "typescript": "7.0.2"
   }
 }

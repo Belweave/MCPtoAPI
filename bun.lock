@@ -16,8 +16,23 @@
       },
     },
     "apps/cli": {
-      "name": "@mcptoapi/cli",
+      "name": "mcptoapi",
       "version": "0.0.0",
+      "bin": {
+        "mcptoapi": "./src/main.ts",
+      },
+      "dependencies": {
+        "@effect/platform-node": "4.2.0",
+        "@mcptoapi/connector": "workspace:*",
+        "@mcptoapi/ir": "workspace:*",
+        "@mcptoapi/sdk": "workspace:*",
+        "@mcptoapi/surface-ts": "workspace:*",
+        "effect": "4.2.0",
+      },
+      "devDependencies": {
+        "@mcptoapi/testing": "workspace:*",
+        "typescript": "7.0.2",
+      },
     },
     "apps/cloud": {
       "name": "@mcptoapi/cloud",
@@ -167,7 +182,7 @@
       "version": "0.0.0",
     },
     "packages/sdk": {
-      "name": "mcptoapi",
+      "name": "@mcptoapi/sdk",
       "version": "0.0.0",
       "dependencies": {
         "@mcptoapi/connector": "workspace:*",
@@ -210,6 +225,19 @@
       },
       "devDependencies": {
         "@scalar/openapi-parser": "0.29.30",
+      },
+    },
+    "packages/surface-ts": {
+      "name": "@mcptoapi/surface-ts",
+      "version": "0.0.0",
+      "dependencies": {
+        "@mcptoapi/ir": "workspace:*",
+        "@mcptoapi/surface-kit": "workspace:*",
+        "effect": "4.2.0",
+      },
+      "devDependencies": {
+        "@mcptoapi/testing": "workspace:*",
+        "typescript": "7.0.2",
       },
     },
     "packages/testing": {
@@ -491,8 +519,6 @@
 
     "@jridgewell/trace-mapping": ["@jridgewell/trace-mapping@0.3.31", "", { "dependencies": { "@jridgewell/resolve-uri": "^3.1.0", "@jridgewell/sourcemap-codec": "^1.4.14" } }, "sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw=="],
 
-    "@mcptoapi/cli": ["@mcptoapi/cli@workspace:apps/cli"],
-
     "@mcptoapi/cloud": ["@mcptoapi/cloud@workspace:apps/cloud"],
 
     "@mcptoapi/config": ["@mcptoapi/config@workspace:packages/config"],
@@ -511,6 +537,8 @@
 
     "@mcptoapi/ports": ["@mcptoapi/ports@workspace:packages/ports"],
 
+    "@mcptoapi/sdk": ["@mcptoapi/sdk@workspace:packages/sdk"],
+
     "@mcptoapi/server": ["@mcptoapi/server@workspace:apps/server"],
 
     "@mcptoapi/site": ["@mcptoapi/site@workspace:apps/site"],
@@ -520,6 +548,8 @@
     "@mcptoapi/surface-kit": ["@mcptoapi/surface-kit@workspace:packages/surface-kit"],
 
     "@mcptoapi/surface-rest": ["@mcptoapi/surface-rest@workspace:packages/surface-rest"],
+
+    "@mcptoapi/surface-ts": ["@mcptoapi/surface-ts@workspace:packages/surface-ts"],
 
     "@mcptoapi/testing": ["@mcptoapi/testing@workspace:packages/testing"],
 
@@ -1331,7 +1361,7 @@
 
     "math-intrinsics": ["math-intrinsics@1.1.0", "", {}, "sha512-/IXtbwEk5HTPyEwyKX6hGkYXxM9nbj64B+ilVJnC/R6B0pH5G4V3b0pVbL7DBj4tkhBAppbQUlf6F6Xl9LHu1g=="],
 
-    "mcptoapi": ["mcptoapi@workspace:packages/sdk"],
+    "mcptoapi": ["mcptoapi@workspace:apps/cli"],
 
     "mdast-util-find-and-replace": ["mdast-util-find-and-replace@3.0.5", "", { "dependencies": { "@types/mdast": "^4.0.0", "escape-string-regexp": "^5.0.0", "unist-util-is": "^6.0.0", "unist-util-visit-parents": "^6.1.0" } }, "sha512-of3wZLEBWpK8mSYy8wmKnwyxfUKjhCkXxGLz45DVBqfcahTP37LscCK+0oAZh+ReZ5OunPDkB2zdGMIxrojLhw=="],
 
