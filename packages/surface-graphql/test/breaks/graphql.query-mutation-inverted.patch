@@ -1,0 +1,13 @@
+diff --git a/packages/surface-graphql/src/compile.ts b/packages/surface-graphql/src/compile.ts
+index 379705b..8749b36 100644
+--- a/packages/surface-graphql/src/compile.ts
++++ b/packages/surface-graphql/src/compile.ts
+@@ -587,7 +587,7 @@ const compileServerNamespace = (
+ 
+   if (facets.has("tools")) {
+     for (const tool of snapshot.tools) {
+-      const operation = httpSemantics(tool.annotations).graphql;
++      const operation = httpSemantics(tool.annotations).graphql === "query" ? "mutation" : "query";
+       const override = toolInputOverride(context.overrides, server, tool.name);
+       if (override?.hide === true) continue;
+       const exposedName = override?.rename ?? tool.name;
