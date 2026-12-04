@@ -85,6 +85,12 @@ Only `postgres://` and `postgresql://` URLs are accepted. The same migrations an
 - permissive bearer-token-oriented CORS for browser clients;
 - no requirement to run Cloudflare infrastructure.
 
+## Network safety
+
+`POST /v1/try` needs no account, so by default it only reaches public hosts. URLs that point at loopback, private, link-local (cloud metadata) or `.local` addresses need the admin bearer token. On a server that only you can reach, `MCPTOAPI_TRY_ALLOW_PRIVATE=1` lifts that.
+
+Behind a reverse proxy that overwrites `X-Forwarded-For`, `X-Forwarded-Host` and `X-Forwarded-Proto`, set `MCPTOAPI_TRUST_PROXY=1` so rate limits and returned URLs use the real client and host. Without a proxy, leave it unset: anyone can forge those headers.
+
 `HOST` and `PORT` override the listen address and port. `MCPTOAPI_ROOT_KEY` is required and must decode to exactly 32 bytes.
 
 ## Secrets

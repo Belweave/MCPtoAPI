@@ -1,0 +1,1 @@
+{ "fails": "rate limits /v1/try by connection address, ignoring forged x-forwarded-for", "why": "Trusting x-forwarded-for without a proxy lets any client pick a fresh rate-limit key per request and dial upstreams without limit." }

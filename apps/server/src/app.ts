@@ -62,7 +62,7 @@ export const makeAppLayer = (config: SelfHostConfig) =>
           maxAge: 86400,
         }),
         HttpRouter.add("GET", "/health", health),
-        selfHostTryRouteLayer,
+        selfHostTryRouteLayer({ trustProxy: config.trustProxy, allowPrivate: config.tryAllowPrivate }),
         ControlHttpApiLive,
         GatewayLive,
       ).pipe(

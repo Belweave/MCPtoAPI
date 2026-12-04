@@ -3,6 +3,8 @@
  * control plane and expire after 24h through the in-process cleanup runner.
  */
 import { Clock, DateTime, Effect, Layer, Option } from "effect";
+import { lookup } from "node:dns/promises";
+import { isIP } from "node:net";
 import { SecureRandom } from "effect/crypto";
 import { HttpRouter, HttpServerRequest, HttpServerResponse, ProblemDetails } from "effect/http";
 import { McpUpstream } from "@mcptoapi/connector";
@@ -45,9 +47,60 @@ export const upstreamUrlRejection = (raw: unknown): string | undefined => {
   return undefined;
 };
 
-const clientAddress = (request: HttpServerRequest.HttpServerRequest) =>
-  request.headers["x-forwarded-for"]?.split(",")[0]?.trim() ??
+export interface TryRouteOptions {
+  /** Trust `x-forwarded-*` headers. Without a proxy that overwrites them, any client can forge them. */
+  readonly trustProxy: boolean;
+  /** Let unauthenticated callers reach loopback, private and link-local upstreams. */
+  readonly allowPrivate: boolean;
+}
+
+const clientAddress = (request: HttpServerRequest.HttpServerRequest, options: TryRouteOptions) =>
+  (options.trustProxy ? request.headers["x-forwarded-for"]?.split(",")[0]?.trim() : undefined) ??
     request.remoteAddress.pipe(Option.getOrElse(() => "unknown"));
+
+const ipv4Private = (address: string) => {
+  const [a = 0, b = 0] = address.split(".").map(Number);
+  return a === 0 || a === 10 || a === 127 || (a === 100 && b >= 64 && b <= 127) || (a === 169 && b === 254) ||
+    (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || a >= 224;
+};
+
+/** True for loopback, private, link-local (cloud metadata), CGNAT, multicast and unspecified addresses. */
+export const isPrivateAddress = (address: string): boolean => {
+  const bare = address.replace(/^\[|\]$/gu, "").toLowerCase();
+  const family = isIP(bare);
+  if (family === 4) return ipv4Private(bare);
+  if (family === 6) {
+    const dotted = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/u.exec(bare)?.[1];
+    if (dotted !== undefined) return ipv4Private(dotted);
+    // URL parsing rewrites ::ffff:127.0.0.1 as ::ffff:7f00:1.
+    const hex = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/u.exec(bare);
+    if (hex !== null) {
+      const high = Number.parseInt(hex[1]!, 16);
+      const low = Number.parseInt(hex[2]!, 16);
+      return ipv4Private(`${high >> 8}.${high & 255}.${low >> 8}.${low & 255}`);
+    }
+    return bare === "::" || bare === "::1" || /^f[cd]/u.test(bare) || /^fe[89ab]/u.test(bare) || bare.startsWith("ff");
+  }
+  return false;
+};
+
+/**
+ * Whether an upstream URL reaches this host's own network. Names are resolved and every address checked, so a
+ * public-looking name that points inward is caught too (a name that changes its answer between this check and the
+ * connection is still possible; the admin gate, not this check, is the boundary for trusted callers).
+ */
+const reachesPrivateNetwork = (raw: string) =>
+  Effect.promise(async () => {
+    const host = new URL(raw).hostname.replace(/^\[|\]$/gu, "");
+    if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal")) return true;
+    if (isIP(host) !== 0) return isPrivateAddress(host);
+    try {
+      const addresses = await lookup(host, { all: true, verbatim: true });
+      return addresses.some((entry) => isPrivateAddress(entry.address));
+    } catch {
+      return false;
+    }
+  });
 
 const bearerToken = (value: string | undefined) => /^Bearer\s+(.+)$/iu.exec(value?.trim() ?? "")?.[1];
 
@@ -56,6 +109,7 @@ const validCommand = (value: unknown): value is readonly [string, ...Array<strin
   value.every((part) => typeof part === "string" && part.length > 0 && part.length <= 4096);
 
 const tryHandler = (
+  options: TryRouteOptions,
   control: ControlPlane["Service"],
   upstream: McpUpstream["Service"],
   rateLimiter: RateLimiter["Service"],
@@ -63,7 +117,9 @@ const tryHandler = (
 ) =>
   Effect.gen(function* () {
     const request = yield* HttpServerRequest.HttpServerRequest;
-    if (!(yield* rateLimiter.allow(`try:${clientAddress(request)}`))) {
+    const token = bearerToken(request.headers.authorization);
+    const admin = token !== undefined && (yield* authn.verify(token));
+    if (!admin && !(yield* rateLimiter.allow(`try:${clientAddress(request, options)}`))) {
       return problem(429, "rate-limited", "Too many requests", "Try again in a minute.").pipe(
         HttpServerResponse.setHeader("retry-after", "60"),
       );
@@ -78,8 +134,7 @@ const tryHandler = (
       return problem(400, "invalid-stdio-command", "Invalid stdio command", "command must be a non-empty array of strings");
     }
     if (command !== undefined) {
-      const token = bearerToken(request.headers.authorization);
-      if (token === undefined || !(yield* authn.verify(token))) {
+      if (!admin) {
         return problem(401, "stdio-admin-required", "Administrator authentication is required",
           "stdio upstreams execute local commands, so POST /v1/try accepts command only with the admin bearer token.");
       }
@@ -87,6 +142,10 @@ const tryHandler = (
     const raw = object.url;
     const rejection = command === undefined ? upstreamUrlRejection(raw) : undefined;
     if (rejection !== undefined) return problem(400, "invalid-upstream-url", "Invalid MCP server URL", rejection);
+    if (command === undefined && !admin && !options.allowPrivate && (yield* reachesPrivateNetwork(raw as string))) {
+      return problem(403, "private-upstream-admin-required", "This MCP server is on a private network",
+        "Unauthenticated /v1/try only reaches public hosts. Send the admin bearer token, or set MCPTOAPI_TRY_ALLOW_PRIVATE=1 on a server only you can reach.");
+    }
     const url = command === undefined ? raw as string : `stdio:${command[0]}`;
     const target = command === undefined ? { url } : { url, transport: "stdio" as const, command };
 
@@ -127,8 +186,8 @@ const tryHandler = (
     const key = yield* control.createApiKey(org.id, project.id, { name: "try key" }, tryActor).pipe(Effect.orDie);
 
     const now = yield* Clock.currentTimeMillis;
-    const host = request.headers["x-forwarded-host"] ?? request.headers.host ?? "localhost";
-    const proto = request.headers["x-forwarded-proto"] ?? "http";
+    const host = (options.trustProxy ? request.headers["x-forwarded-host"] : undefined) ?? request.headers.host ?? "localhost";
+    const proto = (options.trustProxy ? request.headers["x-forwarded-proto"] : undefined) ?? "http";
     const baseUrl = `${proto}://${host}/p/${project.publicSlug}`;
     const firstTool = snapshot.tools[0]?.name;
     return yield* HttpServerResponse.json(
@@ -151,13 +210,13 @@ const tryHandler = (
   }).pipe(Effect.provide(ControlCryptoLive));
 
 /** The `/v1/try` route. Its services are captured when the layer builds, like the gateway's. */
-export const selfHostTryRouteLayer = Layer.unwrap(
+export const selfHostTryRouteLayer = (options: TryRouteOptions) => Layer.unwrap(
   Effect.gen(function* () {
     const control = yield* ControlPlane;
     const upstream = yield* McpUpstream;
     const rateLimiter = yield* RateLimiter;
     const authn = yield* Authn;
-    return HttpRouter.add("POST", "/v1/try", tryHandler(control, upstream, rateLimiter, authn));
+    return HttpRouter.add("POST", "/v1/try", tryHandler(options, control, upstream, rateLimiter, authn));
   }),
 );
 

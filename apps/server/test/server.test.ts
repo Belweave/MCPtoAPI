@@ -138,7 +138,7 @@ describe("self-host server", () => {
     const startedAt = performance.now();
     const created = await jsonRequest(`${serverUrl}/v1/try`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", authorization: `Bearer ${adminToken}` },
       body: JSON.stringify({ url: fixtureUrl }),
     });
     expect(created.response.status).toBe(201);
@@ -162,6 +162,18 @@ describe("self-host server", () => {
     const elapsedMs = Math.round(performance.now() - startedAt);
     console.info(`time-to-api: ${elapsedMs}ms`);
     expect(elapsedMs).toBeLessThan(3_000);
+  });
+
+  it("refuses unauthenticated try projects that would reach this host's private network", async () => {
+    for (const url of [fixtureUrl, "http://169.254.169.254/latest/meta-data", "http://[::ffff:127.0.0.1]:9/mcp", "http://localhost:9/mcp", "http://10.1.2.3/mcp"]) {
+      const refused = await jsonRequest(`${serverUrl}/v1/try`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ url }),
+      });
+      expect(refused.response.status, url).toBe(403);
+      expect(objectOf(refused.body).type, url).toBe("https://mcptoapi.com/problems/private-upstream-admin-required");
+    }
   });
 
   it("requires admin authentication before creating a stdio try project", async () => {
@@ -208,5 +220,41 @@ describe("self-host server", () => {
     });
     expect(attached.response.status).toBe(200);
     expect(objectOf(attached.body)).toMatchObject({ transport: "stdio", command });
+  });
+});
+
+describe("self-host server without a trusted proxy", () => {
+  let server: StartedChild;
+  let serverUrl: string;
+  let temporaryDirectory: string;
+
+  beforeAll(async () => {
+    temporaryDirectory = mkdtempSync(join(tmpdir(), "mcptoapi-server-proxy-test-"));
+    server = startChild([process.execPath, serverEntry], {
+      HOST: "127.0.0.1",
+      PORT: "0",
+      MCPTOAPI_ROOT_KEY: rootKey,
+      MCPTOAPI_SQLITE: join(temporaryDirectory, "server.sqlite"),
+    });
+    serverUrl = (await waitForOutput(server, /Listening on (http:\/\/\S+)/u, "self-host server"))[1]!;
+  }, 20_000);
+
+  afterAll(async () => {
+    if (server !== undefined) await stopChild(server);
+    if (temporaryDirectory !== undefined) rmSync(temporaryDirectory, { recursive: true, force: true });
+  });
+
+  it("rate limits /v1/try by connection address, ignoring forged x-forwarded-for", async () => {
+    const statuses: number[] = [];
+    for (let index = 0; index < 11; index++) {
+      const response = await fetch(`${serverUrl}/v1/try`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-forwarded-for": `203.0.113.${index}` },
+        body: JSON.stringify({ url: "not a url" }),
+      });
+      statuses.push(response.status);
+    }
+    expect(statuses.slice(0, 10)).toEqual(Array(10).fill(400));
+    expect(statuses[10]).toBe(429);
   });
 });

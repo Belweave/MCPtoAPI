@@ -12,6 +12,10 @@ export interface SelfHostConfig {
   /** PostgreSQL connection URL. Any other database URL scheme is rejected. */
   readonly databaseUrl?: string;
   readonly sqliteFilename: string;
+  /** Trust `x-forwarded-*` headers (client address, host, scheme). Only behind a proxy that overwrites them. */
+  readonly trustProxy: boolean;
+  /** Let unauthenticated `/v1/try` dial loopback, private and link-local addresses. Off by default: SSRF. */
+  readonly tryAllowPrivate: boolean;
 }
 
 export const decodeRootKey = (encoded: string) =>
@@ -49,5 +53,7 @@ export const loadSelfHostConfig = (env: Readonly<Record<string, string | undefin
         : { adminToken: env.MCPTOAPI_ADMIN_TOKEN }),
       ...(databaseUrl === undefined || databaseUrl.length === 0 ? {} : { databaseUrl }),
       sqliteFilename: env.MCPTOAPI_SQLITE ?? "./mcptoapi.sqlite",
+      trustProxy: env.MCPTOAPI_TRUST_PROXY === "1",
+      tryAllowPrivate: env.MCPTOAPI_TRY_ALLOW_PRIVATE === "1",
     } satisfies SelfHostConfig;
   });

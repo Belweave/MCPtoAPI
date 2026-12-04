@@ -1,13 +1,13 @@
 diff --git a/apps/server/src/try.ts b/apps/server/src/try.ts
+index fadc548..2ea5bca 100644
 --- a/apps/server/src/try.ts
 +++ b/apps/server/src/try.ts
-@@ -77,13 +77,6 @@
+@@ -133,12 +133,6 @@ const tryHandler = (
      if (object.command !== undefined && command === undefined) {
        return problem(400, "invalid-stdio-command", "Invalid stdio command", "command must be a non-empty array of strings");
      }
 -    if (command !== undefined) {
--      const token = bearerToken(request.headers.authorization);
--      if (token === undefined || !(yield* authn.verify(token))) {
+-      if (!admin) {
 -        return problem(401, "stdio-admin-required", "Administrator authentication is required",
 -          "stdio upstreams execute local commands, so POST /v1/try accepts command only with the admin bearer token.");
 -      }

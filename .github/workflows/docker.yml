@@ -1,8 +1,12 @@
 name: docker
+# Builds the image on every PR and main push; publishes to GHCR only for a release tag (v*) or a manual run, so
+# nothing ships without an explicit release decision.
 on:
   pull_request:
   push:
     branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
 concurrency:
   group: docker-${{ github.ref }}
   cancel-in-progress: true
@@ -17,7 +21,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -25,9 +29,9 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: .
-          push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          push: ${{ startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch' }}
           tags: |
             ghcr.io/belweave/mcptoapi:latest
-            ghcr.io/belweave/mcptoapi:sha-${{ github.sha }}
+            ghcr.io/belweave/mcptoapi:${{ github.ref_name }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
