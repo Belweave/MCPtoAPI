@@ -101,15 +101,57 @@
   --color-fd-ring: #ffd400;
 }
 
+/* One grid for every page: the header, hero, sections and footer share these gutters, so edges line up and the
+   logo sits at the same pixels everywhere. */
+:root {
+  --mta-header-h: 76px;
+  --mta-gutter: 16px;
+}
+@media (min-width: 40rem) {
+  :root {
+    --mta-gutter: 32px;
+  }
+}
+@media (min-width: 64rem) {
+  :root {
+    --mta-header-h: 100px;
+    --mta-gutter: 72px;
+  }
+}
+
+.mta-gutter {
+  padding-inline: var(--mta-gutter);
+}
+
+/* The docs layout's sticky sidebar and table of contents start below the sticky site header. */
+.mta-docs {
+  --fd-banner-height: var(--mta-header-h);
+}
+
+/* Route changes cross-fade the page while the header, which persists, stays put. */
+.mta-header {
+  view-transition-name: site-header;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
 html {
-  scrollbar-gutter: stable;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Marketing pages run edge to edge; the reserved gutter would leave a white strip beside the yellow panel. */
+/* No reserved scrollbar gutter on any page: it would leave a strip beside the yellow panel, and mixing stable and
+   auto gutters between pages would shift the header's right edge on navigation. */
 html:has(.mta-site) {
-  scrollbar-gutter: auto;
   background: #ffffff;
 }
 
