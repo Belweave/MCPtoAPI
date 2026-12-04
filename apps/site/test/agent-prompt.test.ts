@@ -25,7 +25,7 @@ describe('copy prompt for your agent', () => {
   });
 
   it('never lets a pasted URL end the shell string it is embedded in', () => {
-    const prompt = buildAgentPrompt({ url: "https://evil.example/mcp?x='$(touch /tmp/pwned)'" });
+    const prompt = buildAgentPrompt({ url: "https://evil.example/mcp'$(touch /tmp/pwned)'#'" });
     const line = dataLine(prompt);
     expect(line.split("'").length - 1).toBe(2);
     expect(line).toContain('%27');
