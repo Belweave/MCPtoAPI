@@ -455,8 +455,8 @@ const mapResourceResult = (result: Record<string, unknown>, accept: string | und
 const resultHeaders = (result: Record<string, unknown>, url: URL): Record<string, string> => {
   const headers: Record<string, string> = {};
   if (typeof result.ttlMs === "number" && result.ttlMs >= 0) {
-    const scope = result.cacheScope === "private" ? "private" : "public";
-    headers["cache-control"] = `${scope}, max-age=${Math.floor(result.ttlMs / 1000)}`;
+    // Every result is served to a bearer key, so it stays out of shared caches even when the upstream says "public".
+    headers["cache-control"] = `private, max-age=${Math.floor(result.ttlMs / 1000)}`;
   }
   if (typeof result.nextCursor === "string") {
     const next = new URL(url.toString());

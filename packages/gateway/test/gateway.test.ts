@@ -68,7 +68,7 @@ const endToEnd = (spec: FixtureSpec) =>
 
     const resource = yield* Effect.promise(() => rig.app.handler(authed("/v1/fixture/resources/fixture://notes/welcome")));
     expect(resource.status).toBe(200);
-    if (spec.revision === "2026-07-28") expect(resource.headers.get("cache-control")).toBe("public, max-age=300");
+    if (spec.revision === "2026-07-28") expect(resource.headers.get("cache-control")).toBe("private, max-age=300");
     expect(yield* Effect.promise(() => resource.text())).toContain("welcome");
 
     const prompt = yield* Effect.promise(() => rig.app.handler(authed("/v1/fixture/prompts/review_diff?diff=%2Bx")));

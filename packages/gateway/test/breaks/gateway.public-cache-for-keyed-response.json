@@ -1,0 +1,1 @@
+{ "fails": "serves tools, resources, templates, prompts, completions, media and isError for 2026-07-28", "why": "Marking a keyed response Cache-Control: public lets shared caches replay one key's result to other callers, including unauthenticated ones." }
