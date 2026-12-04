@@ -25,7 +25,14 @@ export type JsonSchemaDocument = typeof JsonSchemaDocument.Type;
 /** Opaque `_meta` / extension payloads, preserved verbatim. */
 export const Meta = Schema.Record(Schema.String, Schema.Unknown);
 
-export const ToolAnnotations = Schema.Struct({
+/**
+ * Every object the server sends is open: known fields are typed, unknown fields (new spec fields such as `icons` or
+ * `execution`, vendor additions) are kept verbatim. A closed struct would silently drop them and break losslessness.
+ */
+const open = <const Fields extends Schema.Struct.Fields>(fields: Fields) =>
+  Schema.StructWithRest(Schema.Struct(fields), [Schema.Record(Schema.String, Schema.Unknown)]);
+
+export const ToolAnnotations = open({
   title: Schema.optionalKey(Schema.String),
   readOnlyHint: Schema.optionalKey(Schema.Boolean),
   destructiveHint: Schema.optionalKey(Schema.Boolean),
@@ -34,7 +41,7 @@ export const ToolAnnotations = Schema.Struct({
 });
 export type ToolAnnotations = typeof ToolAnnotations.Type;
 
-export const Tool = Schema.Struct({
+export const Tool = open({
   name: Schema.NonEmptyString,
   title: Schema.optionalKey(Schema.String),
   description: Schema.optionalKey(Schema.String),
@@ -45,7 +52,7 @@ export const Tool = Schema.Struct({
 });
 export type Tool = typeof Tool.Type;
 
-export const Resource = Schema.Struct({
+export const Resource = open({
   uri: Schema.NonEmptyString,
   name: Schema.String,
   title: Schema.optionalKey(Schema.String),
@@ -56,7 +63,7 @@ export const Resource = Schema.Struct({
 });
 export type Resource = typeof Resource.Type;
 
-export const ResourceTemplate = Schema.Struct({
+export const ResourceTemplate = open({
   uriTemplate: Schema.NonEmptyString,
   name: Schema.String,
   title: Schema.optionalKey(Schema.String),
@@ -66,13 +73,13 @@ export const ResourceTemplate = Schema.Struct({
 });
 export type ResourceTemplate = typeof ResourceTemplate.Type;
 
-export const PromptArgument = Schema.Struct({
+export const PromptArgument = open({
   name: Schema.NonEmptyString,
   description: Schema.optionalKey(Schema.String),
   required: Schema.optionalKey(Schema.Boolean),
 });
 
-export const Prompt = Schema.Struct({
+export const Prompt = open({
   name: Schema.NonEmptyString,
   title: Schema.optionalKey(Schema.String),
   description: Schema.optionalKey(Schema.String),
@@ -83,7 +90,7 @@ export type Prompt = typeof Prompt.Type;
 
 /** `io.modelcontextprotocol/events` event types (SEP-3415). */
 export const EventDelivery = Schema.Literals(["poll", "push", "webhook"]);
-export const EventType = Schema.Struct({
+export const EventType = open({
   name: Schema.NonEmptyString,
   description: Schema.optionalKey(Schema.String),
   inputSchema: JsonSchemaDocument,
@@ -94,22 +101,22 @@ export const EventType = Schema.Struct({
 export type EventType = typeof EventType.Type;
 
 /** Capabilities exactly as negotiated; `extensions` keyed by identifier (e.g. `io.modelcontextprotocol/ui`). */
-export const Capabilities = Schema.Struct({
-  tools: Schema.optionalKey(Schema.Struct({ listChanged: Schema.optionalKey(Schema.Boolean) })),
+export const Capabilities = open({
+  tools: Schema.optionalKey(open({ listChanged: Schema.optionalKey(Schema.Boolean) })),
   resources: Schema.optionalKey(
-    Schema.Struct({
+    open({
       subscribe: Schema.optionalKey(Schema.Boolean),
       listChanged: Schema.optionalKey(Schema.Boolean),
     }),
   ),
-  prompts: Schema.optionalKey(Schema.Struct({ listChanged: Schema.optionalKey(Schema.Boolean) })),
+  prompts: Schema.optionalKey(open({ listChanged: Schema.optionalKey(Schema.Boolean) })),
   completions: Schema.optionalKey(Meta),
   logging: Schema.optionalKey(Meta),
   extensions: Schema.optionalKey(Schema.Record(Schema.String, Meta)),
 });
 export type Capabilities = typeof Capabilities.Type;
 
-export const ServerInfo = Schema.Struct({
+export const ServerInfo = open({
   name: Schema.NonEmptyString,
   version: Schema.String,
   title: Schema.optionalKey(Schema.String),

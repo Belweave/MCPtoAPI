@@ -84,7 +84,7 @@ Self-host runs the same packages in one Node process with SQLite (Postgres opt-i
 | S2 gateway | Effect HttpRouter data plane, result mapping, interactions, SSE, idempotency, vault | overhead bench gate |
 | S3 graphql + lens | surface-graphql, lens runtime, Executor lens | REST ≡ GraphQL ≡ IR property test; Executor golden transcripts |
 | S4 cloud + self-host | Alchemy infra, Workers/DOs, Docker image, control API, Better Auth | deploy to staging; journeys |
-| S5 product | dashboard, docs (Scalar/GraphiQL), marketing hero demo, CLI, agent setup | time-to-API < 3 s measured |
+| S5 product | dashboard, site (marketing + Fumadocs docs), Scalar/GraphiQL, hero demo, CLI, agent setup | time-to-API < 3 s measured |
 
 Out of scope for the beta: billing, SSO/SCIM, Python client, desktop app, public catalog.
 

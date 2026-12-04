@@ -1,0 +1,1 @@
+{ "fails": "surfaces MRTR input_required losslessly and completes its continuation", "why": "Treating input_required as a complete tool result loses the caller-visible input requests and request state." }

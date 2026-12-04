@@ -23,14 +23,6 @@
       "name": "@mcptoapi/cloud",
       "version": "0.0.0",
     },
-    "apps/docs": {
-      "name": "@mcptoapi/docs",
-      "version": "0.0.0",
-    },
-    "apps/marketing": {
-      "name": "@mcptoapi/marketing",
-      "version": "0.0.0",
-    },
     "apps/server": {
       "name": "@mcptoapi/server",
       "version": "0.0.0",
@@ -48,7 +40,12 @@
       "version": "0.0.0",
       "dependencies": {
         "@mcptoapi/ir": "workspace:*",
+        "@modelcontextprotocol/client": "2.4.0",
+        "@modelcontextprotocol/sdk": "1.32.2",
         "effect": "4.2.0",
+      },
+      "devDependencies": {
+        "@modelcontextprotocol/server": "2.4.0",
       },
     },
     "packages/control": {
@@ -168,15 +165,11 @@
 
     "@mcptoapi/control": ["@mcptoapi/control@workspace:packages/control"],
 
-    "@mcptoapi/docs": ["@mcptoapi/docs@workspace:apps/docs"],
-
     "@mcptoapi/gateway": ["@mcptoapi/gateway@workspace:packages/gateway"],
 
     "@mcptoapi/ir": ["@mcptoapi/ir@workspace:packages/ir"],
 
     "@mcptoapi/lens": ["@mcptoapi/lens@workspace:packages/lens"],
-
-    "@mcptoapi/marketing": ["@mcptoapi/marketing@workspace:apps/marketing"],
 
     "@mcptoapi/pattern-kit": ["@mcptoapi/pattern-kit@workspace:packages/pattern-kit"],
 
@@ -195,6 +188,8 @@
     "@mcptoapi/vault": ["@mcptoapi/vault@workspace:packages/vault"],
 
     "@mcptoapi/web": ["@mcptoapi/web@workspace:apps/web"],
+
+    "@modelcontextprotocol/client": ["@modelcontextprotocol/client@2.4.0", "", { "dependencies": { "@modelcontextprotocol/core": "2.4.0", "cross-spawn": "^7.0.5", "eventsource": "^3.0.2", "eventsource-parser": "^3.0.8", "jose": "^6.1.3", "pkce-challenge": "^5.0.0", "zod": "^4.2.0" } }, "sha512-LgrD2OphHuG12vfKFKz6SOnq7bKHQmhGJIAYdD+MZBn2npHEyry6uD8zvktodtl5CQM85MO0anUyD9JwmUmxww=="],
 
     "@modelcontextprotocol/core": ["@modelcontextprotocol/core@2.4.0", "", { "dependencies": { "zod": "^4.2.0" } }, "sha512-z8QBKqdfXLPzkLQuG4xp8hrVEMm1PZ1IgxMN2sMbJiFiAKOWXnAzogXn2W4aqIBlP1ea6U5yiqVquvUNM1Cj6Q=="],
 
