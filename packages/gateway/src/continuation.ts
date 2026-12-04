@@ -30,6 +30,11 @@ export const vaultContinuationSealer = (rootKey: RootKey, keyId = "continuation"
         ),
       open: (org, project, token) =>
         Effect.gen(function* () {
+          // The vault opens any token sealed under this root for the org and project. Only tokens sealed in the
+          // continuation domain are continuations, so a sealed credential or OAuth state is never accepted here.
+          if (token.split("|")[2] !== keyId) {
+            return yield* new VaultError({ reason: "malformed-ciphertext", message: "the token is not a continuation" });
+          }
           const bytes = yield* open(rootKey, org, project, token);
           try {
             return JSON.parse(utf8Decoder.decode(bytes)) as unknown;

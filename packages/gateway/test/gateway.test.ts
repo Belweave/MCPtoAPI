@@ -334,6 +334,46 @@ describe("gateway end to end", () => {
     })),
   );
 
+  it.effect("binds continuations and task handles to the key that started them", () =>
+    Effect.scoped(Effect.gen(function* () {
+      const rig = yield* makeRig(fixtureSpecs.modern, {
+        keys: [
+          { key, projectId: "project-1" },
+          { key: "other-key", keyId: "key-other", projectId: "project-1" },
+        ],
+      });
+      const interaction = yield* Effect.promise(() => rig.app.handler(authed("/v1/fixture/confirm_action", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "deploy" }),
+      })));
+      const interactionHref = ((yield* Effect.promise(() => json(interaction))).continue as { readonly href: string }).href;
+      const foreignAnswer = yield* Effect.promise(() => rig.app.handler(authed(interactionHref, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ inputResponses: { confirm: { action: "accept", content: { confirm: true } } } }),
+      }, "other-key")));
+      expect(foreignAnswer.status).toBe(401);
+
+      const created = yield* Effect.promise(() => rig.app.handler(authed("/v1/fixture/long_running", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({}),
+      })));
+      const createdBody = yield* Effect.promise(() => json(created));
+      const taskHref = (createdBody.continue as { readonly href: string }).href;
+      const foreignPoll = yield* Effect.promise(() => rig.app.handler(authed(taskHref, {}, "other-key")));
+      expect(foreignPoll.status).toBe(401);
+      const foreignCancel = yield* Effect.promise(() => rig.app.handler(authed(taskHref, { method: "DELETE" }, "other-key")));
+      expect(foreignCancel.status).toBe(401);
+      const taskId = (createdBody.task as { readonly taskId: string }).taskId;
+      const rawId = yield* Effect.promise(() => rig.app.handler(authed(`/v1/fixture/tasks/${encodeURIComponent(taskId)}`)));
+      expect(rawId.status).toBe(401);
+      const ownerPoll = yield* Effect.promise(() => rig.app.handler(authed(taskHref)));
+      expect(ownerPoll.status).toBe(200);
+    })),
+  );
+
   it.effect("refuses sampling with 501 when no Model port is bound", () =>
     Effect.scoped(Effect.gen(function* () {
       const rig = yield* makeRig(fixtureSpecs.modern, { samplingTool: "confirm_action" });

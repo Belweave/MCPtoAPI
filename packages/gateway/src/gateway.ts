@@ -5,7 +5,7 @@
 import { Clock, Effect, Layer, Option, Predicate } from "effect";
 import { HttpRouter, HttpServer, HttpServerResponse } from "effect/http";
 import type { ProblemDetails } from "effect/http/ProblemDetails";
-import { McpUpstream, type ConnectorError, type Continuation, type JsonObject, type UpstreamTarget } from "@mcptoapi/connector";
+import { continuationUnavailableMessage, McpUpstream, type ConnectorError, type Continuation, type JsonObject, type UpstreamTarget } from "@mcptoapi/connector";
 import type { ServerSnapshot } from "@mcptoapi/ir";
 import type { OpenApiDocument } from "@mcptoapi/surface-rest";
 import type { RouteTableEntry } from "@mcptoapi/surface-kit";
@@ -151,7 +151,7 @@ const connectorFailure = (error: ConnectorError): UpstreamFailure | Continuation
     case "ProtocolMismatch":
       return new UpstreamFailure({ kind: "protocol-mismatch", message: `No supported MCP protocol at ${error.url}` });
     case "UpstreamError":
-      if (error.message === "The continuation is unknown, already answered or expired") {
+      if (error.message === continuationUnavailableMessage) {
         return new ContinuationUnavailable({ reason: error.message });
       }
       return new UpstreamFailure({ kind: "upstream-error", message: error.message });
@@ -504,6 +504,37 @@ interface ContinuationPayload {
 }
 
 const continuationTtlMs = 10 * 60 * 1000;
+const taskHandleDefaultTtlMs = 24 * 60 * 60 * 1000;
+const taskHandleMaxTtlMs = 7 * 24 * 60 * 60 * 1000;
+
+/** A task handle is sealed like a continuation, so only the key that started the task can poll, update or cancel it. */
+interface TaskPayload {
+  readonly kind: "task";
+  readonly taskId: string;
+  readonly route: { readonly server: string; readonly name: string };
+  readonly keyId: string;
+  readonly exp: number;
+}
+
+const taskPayload = (value: unknown): TaskPayload | undefined => {
+  if (!isRecord(value) || value.kind !== "task" || typeof value.taskId !== "string" || typeof value.keyId !== "string") return undefined;
+  if (typeof value.exp !== "number" || !isRecord(value.route)) return undefined;
+  if (typeof value.route.server !== "string" || typeof value.route.name !== "string") return undefined;
+  return { kind: "task", taskId: value.taskId, route: { server: value.route.server, name: value.route.name }, keyId: value.keyId, exp: value.exp };
+};
+
+/** The key allowlist and the tool's code-mode guard, checked on every route that reaches a tool. */
+const authorizeTool = (principal: Principal, compiled: CompiledServer, route: RouteTableEntry) =>
+  Effect.gen(function* () {
+    if (!allowed(principal, route)) {
+      return yield* new Forbidden({ reason: "tool-not-allowed", detail: `${route.server}/${route.name} is not allowed for this key` });
+    }
+    const tool = route.kind === "tool" ? compiled.snapshot.tools.find((candidate) => candidate.name === route.name) : undefined;
+    const requiredScope = tool?.["x-mcptoapi-guard"];
+    if (typeof requiredScope === "string" && !(principal.scopes ?? []).includes(requiredScope)) {
+      return yield* new Forbidden({ reason: "missing-scope", detail: `${route.server}/${route.name} requires the ${requiredScope} scope` });
+    }
+  });
 
 const invalidContinuation = (reason: string) => new InvalidContinuation({ reason });
 
@@ -518,6 +549,27 @@ const continuationPayload = (value: unknown): ContinuationPayload | undefined =>
   };
 };
 
+const openSealed = (sealer: ContinuationSealer["Service"], orgId: string, projectId: string, token: string) =>
+  sealer.open(orgId, projectId, token).pipe(
+    Effect.mapError(() => invalidContinuation("The continuation token is invalid or expired")),
+  );
+
+const openSealedTask = (
+  sealer: ContinuationSealer["Service"],
+  orgId: string,
+  projectId: string,
+  principal: Principal,
+  token: string,
+) =>
+  Effect.gen(function* () {
+    const payload = taskPayload(yield* openSealed(sealer, orgId, projectId, token));
+    if (payload === undefined) return yield* invalidContinuation("The task handle is malformed");
+    if (payload.keyId !== principal.keyId) return yield* invalidContinuation("The task belongs to another API key");
+    const now = yield* Clock.currentTimeMillis;
+    if (now >= payload.exp) return yield* invalidContinuation("The task handle is invalid or expired");
+    return payload;
+  });
+
 const openSealedContinuation = (
   sealer: ContinuationSealer["Service"],
   orgId: string,
@@ -526,10 +578,7 @@ const openSealedContinuation = (
   token: string,
 ) =>
   Effect.gen(function* () {
-    const opened = yield* sealer.open(orgId, projectId, token).pipe(
-      Effect.mapError(() => invalidContinuation("The continuation token is invalid or expired")),
-    );
-    const payload = continuationPayload(opened);
+    const payload = continuationPayload(yield* openSealed(sealer, orgId, projectId, token));
     if (payload === undefined) return yield* invalidContinuation("The continuation payload is malformed");
     if (payload.keyId !== principal.keyId) return yield* invalidContinuation("The continuation belongs to another API key");
     const now = yield* Clock.currentTimeMillis;
@@ -606,17 +655,21 @@ const executeRoute = (
       }
       const taskResult = outcome.result.task;
       if (outcome.result.resultType === "task" && isRecord(taskResult) && typeof taskResult.taskId === "string") {
-        const task = taskResult;
-        const taskId = taskResult.taskId;
-        return jsonResponse(
-          {
-            status: "task",
-            task,
-            continue: { href: `/v1/${encodeURIComponent(input.compiled.mounted.slug)}/tasks/${encodeURIComponent(taskId)}` },
-          },
-          202,
-          { location: `/v1/${encodeURIComponent(input.compiled.mounted.slug)}/tasks/${encodeURIComponent(taskId)}` },
+        const now = yield* Clock.currentTimeMillis;
+        const ttl = typeof taskResult.ttl === "number" && taskResult.ttl > 0 ? taskResult.ttl : taskHandleDefaultTtlMs;
+        const expiresAt = now + Math.min(ttl, taskHandleMaxTtlMs);
+        const payload: TaskPayload = {
+          kind: "task",
+          taskId: taskResult.taskId,
+          route: { server: input.compiled.mounted.slug, name: input.route.name },
+          keyId: input.principal.keyId,
+          exp: expiresAt,
+        };
+        const handle = yield* input.sealer.seal(input.project.orgId, input.project.id, payload, expiresAt).pipe(
+          Effect.mapError((error) => new UpstreamFailure({ kind: "continuation-seal-failed", message: error.message })),
         );
+        const href = `/v1/${encodeURIComponent(input.compiled.mounted.slug)}/tasks/${encodeURIComponent(handle)}`;
+        return jsonResponse({ status: "task", task: taskResult, continue: { href } }, 202, { location: href });
       }
       result = outcome.result;
       if (result.isError === true) {
@@ -712,6 +765,9 @@ const handleGatewayRequest = (
       const interactionCompiled = yield* compileOne(services.snapshots, interactionServer);
       const interactionRoute = interactionCompiled.routes.find((route) => route.kind === "tool" && route.name === payload.route.name);
       if (interactionRoute === undefined) return yield* new RouteNotFound({ method: request.method, path: resolution.path });
+      // The key's allowlist or scopes may have changed since the call that issued this continuation.
+      yield* authorizeTool(principal, interactionCompiled, interactionRoute);
+      if (!(yield* services.rateLimiter.allow(principal.keyId))) return yield* new RateLimited({ retryAfterSeconds: 1 });
 
       if (request.method === "DELETE") {
         const target = yield* targetFor(services.credentials, resolution.project, principal, interactionCompiled);
@@ -750,8 +806,13 @@ const handleGatewayRequest = (
       if (!("io.modelcontextprotocol/tasks" in extensions)) {
         return yield* new RouteNotFound({ method: request.method, path: resolution.path });
       }
+      const handle = yield* openSealedTask(services.sealer, resolution.project.orgId, resolution.project.id, principal, decodeSegment(segments[3]));
+      if (handle.route.server !== mounted.slug) return yield* invalidContinuation("The task handle does not name this server");
+      const taskRoute = compiled.routes.find((candidate) => candidate.kind === "tool" && candidate.name === handle.route.name);
+      if (taskRoute === undefined) return yield* new RouteNotFound({ method: request.method, path: resolution.path });
+      yield* authorizeTool(principal, compiled, taskRoute);
       if (!(yield* services.rateLimiter.allow(principal.keyId))) return yield* new RateLimited({ retryAfterSeconds: 1 });
-      const taskId = decodeSegment(segments[3]);
+      const taskId = handle.taskId;
       const target = yield* targetFor(services.credentials, resolution.project, principal, compiled);
       if (request.method === "GET") {
         const result = yield* services.upstream.task(target, "tasks/get", { taskId }).pipe(Effect.mapError(connectorFailure));
@@ -760,7 +821,7 @@ const handleGatewayRequest = (
       if (request.method === "POST") {
         const body = yield* request.json.pipe(Effect.mapError(() => invalidJson("request body")));
         if (!isRecord(body)) return yield* new InvalidInput({ issues: ["tasks/update body must be a JSON object"] });
-        const result = yield* services.upstream.task(target, "tasks/update", { taskId, ...body }).pipe(Effect.mapError(connectorFailure));
+        const result = yield* services.upstream.task(target, "tasks/update", { ...body, taskId }).pipe(Effect.mapError(connectorFailure));
         return jsonResponse(result.task ?? result);
       }
       if (request.method === "DELETE") {
@@ -783,14 +844,7 @@ const handleGatewayRequest = (
       return yield* new RouteNotFound({ method: request.method, path: resolution.path });
     }
 
-    if (!allowed(principal, route)) {
-      return yield* new Forbidden({ reason: "tool-not-allowed", detail: `${route.server}/${route.name} is not allowed for this key` });
-    }
-    const routedTool = route.kind === "tool" ? compiled.snapshot.tools.find((tool) => tool.name === route.name) : undefined;
-    const requiredScope = routedTool?.["x-mcptoapi-guard"];
-    if (typeof requiredScope === "string" && !(principal.scopes ?? []).includes(requiredScope)) {
-      return yield* new Forbidden({ reason: "missing-scope", detail: `${route.server}/${route.name} requires the ${requiredScope} scope` });
-    }
+    yield* authorizeTool(principal, compiled, route);
     if (!(yield* services.rateLimiter.allow(principal.keyId))) return yield* new RateLimited({ retryAfterSeconds: 1 });
 
     const idempotencyKey = header(request.headers, "idempotency-key");

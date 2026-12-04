@@ -18,6 +18,7 @@ import { FetchHttpClient } from "effect/http";
 import { decodeServerSnapshot, type ProtocolVersion, type ServerSnapshot } from "@mcptoapi/ir";
 import {
   AuthRequired,
+  continuationUnavailableMessage,
   type ConnectorError,
   type Continuation,
   type JsonObject,
@@ -531,7 +532,7 @@ const raceCall = (call: Promise<unknown>, capture: ServerRequestCapture): Promis
 
 const closeSession = (session: Session) => Effect.promise(() => session.client.close()).pipe(Effect.ignore);
 
-const invalidContinuation = new UpstreamError({ code: -32602, message: "The continuation is unknown, already answered or expired" });
+const invalidContinuation = new UpstreamError({ code: -32602, message: continuationUnavailableMessage });
 
 const makeMcpUpstreamLive = (stdio: boolean) => Layer.effect(
   McpUpstream,

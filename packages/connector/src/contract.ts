@@ -71,6 +71,9 @@ export type ConnectorError = UpstreamUnreachable | ProtocolMismatch | UpstreamEr
 
 export type JsonObject = Readonly<Record<string, unknown>>;
 
+/** The UpstreamError message for a held interaction that is unknown, already answered, cancelled or expired. */
+export const continuationUnavailableMessage = "The continuation is unknown, already answered or expired";
+
 export type TaskMethod = "tasks/get" | "tasks/update" | "tasks/cancel";
 
 export class McpUpstream extends Context.Service<

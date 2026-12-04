@@ -1,15 +1,16 @@
 diff --git a/packages/gateway/src/gateway.ts b/packages/gateway/src/gateway.ts
---- a/packages/gateway/src/gateway.ts	2026-12-04 12:47:12
-+++ b/packages/gateway/src/gateway.ts	2026-12-04 12:47:12
-@@ -786,11 +786,6 @@
-     if (!allowed(principal, route)) {
+index 4bacef7..2d3b377 100644
+--- a/packages/gateway/src/gateway.ts
++++ b/packages/gateway/src/gateway.ts
+@@ -530,10 +530,7 @@ const authorizeTool = (principal: Principal, compiled: CompiledServer, route: Ro
        return yield* new Forbidden({ reason: "tool-not-allowed", detail: `${route.server}/${route.name} is not allowed for this key` });
      }
--    const routedTool = route.kind === "tool" ? compiled.snapshot.tools.find((tool) => tool.name === route.name) : undefined;
--    const requiredScope = routedTool?.["x-mcptoapi-guard"];
+     const tool = route.kind === "tool" ? compiled.snapshot.tools.find((candidate) => candidate.name === route.name) : undefined;
+-    const requiredScope = tool?.["x-mcptoapi-guard"];
 -    if (typeof requiredScope === "string" && !(principal.scopes ?? []).includes(requiredScope)) {
 -      return yield* new Forbidden({ reason: "missing-scope", detail: `${route.server}/${route.name} requires the ${requiredScope} scope` });
 -    }
-     if (!(yield* services.rateLimiter.allow(principal.keyId))) return yield* new RateLimited({ retryAfterSeconds: 1 });
++    void tool;
+   });
  
-     const idempotencyKey = header(request.headers, "idempotency-key");
+ const invalidContinuation = (reason: string) => new InvalidContinuation({ reason });

@@ -12,10 +12,11 @@ diff --git a/packages/vault/src/seal.ts b/packages/vault/src/seal.ts
    return plaintext;
  });
 diff --git a/packages/gateway/src/gateway.ts b/packages/gateway/src/gateway.ts
---- a/packages/gateway/src/gateway.ts	2026-12-04 12:47:12
-+++ b/packages/gateway/src/gateway.ts	2026-12-04 12:47:12
-@@ -532,8 +532,6 @@
-     const payload = continuationPayload(opened);
+index 4bacef7..f104f92 100644
+--- a/packages/gateway/src/gateway.ts
++++ b/packages/gateway/src/gateway.ts
+@@ -581,8 +581,6 @@ const openSealedContinuation = (
+     const payload = continuationPayload(yield* openSealed(sealer, orgId, projectId, token));
      if (payload === undefined) return yield* invalidContinuation("The continuation payload is malformed");
      if (payload.keyId !== principal.keyId) return yield* invalidContinuation("The continuation belongs to another API key");
 -    const now = yield* Clock.currentTimeMillis;

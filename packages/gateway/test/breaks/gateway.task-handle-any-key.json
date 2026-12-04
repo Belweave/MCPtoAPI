@@ -1,0 +1,1 @@
+{ "fails": "binds continuations and task handles to the key that started them", "why": "Without the key check, any API key in the project that sees a task handle can poll, update or cancel another consumer's task." }
