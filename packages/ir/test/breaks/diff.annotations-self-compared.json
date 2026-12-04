@@ -1,0 +1,1 @@
+{"fails": "classifies annotation changes that move the HTTP route as major", "why": "Comparing the old semantics with itself never detects a route-moving annotation change."}

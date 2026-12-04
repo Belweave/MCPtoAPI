@@ -1,0 +1,1 @@
+{"fails": "classifies narrowing an output field as major", "why": "The brief requires output field narrowing to be breaking; classifying every output constraint change as minor misses it."}
