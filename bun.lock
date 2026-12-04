@@ -19,17 +19,19 @@
       "name": "mcptoapi",
       "version": "0.0.0",
       "bin": {
-        "mcptoapi": "./src/main.ts",
+        "mcptoapi": "./dist/main.js",
       },
       "dependencies": {
         "@effect/platform-node": "4.2.0",
+        "@modelcontextprotocol/client": "2.4.0",
+        "@modelcontextprotocol/sdk": "1.32.2",
+        "effect": "4.2.0",
+      },
+      "devDependencies": {
         "@mcptoapi/connector": "workspace:*",
         "@mcptoapi/ir": "workspace:*",
         "@mcptoapi/sdk": "workspace:*",
         "@mcptoapi/surface-ts": "workspace:*",
-        "effect": "4.2.0",
-      },
-      "devDependencies": {
         "@mcptoapi/testing": "workspace:*",
         "typescript": "7.0.2",
       },
