@@ -1,0 +1,1 @@
+{ "fails": "bumps major minor and patch versions through the release entrypoint", "why": "Incrementing patch releases by two skips versions and makes tags, npm versions and Docker tags disagree with semver." }
