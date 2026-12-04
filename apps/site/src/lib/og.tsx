@@ -1,19 +1,23 @@
 import { ImageResponse } from 'takumi-js/response';
 import { arrowPoints } from '@/components/brand';
+// Inlined so the Worker never fetches its own assets mid-render. TrueType, not WOFF2: the wasm renderer used on
+// Workers drops WOFF2 faces and falls back to its default sans.
+import displayFace from '@/assets/og-fonts/OpenMono-ExtraCondensedBlack.ttf?inline';
+import mediumFace from '@/assets/og-fonts/OpenMono-Medium.ttf?inline';
+import boldFace from '@/assets/og-fonts/OpenMono-Bold.ttf?inline';
 
 const ink = '#111111';
 const yellow = '#FFD400';
 
-/** OpenMono faces for the renderer, fetched from this site's own static assets. */
-function fontCss(origin: string) {
-  const face = (family: string, file: string, weight: number) =>
-    `@font-face{font-family:'${family}';src:url('${origin}/fonts/${file}') format('woff2');font-weight:${weight};}`;
-  return [
-    face('OpenMono Display', 'OpenMono-ExtraCondensedBlack.woff2', 900),
-    face('OpenMono', 'OpenMono-Medium.woff2', 500),
-    face('OpenMono', 'OpenMono-Bold.woff2', 700),
-  ].join('\n');
-}
+/** Decodes a Vite `?inline` data URL into font bytes. */
+const bytes = (dataUrl: string) => Uint8Array.from(atob(dataUrl.slice(dataUrl.indexOf(',') + 1)), (char) => char.charCodeAt(0));
+
+/** OpenMono faces handed to the renderer as bytes. */
+const fonts = [
+  { name: 'OpenMono Display', data: bytes(displayFace), weight: 900 },
+  { name: 'OpenMono', data: bytes(mediumFace), weight: 500 },
+  { name: 'OpenMono', data: bytes(boldFace), weight: 700 },
+];
 
 function Arrow({ size, fill }: { size: number; fill: string }) {
   return (
@@ -24,8 +28,7 @@ function Arrow({ size, fill }: { size: number; fill: string }) {
 }
 
 /** The social card: yellow plate, condensed ink headline, the arrow and wordmark at the foot. */
-export function ogImage(input: { request: Request; title: string | readonly string[]; label?: string; description?: string | undefined }) {
-  const origin = new URL(input.request.url).origin;
+export function ogImage(input: { title: string | readonly string[]; label?: string; description?: string | undefined }) {
   const lines = typeof input.title === 'string' ? [input.title] : input.title;
   const long = lines.some((line) => line.length > 18);
   return new ImageResponse(
@@ -48,6 +51,6 @@ export function ogImage(input: { request: Request; title: string | readonly stri
         </div>
       </div>
     </div>,
-    { width: 1200, height: 630, format: 'webp', css: fontCss(origin), headers: { 'cache-control': 'public, max-age=86400' } },
+    { width: 1200, height: 630, format: 'webp', fonts, headers: { 'cache-control': 'public, max-age=86400' } },
   );
 }
