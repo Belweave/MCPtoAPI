@@ -2,7 +2,8 @@ import { describe, expect, it } from "@effect/vitest";
 import { validate } from "@scalar/openapi-parser";
 import { Effect } from "effect";
 import { Digest } from "effect/crypto";
-import { decodeServerSnapshot } from "@mcptoapi/ir";
+import { decodeServerSnapshot, snapshotDigest } from "@mcptoapi/ir";
+import type { ServerSnapshot } from "@mcptoapi/ir";
 import { checkSurfaceConformance, SurfaceCompileError } from "@mcptoapi/surface-kit";
 import { compileRest, openApiProjectedFacets, restSurfaceCompiler } from "@mcptoapi/surface-rest";
 import type { OpenApiDocument } from "@mcptoapi/surface-rest";
@@ -105,8 +106,9 @@ const emptySnapshotJson = {
 };
 
 const decodeRich = decodeServerSnapshot(richSnapshotJson);
-const compile = (snapshot: Parameters<typeof compileRest>[0]["snapshots"][number], overrides?: Parameters<typeof compileRest>[0]["overrides"]) =>
-  compileRest({ snapshots: [snapshot], ...(overrides === undefined ? {} : { overrides }) }).pipe(Effect.provide(Digest.layerWebCrypto));
+const mount = (snapshot: ServerSnapshot) => ({ slug: snapshot.server.name, snapshot });
+const compile = (snapshot: ServerSnapshot, overrides?: Parameters<typeof compileRest>[0]["overrides"]) =>
+  compileRest({ servers: [mount(snapshot)], ...(overrides === undefined ? {} : { overrides }) }).pipe(Effect.provide(Digest.layerWebCrypto));
 
 const asRecord = (value: unknown): Record<string, unknown> => value as Record<string, unknown>;
 const operation = (artifact: OpenApiDocument, path: string, method: string): Record<string, unknown> => {
@@ -233,7 +235,7 @@ describe("REST/OpenAPI surface", () => {
   it.effect("passes the surface conformance kit and projects no absent facet", () =>
     Effect.gen(function* () {
       const snapshot = yield* decodeRich;
-      const compiled = yield* restSurfaceCompiler.compile({ snapshots: [snapshot] }).pipe(Effect.provide(Digest.layerWebCrypto));
+      const compiled = yield* restSurfaceCompiler.compile({ servers: [mount(snapshot)] }).pipe(Effect.provide(Digest.layerWebCrypto));
       const report = checkSurfaceConformance({
         snapshot,
         artifact: compiled.artifact,
@@ -265,7 +267,7 @@ describe("REST/OpenAPI surface", () => {
         capabilities: { tools: {} },
         tools: [{ name: "get/temperature", inputSchema: { type: "object", properties: {} } }],
       });
-      const compiled = yield* compileRest({ snapshots: [first, second] }).pipe(Effect.provide(Digest.layerWebCrypto));
+      const compiled = yield* compileRest({ servers: [mount(first), mount(second)] }).pipe(Effect.provide(Digest.layerWebCrypto));
       expect(compiled.artifact["x-mcptoapi-project"].snapshots.map((snapshot) => snapshot.server)).toEqual([
         "linear",
         "weather api",
@@ -342,7 +344,7 @@ describe("REST/OpenAPI surface", () => {
         tools,
       }),
     );
-    const run = () => Effect.runPromise(compileRest({ snapshots: [snapshot] }).pipe(Effect.provide(Digest.layerWebCrypto)));
+    const run = () => Effect.runPromise(compileRest({ servers: [mount(snapshot)] }).pipe(Effect.provide(Digest.layerWebCrypto)));
     await run();
     const times: number[] = [];
     for (let index = 0; index < 7; index++) {
@@ -358,4 +360,21 @@ describe("REST/OpenAPI surface", () => {
     );
     expect(median).toBeLessThan(25);
   });
+
+  it.effect("routes use the project's mount slug, and two servers reporting the same name can both be mounted", () =>
+    Effect.gen(function* () {
+      const snapshot = yield* decodeRich;
+      const compiled = yield* compileRest({
+        servers: [
+          { slug: "crm", snapshot },
+          { slug: "crm-eu", snapshot },
+        ],
+      }).pipe(Effect.provide(Digest.layerWebCrypto));
+      const servers = new Set(compiled.routes.map((route) => route.server));
+      expect([...servers].sort()).toEqual(["crm", "crm-eu"]);
+      expect(compiled.routes.every((route) => route.path.startsWith(`/v1/${route.server}/`))).toBe(true);
+      const digest = yield* snapshotDigest(snapshot).pipe(Effect.provide(Digest.layerWebCrypto));
+      expect(compiled.artifact["x-mcptoapi-project"].snapshots.map((s) => s.digest)).toEqual([digest, digest]);
+    }),
+  );
 });

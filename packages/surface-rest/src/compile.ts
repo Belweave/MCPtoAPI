@@ -7,6 +7,7 @@ import { facetsOf, httpSemantics, snapshotDigest } from "@mcptoapi/ir";
 import type { Facet, HttpMethod, JsonSchemaDocument, ServerSnapshot, Tool } from "@mcptoapi/ir";
 import { SurfaceCompileError } from "@mcptoapi/surface-kit";
 import type {
+  MountedServer,
   CompiledSurface,
   RouteTableEntry,
   SurfaceCompiler,
@@ -344,6 +345,10 @@ const successResponse = (schema: unknown, description: string, streaming: boolea
   },
 });
 
+/** The snapshot as seen through its mount: identical except `server.name` is the project's slug. */
+const asMounted = ({ slug, snapshot }: MountedServer): ServerSnapshot =>
+  snapshot.server.name === slug ? snapshot : { ...snapshot, server: { ...snapshot.server, name: slug } };
+
 const operationId = (used: Record<string, unknown>, server: string, kind: string, name: string): string =>
   allocateName(used, `${server}_${kind}_${name}`);
 
@@ -388,7 +393,7 @@ const toolInputOverride = (
 
 const validateOverrides = (project: SurfaceProject): SurfaceCompileError | undefined => {
   for (const [server, tools] of Object.entries(project.overrides?.tools ?? {})) {
-    const snapshot = project.snapshots.find((candidate) => candidate.server.name === server);
+    const snapshot = project.servers.find((candidate) => candidate.slug === server)?.snapshot;
     if (snapshot === undefined) {
       return new SurfaceCompileError({ reason: "invalid-override", message: `Overrides name unknown server ${server}` });
     }
@@ -478,14 +483,14 @@ export const compileRest = Effect.fnUntraced(function* (project: SurfaceProject)
   if (invalid !== undefined) return yield* invalid;
 
   const serverNames = new Set<string>();
-  for (const snapshot of project.snapshots) {
-    if (serverNames.has(snapshot.server.name)) {
+  for (const { slug } of project.servers) {
+    if (serverNames.has(slug)) {
       return yield* new SurfaceCompileError({
         reason: "duplicate-server",
-        message: `Two snapshots are for server ${snapshot.server.name}`,
+        message: `Two servers are mounted as ${slug}`,
       });
     }
-    serverNames.add(snapshot.server.name);
+    serverNames.add(slug);
   }
 
   const paths: Record<string, Record<string, unknown>> = {};
@@ -501,9 +506,11 @@ export const compileRest = Effect.fnUntraced(function* (project: SurfaceProject)
     readonly facets: ReadonlyArray<Facet>;
   }> = [];
 
-  for (const snapshot of project.snapshots) {
+  for (const mounted of project.servers) {
+    // The digest identifies the untouched upstream snapshot; names below come from the project's mount slug.
+    const digest = yield* snapshotDigest(mounted.snapshot);
+    const snapshot = asMounted(mounted);
     const server = snapshot.server.name;
-    const digest = yield* snapshotDigest(snapshot);
     const facets = [...facetsOf(snapshot)].sort();
     snapshotExtensions.push({
       server,
@@ -687,8 +694,8 @@ export const compileRest = Effect.fnUntraced(function* (project: SurfaceProject)
       description: "REST projection of the MCP capability snapshots identified by x-mcptoapi-project.",
     },
     jsonSchemaDialect: "https://json-schema.org/draft/2020-12/schema",
-    tags: project.snapshots.map((snapshot) => ({
-      name: snapshot.server.name,
+    tags: project.servers.map(({ slug, snapshot }) => ({
+      name: slug,
       ...(snapshot.server.instructions === undefined ? {} : { description: snapshot.server.instructions }),
     })),
     paths,

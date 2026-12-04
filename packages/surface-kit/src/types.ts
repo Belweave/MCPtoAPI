@@ -37,8 +37,18 @@ export interface SurfaceOverrides {
   readonly tools?: Readonly<Record<string, Readonly<Record<string, ToolOverride>>>>;
 }
 
+/**
+ * One upstream server as mounted in a project. `slug` is the project's mount name (`/v1/{slug}/...`, GraphQL
+ * namespace, override key); it is chosen by the project, not reported by the server, so two projects can mount the same
+ * server under different names and one project can mount two servers that report the same name.
+ */
+export interface MountedServer {
+  readonly slug: string;
+  readonly snapshot: ServerSnapshot;
+}
+
 export interface SurfaceProject {
-  readonly snapshots: ReadonlyArray<ServerSnapshot>;
+  readonly servers: ReadonlyArray<MountedServer>;
   readonly overrides?: SurfaceOverrides;
 }
 
