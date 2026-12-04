@@ -1,0 +1,1 @@
+{"fails":"compiles typed clients whose methods and schema types come from the IR","why":"Models losing a required input property during TypeScript generation, so callers no longer get the IR contract."}

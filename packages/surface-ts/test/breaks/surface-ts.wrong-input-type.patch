@@ -1,0 +1,13 @@
+diff --git a/packages/surface-ts/src/index.ts b/packages/surface-ts/src/index.ts
+index a2901cc..780e9d4 100644
+--- a/packages/surface-ts/src/index.ts
++++ b/packages/surface-ts/src/index.ts
+@@ -54,7 +54,7 @@ export const typeScriptTypeOf = (schema: JsonSchemaDocument | undefined): string
+   if (type === "object" || isRecord(schema.properties)) {
+     const properties = isRecord(schema.properties) ? schema.properties : {};
+     const required = new Set(Array.isArray(schema.required) ? schema.required.filter((name): name is string => typeof name === "string") : []);
+-    const entries = Object.entries(properties).map(([name, child]) =>
++    const entries = Object.entries(properties).filter(([name]) => name !== "path").map(([name, child]) =>
+       `${propertyName(name)}${required.has(name) ? "" : "?"}: ${isRecord(child) ? typeScriptTypeOf(child as JsonSchemaDocument) : "unknown"}`
+     );
+     if (entries.length === 0) return schema.additionalProperties === false ? "Record<string, never>" : "Record<string, unknown>";

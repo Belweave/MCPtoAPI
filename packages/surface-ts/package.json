@@ -1,0 +1,23 @@
+{
+  "name": "@mcptoapi/surface-ts",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Compiles Capability IR snapshots into dependency-free, typed TypeScript REST clients.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@mcptoapi/ir": "workspace:*",
+    "@mcptoapi/surface-kit": "workspace:*",
+    "effect": "4.2.0"
+  },
+  "devDependencies": {
+    "@mcptoapi/testing": "workspace:*",
+    "typescript": "7.0.2"
+  }
+}
