@@ -1,0 +1,1 @@
+{ "fails": "uses legacy HTTP plus SSE for a 2024 server", "why": "Recording the wrong negotiated protocol revision makes downstream snapshots claim features the server did not negotiate." }

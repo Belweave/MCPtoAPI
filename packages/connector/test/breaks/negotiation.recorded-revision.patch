@@ -1,0 +1,13 @@
+diff --git a/packages/connector/src/live.ts b/packages/connector/src/live.ts
+index a134015..c20148f 100644
+--- a/packages/connector/src/live.ts
++++ b/packages/connector/src/live.ts
+@@ -230,7 +230,7 @@ const connectSse = (target: UpstreamTarget, fetcher: FetchLike): Effect.Effect<S
+       try: () => client.connect(transport),
+       catch: connectError(target, ["sse"], challenge),
+     });
+-    const version = negotiated ?? target.protocolVersion ?? "2024-11-05";
++    const version = "2025-11-25";
+     return {
+       client: client as unknown as SessionClient,
+       transport: "sse" as const,

@@ -1,0 +1,13 @@
+diff --git a/packages/connector/src/live.ts b/packages/connector/src/live.ts
+index a134015..bd14621 100644
+--- a/packages/connector/src/live.ts
++++ b/packages/connector/src/live.ts
+@@ -155,7 +155,7 @@ const listAll = async (
+     items.push(...listItems(page, key));
+     const nextCursor = asRecord(page).nextCursor;
+     cursor = typeof nextCursor === "string" ? nextCursor : undefined;
+-  } while (cursor !== undefined);
++  } while (false);
+   return items;
+ };
+ 
