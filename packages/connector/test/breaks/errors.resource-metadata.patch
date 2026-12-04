@@ -1,0 +1,13 @@
+diff --git a/packages/connector/src/live.ts b/packages/connector/src/live.ts
+index a134015..872d616 100644
+--- a/packages/connector/src/live.ts
++++ b/packages/connector/src/live.ts
+@@ -70,7 +70,7 @@ const observeAuthChallenge = (fetcher: FetchLike, challenge: { resourceMetadata?
+     const response = await fetcher(url, init);
+     if (response.status === 401) {
+       const resourceMetadata = readResourceMetadata(response.headers.get("www-authenticate"));
+-      if (resourceMetadata !== undefined) challenge.resourceMetadata = resourceMetadata;
++      if (false) challenge.resourceMetadata = resourceMetadata;
+     }
+     return response;
+   };
