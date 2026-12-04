@@ -1,0 +1,37 @@
+---
+title: GraphQL
+description: Namespaced root fields compiled from the same IR as REST.
+icon: Network
+---
+
+The GraphQL surface compiles the same snapshots as REST. It is not a separate interpretation of the upstream server.
+
+## Shape
+
+Root fields are namespaced by server or project alias:
+
+```graphql
+query {
+  linear {
+    issues(first: 20) {
+      nodes { id title }
+      pageInfo { endCursor hasNextPage }
+    }
+  }
+}
+```
+
+- read-only tools compile to `Query` fields;
+- other tools compile to `Mutation` fields;
+- advertised events compile to `Subscription` fields;
+- output types come from `outputSchema` where possible;
+- a `JSON` scalar is the fallback for unconstrained schemas;
+- paginated lists use Relay-style connections.
+
+## Equality with REST
+
+The verification target is a property test: for generated snapshots, REST, GraphQL and OpenAPI agree with the IR. A field hidden in GraphQL but present in REST indicates a compiler bug or an explicit override, not an accidental mismatch.
+
+<Callout type="info" title="Coming soon">
+The GraphQL compiler is planned for stage S3. Event subscriptions depend on the events implementation in the gateway.
+</Callout>

@@ -1,0 +1,20 @@
+{
+  "title": "MCPtoAPI",
+  "pages": [
+    "index",
+    "quickstart",
+    "---Concepts---",
+    "concepts",
+    "---Surfaces---",
+    "surfaces",
+    "gateway",
+    "---Operate---",
+    "auth",
+    "self-host",
+    "agent-setup",
+    "---Reference---",
+    "ir",
+    "api-reference",
+    "..."
+  ]
+}

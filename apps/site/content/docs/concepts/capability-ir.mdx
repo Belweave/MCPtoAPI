@@ -1,0 +1,41 @@
+---
+title: Capability IR
+description: The lossless, immutable, content-addressed model of what one MCP server advertised.
+icon: Database
+---
+
+The Capability IR is the center of MCPtoAPI. One `ServerSnapshot` records one observation of one MCP server:
+
+- the negotiated protocol revision;
+- capabilities exactly as advertised, including extension capability payloads;
+- tools with their input schemas, output schemas, annotations and `_meta`;
+- resources and resource templates;
+- prompts and prompt arguments;
+- event types declared by the events extension.
+
+The IR is lossless. Unknown `_meta`, extension payloads and JSON Schema documents are preserved verbatim. A surface may project or omit information for its own representation, but the IR never rewrites what the server sent.
+
+## Immutable and content-addressed
+
+Snapshots are immutable. Their identity is a `sha256:` digest of canonical JSON:
+
+- object keys are sorted recursively;
+- array order is preserved;
+- changing a schema changes the digest;
+- reordering object keys does not.
+
+Immutability is what lets the gateway cache aggressively and lets consumers pin an exact API contract. A project version is a set of snapshot digests plus owner-controlled overrides.
+
+## Open specification
+
+The schema is public so third parties can write lenses and surfaces. Read the human rendering at [IR v0](/docs/ir/v0) or fetch the machine schema from `/ir/v0` as `application/schema+json`.
+
+## Why not translate per request?
+
+A proxy has to reinterpret a mutable server on every call. MCPtoAPI instead compiles once:
+
+```text
+observe → snapshot digest → compile surfaces → serve deterministic contracts
+```
+
+That separation gives you reviewable diffs, stable OpenAPI documents, reproducible SDKs and a request path with no model calls.

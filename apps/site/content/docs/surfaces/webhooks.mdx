@@ -1,0 +1,26 @@
+---
+title: Webhooks
+description: Standard Webhooks for upstream event types, re-signed by MCPtoAPI.
+icon: Webhook
+---
+
+When an upstream advertises event types with webhook or push delivery, MCPtoAPI can deliver those events to your HTTPS endpoint.
+
+## Standard Webhooks
+
+Deliveries follow the Standard Webhooks shape and are re-signed by MCPtoAPI with HMAC-SHA256. Receivers verify:
+
+- the webhook id;
+- the timestamp;
+- the signature over the signed payload;
+- replay tolerance appropriate to their endpoint.
+
+MCPtoAPI holds the upstream subscription and refreshes its TTL. Your receiver does not need MCP credentials or knowledge of the upstream event extension.
+
+## Payload fidelity
+
+Event payload schemas are preserved in the IR. Webhook docs derive from those schemas, including extension metadata needed to interpret the event.
+
+<Callout type="info" title="Coming soon">
+Events out is a later bounded implementation task. Webhooks are available only for servers that advertise event types; MCPtoAPI never invents synthetic upstream events.
+</Callout>

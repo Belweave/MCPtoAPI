@@ -1,0 +1,31 @@
+---
+title: MCPtoAPI documentation
+description: Compile any MCP server into REST, GraphQL, typed SDKs, webhooks and SSE.
+icon: Rocket
+---
+
+MCPtoAPI is a compiler for MCP servers. It observes a server into a lossless Capability IR, compiles that snapshot into API surfaces, and serves them through a deterministic gateway.
+
+**Any MCP server. Every API.**
+
+<Cards>
+  <Card title="Quickstart" href="/docs/quickstart" description="Paste a URL, compile a project and make the first call." />
+  <Card title="Capability IR" href="/docs/concepts/capability-ir" description="The lossless, content-addressed model behind every surface." />
+  <Card title="Gateway semantics" href="/docs/gateway/content-negotiation" description="Content negotiation, problem+json, interactions, idempotency and caching." />
+  <Card title="IR v0 specification" href="/docs/ir/v0" description="The open JSON Schema for server snapshots." />
+</Cards>
+
+## What it compiles
+
+- **REST + OpenAPI 3.1** from tool annotations and explicit overrides.
+- **GraphQL** with namespaced root fields and subscriptions for advertised events.
+- **Typed SDKs, CLI output and agent documentation** from the same snapshot.
+- **SSE and webhooks** when the server advertises progress, tasks or event extensions.
+
+## What it does not do
+
+MCPtoAPI is **not a proxy** and never exposes itself as an MCP server. It compiles stable API contracts from immutable snapshots. LLMs are design-time tools only; the request path never calls a model.
+
+## Status
+
+The repository is under active construction. Features marked **coming soon** describe the accepted architecture in the ADRs, but the corresponding implementation or hosted control plane is not yet available.

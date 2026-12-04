@@ -1,0 +1,25 @@
+---
+title: Idempotency, pagination and caching
+description: Idempotency-Key replay, cursor pagination and cache metadata derived from upstream semantics.
+icon: Repeat2
+---
+
+## Idempotency
+
+POST and DELETE accept `Idempotency-Key`. For 24 hours, a replay of the same key returns the stored result instead of calling the upstream again.
+
+Keys are scoped so two consumers cannot replay each other. A key reuse with a different payload is a conflict, not a silent retry.
+
+## Pagination
+
+List-shaped endpoints use `?cursor=`. Responses include the next cursor in the body and RFC 8288 `Link` headers where applicable. Cursor values are opaque; do not parse or construct them.
+
+## Caching
+
+The 2026 MCP protocol can mark results cacheable with `ttlMs` and `cacheScope`. MCPtoAPI maps those semantics to `Cache-Control`:
+
+- `public` can be cached at the CDN;
+- `private` is cached per key or credential scope;
+- no cache metadata means no gateway cache entry.
+
+Read-only `GET` routes are cacheable only when the upstream and project policy say so. Safety beats hit rate.

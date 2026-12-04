@@ -1,0 +1,29 @@
+---
+title: Server-sent events
+description: Progress, partial content, final results and event streams over SSE.
+icon: Radio
+---
+
+Use `Accept: text/event-stream` on a tool call to receive a stream when the server advertises progress, tasks or streaming-capable interaction behavior.
+
+## Event ordering
+
+A call stream can contain:
+
+1. progress notifications;
+2. partial content where the upstream supports it;
+3. the terminal result or terminal problem.
+
+The final result uses the same mapping as the non-streaming response. SSE changes transport, not semantics.
+
+## Event streams
+
+For servers advertising `io.modelcontextprotocol/events`, MCPtoAPI holds the upstream subscription and refreshes its TTL. Consumers can subscribe over SSE without understanding the upstream MCP extension negotiation.
+
+## Browser use
+
+SSE is browser-friendly and works with ordinary `EventSource` clients for `GET` streams. For POST calls, use `fetch` plus a stream reader or the generated typed client when it ships.
+
+<Callout type="info" title="Gateway implementation in progress">
+SSE belongs to the stage S2 gateway. The wire contract is fixed; implementation conformance is still being built.
+</Callout>

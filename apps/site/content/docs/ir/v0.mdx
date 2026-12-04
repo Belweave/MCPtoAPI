@@ -1,0 +1,18 @@
+---
+title: Capability IR v0
+description: The open JSON Schema for a lossless MCP server snapshot.
+icon: FileCode2
+---
+
+`mcptoapi.ir/v0` is the open schema for `ServerSnapshot`. It is generated here from `irJsonSchema()` in `@mcptoapi/ir`; this page is not a hand-maintained copy.
+
+The same schema is available to machines at [`/ir/v0`](/ir/v0) with the `application/schema+json` media type.
+
+## Design rules
+
+- Preserve `_meta`, extension payloads and JSON Schemas verbatim.
+- Keep capabilities exactly as negotiated.
+- Address snapshots by canonical-content digest.
+- Let surfaces derive projections; never let a projection rewrite the record.
+
+<IrSchema />
