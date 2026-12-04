@@ -1,0 +1,13 @@
+diff --git a/apps/cloud/src/try.ts b/apps/cloud/src/try.ts
+index 4a55f55..1797770 100644
+--- a/apps/cloud/src/try.ts
++++ b/apps/cloud/src/try.ts
+@@ -65,7 +65,7 @@ export const serverSlugOf = (name: unknown): string => {
+ };
+ 
+ const clientAddress = (request: HttpServerRequest.HttpServerRequest) =>
+-  request.headers["cf-connecting-ip"] ?? request.remoteAddress.pipe(Option.getOrElse(() => "unknown"));
++  request.remoteAddress.pipe(Option.getOrElse(() => "unknown"));
+ 
+ const tryHandler = (
+   bindings: CloudBindings,

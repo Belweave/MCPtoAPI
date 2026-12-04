@@ -1,0 +1,13 @@
+diff --git a/apps/cloud/src/try.ts b/apps/cloud/src/try.ts
+index 4a55f55..276a9ec 100644
+--- a/apps/cloud/src/try.ts
++++ b/apps/cloud/src/try.ts
+@@ -127,7 +127,7 @@ const tryHandler = (
+     const principal: Principal = { keyId, orgId: tryOrg, projectId };
+     yield* kvPut(bindings.keys, projectRecordKey(projectId), JSON.stringify(project), ttl);
+     yield* kvPut(bindings.keys, slugRecordKey(slug), projectId, ttl);
+-    yield* kvPut(bindings.keys, keyRecordKey(generated.hash), JSON.stringify(principal), ttl);
++    yield* kvPut(bindings.keys, keyRecordKey(generated.token), JSON.stringify(principal), ttl);
+ 
+     const origin = new URL(request.originalUrl).origin;
+     const baseUrl = `${origin}/p/${slug}`;

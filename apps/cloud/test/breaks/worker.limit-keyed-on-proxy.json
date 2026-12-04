@@ -1,0 +1,1 @@
+{"fails": "rate limits /v1/try per client address before dialing the upstream", "why": "Behind Cloudflare the socket address is the edge, so keying on it puts every caller in one bucket instead of limiting each client."}

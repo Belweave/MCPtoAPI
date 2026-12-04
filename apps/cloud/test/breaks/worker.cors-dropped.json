@@ -1,0 +1,1 @@
+{"fails": "answers CORS preflights and lets any origin read responses, since keys never ride in cookies", "why": "Without CORS headers on real responses the site's try-it box cannot read the API from staging.mcptoapi.com."}

@@ -1,0 +1,1 @@
+{"fails": "stores the minted key only as its peppered hash", "why": "Indexing KV by the raw token stores a usable bearer credential at rest; a KV read would leak every key."}

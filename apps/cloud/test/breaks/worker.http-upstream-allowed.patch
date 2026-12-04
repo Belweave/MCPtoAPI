@@ -1,0 +1,12 @@
+diff --git a/apps/cloud/src/try.ts b/apps/cloud/src/try.ts
+index 4a55f55..9595b70 100644
+--- a/apps/cloud/src/try.ts
++++ b/apps/cloud/src/try.ts
+@@ -43,7 +43,6 @@ export const upstreamUrlRejection = (raw: unknown, options: TryOptions): string
+   }
+   if (url.username !== "" || url.password !== "") return "url must not embed credentials";
+   if (options.allowLoopbackUpstreams === true && url.protocol === "http:" && loopbackHost.test(url.hostname)) return undefined;
+-  if (url.protocol !== "https:") return "url must use https";
+   if (ipLiteral.test(url.hostname) || loopbackHost.test(url.hostname) || url.hostname.endsWith(".local") || url.hostname.endsWith(".internal")) {
+     return "url must name a public host, not an IP literal or private name";
+   }

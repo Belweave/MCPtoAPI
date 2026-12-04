@@ -1,6 +1,15 @@
 import { DurableObject, env } from "cloudflare:workers";
-import { Effect, Layer } from "effect";
-import { HttpRouter, HttpServer, HttpServerRequest, HttpServerResponse, ProblemDetails } from "effect/http";
+import { Effect, Layer, Result } from "effect";
+import { Base64Url } from "effect/encoding";
+import { HttpRouter, HttpServer, HttpServerRequest, HttpServerResponse } from "effect/http";
+import { McpUpstreamLive } from "@mcptoapi/connector";
+import { GatewayLive } from "@mcptoapi/gateway";
+import { deriveTokenPepper, rootKeyFromBytes, type TokenPepper } from "@mcptoapi/vault";
+import { CloudCryptoLive, cloudPortsLayer, type KvLike, type RateLimitLike } from "./ports.ts";
+import { tryRouteLayer, type TryOptions } from "./try.ts";
+
+export * from "./ports.ts";
+export * from "./try.ts";
 
 export class OrgDO extends DurableObject {}
 export class HeldCallDO extends DurableObject {}
@@ -19,27 +28,91 @@ const health = Effect.gen(function* () {
   });
 });
 
-const gatewayNotImplemented = ProblemDetails.toResponse({
-  type: "https://mcptoapi.com/problems/gateway-not-implemented",
-  status: 501,
-  title: "Gateway not implemented",
-  detail: "The T06 gateway application layer has not been mounted yet.",
-});
+export interface CloudAppConfig {
+  readonly keys: KvLike;
+  readonly snapshots: KvLike;
+  readonly rateLimiter?: RateLimitLike;
+  readonly tryLimiter?: RateLimitLike;
+  readonly pepper: TokenPepper;
+  readonly try?: TryOptions;
+}
 
-export const AppLive = Layer.mergeAll(
-  HttpRouter.add("GET", "/health", health),
-  HttpRouter.add("GET", "/v1/*", gatewayNotImplemented),
-).pipe(Layer.provide(HttpServer.layerServices));
+/** Health, `/v1/try` and the gateway over KV-backed ports, as one HttpRouter layer. */
+export const makeAppLayer = (config: CloudAppConfig) => {
+  const bindings = {
+    keys: config.keys,
+    snapshots: config.snapshots,
+    pepper: config.pepper,
+    ...(config.rateLimiter === undefined ? {} : { rateLimiter: config.rateLimiter }),
+    ...(config.tryLimiter === undefined ? {} : { tryLimiter: config.tryLimiter }),
+  };
+  const ports = cloudPortsLayer(bindings);
+  return Layer.mergeAll(
+    HttpRouter.add("GET", "/health", health),
+    tryRouteLayer(bindings, config.try ?? {}),
+    GatewayLive,
+  ).pipe(Layer.provide(Layer.mergeAll(ports, McpUpstreamLive)), Layer.provide(HttpServer.layerServices));
+};
 
+/** Derives the API-token pepper from a base64url 256-bit root key. */
+export const pepperFromRootKey = (encoded: string) =>
+  Effect.gen(function* () {
+    const decoded = Base64Url.decode(encoded.trim());
+    if (!Result.isSuccess(decoded)) return yield* Effect.die(new Error("ROOT_KEY must be base64url"));
+    const rootKey = yield* rootKeyFromBytes(decoded.success);
+    return yield* deriveTokenPepper(rootKey);
+  }).pipe(Effect.provide(CloudCryptoLive), Effect.orDie, Effect.runPromise);
+
+const corsHeaders = {
+  "access-control-allow-origin": "*",
+  "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+  "access-control-allow-headers": "authorization, content-type, accept, idempotency-key",
+  "access-control-expose-headers": "link, retry-after, x-idempotent-replay",
+  "access-control-max-age": "86400",
+} as const;
+
+/**
+ * Wraps an app layer as a Worker. Bearer keys travel in a header, never cookies, so any origin may call the API:
+ * CORS is `*` and preflights are answered before routing.
+ */
 export const makeWorker = (appLayer: Layer.Layer<never, never, HttpRouter.HttpRouter>) => {
   const app = HttpRouter.toWebHandler(appLayer, { disableLogger: true });
   return {
-    fetch: (request: Request) => app.handler(request),
+    fetch: async (request: Request): Promise<Response> => {
+      if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders });
+      const response = await app.handler(request);
+      const headers = new Headers(response.headers);
+      for (const [name, value] of Object.entries(corsHeaders)) headers.set(name, value);
+      return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+    },
     ready: app.ready,
     dispose: app.dispose,
   };
 };
 
-const worker = makeWorker(AppLive);
+interface Env {
+  readonly KEYS: KvLike;
+  readonly SNAPSHOTS: KvLike;
+  readonly RATE_LIMITER?: RateLimitLike;
+  readonly TRY_LIMITER?: RateLimitLike;
+  readonly ROOT_KEY?: string;
+}
 
-export default { fetch: worker.fetch };
+let worker: ReturnType<typeof makeWorker> | undefined;
+const workerFor = async (bindings: Env) => {
+  if (worker !== undefined) return worker;
+  if (bindings.ROOT_KEY === undefined) throw new Error("ROOT_KEY is not bound");
+  const pepper = await pepperFromRootKey(bindings.ROOT_KEY);
+  worker = makeWorker(makeAppLayer({
+    keys: bindings.KEYS,
+    snapshots: bindings.SNAPSHOTS,
+    pepper,
+    ...(bindings.RATE_LIMITER === undefined ? {} : { rateLimiter: bindings.RATE_LIMITER }),
+    ...(bindings.TRY_LIMITER === undefined ? {} : { tryLimiter: bindings.TRY_LIMITER }),
+  }));
+  return worker;
+};
+
+export default {
+  fetch: async (request: Request) => (await workerFor(env as unknown as Env)).fetch(request),
+};

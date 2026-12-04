@@ -11,6 +11,7 @@ import {
 } from "@modelcontextprotocol/client";
 import { Client as ClientLegacy } from "@modelcontextprotocol/sdk/client/index.js";
 import { SSEClientTransport } from "@modelcontextprotocol/sdk/client/sse.js";
+import type { jsonSchemaValidator as JsonSchemaValidatorLegacy } from "@modelcontextprotocol/sdk/validation/types.js";
 import { Effect, Layer, Predicate } from "effect";
 import { FetchHttpClient } from "effect/http";
 import { decodeServerSnapshot, type ProtocolVersion, type ServerSnapshot } from "@mcptoapi/ir";
@@ -26,6 +27,15 @@ import {
   UpstreamError,
   UpstreamUnreachable,
 } from "./contract.ts";
+
+/**
+ * The connector records what the server sent; it never rejects a result against the server's own outputSchema
+ * (the IR is lossless and gateway validation is advisory). This also keeps Ajv, which compiles schemas with `eval`,
+ * off the Workers request path.
+ */
+const passthroughValidator: JsonSchemaValidatorLegacy = {
+  getValidator: () => (input) => ({ valid: true, data: input as never, errorMessage: undefined }),
+};
 
 type FetchLike = (url: string | URL, init?: RequestInit) => Promise<Response>;
 
@@ -214,7 +224,7 @@ const connectStreamable = (
 const connectSse = (target: UpstreamTarget, fetcher: FetchLike): Effect.Effect<Session, ConnectorError> =>
   Effect.gen(function* () {
     const challenge: { resourceMetadata?: string } = {};
-    const client = new ClientLegacy({ name: "mcptoapi", version: "0.0.0" }, { capabilities: {} });
+    const client = new ClientLegacy({ name: "mcptoapi", version: "0.0.0" }, { capabilities: {}, jsonSchemaValidator: passthroughValidator });
     let negotiated: string | undefined;
     const sseRequestInit = requestInit(target);
     const transport = new SSEClientTransport(new URL(target.url), {
