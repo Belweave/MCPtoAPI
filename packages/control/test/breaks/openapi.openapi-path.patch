@@ -1,0 +1,12 @@
+diff --git a/packages/control/src/http.ts b/packages/control/src/http.ts
+--- a/packages/control/src/http.ts
++++ b/packages/control/src/http.ts
+@@ -63,7 +63,7 @@
+   }),
+ ).pipe(Layer.provide(ControlAuthorizationLive));
+ 
+-const apiRoutes = HttpApiBuilder.layer(ControlApi, { openapiPath: "/api/openapi.json" }).pipe(
++const apiRoutes = HttpApiBuilder.layer(ControlApi, { openapiPath: "/openapi.json" }).pipe(
+   Layer.provide(ControlApiHandlersLive),
+ );
+ 
