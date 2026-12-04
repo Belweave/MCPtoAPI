@@ -39,6 +39,7 @@ const upstreamTest = Layer.succeed(McpUpstream, McpUpstream.of({
   discover: () => Effect.succeed(refreshedSnapshot),
   callTool: () => Effect.die(new Error("not used")),
   readResource: () => Effect.die(new Error("not used")),
+  pollEvents: () => Effect.die(new Error("not used")),
   getPrompt: () => Effect.die(new Error("not used")),
   complete: () => Effect.die(new Error("not used")),
 }));

@@ -83,6 +83,12 @@ export class McpUpstream extends Context.Service<
       continuation?: Continuation,
     ) => Effect.Effect<Outcome<JsonObject>, ConnectorError>;
     readonly readResource: (target: UpstreamTarget, uri: string) => Effect.Effect<JsonObject, ConnectorError>;
+    /** SEP-3415 polling escape hatch, lossless. Servers without the events extension fail as upstream errors. */
+    readonly pollEvents: (
+      target: UpstreamTarget,
+      cursor: string | null,
+      args: JsonObject,
+    ) => Effect.Effect<JsonObject, ConnectorError>;
     readonly getPrompt: (
       target: UpstreamTarget,
       name: string,
