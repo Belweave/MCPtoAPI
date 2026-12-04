@@ -46,6 +46,10 @@
     "packages/connector": {
       "name": "@mcptoapi/connector",
       "version": "0.0.0",
+      "dependencies": {
+        "@mcptoapi/ir": "workspace:*",
+        "effect": "4.2.0",
+      },
     },
     "packages/control": {
       "name": "@mcptoapi/control",
