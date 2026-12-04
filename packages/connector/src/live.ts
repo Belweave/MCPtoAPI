@@ -58,7 +58,7 @@ interface SessionClient {
 
 interface Session {
   readonly client: SessionClient;
-  readonly transport: "streamable-http" | "sse";
+  readonly transport: "streamable-http" | "sse" | "stdio";
   readonly protocolVersion: ProtocolVersion;
   readonly challenge: { resourceMetadata?: string };
 }
@@ -221,6 +221,59 @@ const connectStreamable = (
     };
   });
 
+const connectStdio = (
+  target: UpstreamTarget,
+  options: { readonly discover: boolean },
+): Effect.Effect<Session, ConnectorError> =>
+  Effect.gen(function* () {
+    const challenge: { resourceMetadata?: string } = {};
+    const command = target.command;
+    if (command === undefined || command.length === 0) {
+      return yield* new ProtocolMismatch({ url: target.url, tried: ["stdio"] });
+    }
+    const pinned = target.protocolVersion;
+    const modernPinned = pinned === "2026-07-28";
+    const client = new Client2026(
+      { name: "mcptoapi", version: "0.0.0" },
+      {
+        capabilities: { elicitation: { form: {} } },
+        inputRequired: { autoFulfill: false },
+        listMaxPages: Number.MAX_SAFE_INTEGER,
+        ...(pinned === undefined
+          ? { versionNegotiation: { mode: "auto" as const } }
+          : modernPinned
+            ? { versionNegotiation: { mode: { pin: "2026-07-28" } } }
+            : { supportedProtocolVersions: [pinned] }),
+      },
+    );
+    const stdio = yield* Effect.tryPromise({
+      try: () => import("@modelcontextprotocol/client/stdio"),
+      catch: connectError(target, ["stdio"], challenge),
+    });
+    const transport = new stdio.StdioClientTransport({
+      command: command[0]!,
+      args: command.slice(1),
+      stderr: "ignore",
+    });
+    const connectOptions = !options.discover && modernPinned
+      ? { prior: { kind: "modern" as const, discover: { supportedVersions: [pinned], capabilities: {} } } }
+      : undefined;
+    yield* Effect.tryPromise({
+      try: () => client.connect(transport, connectOptions),
+      catch: connectError(target, ["stdio"], challenge),
+    });
+    const version = negotiatedVersion(client as unknown as SessionClient) ?? pinned ?? "2025-11-25";
+    if (!isProtocolVersion(version)) {
+      return yield* new ProtocolMismatch({ url: target.url, tried: ["stdio"] });
+    }
+    return {
+      client: client as unknown as SessionClient,
+      transport: "stdio" as const,
+      protocolVersion: version,
+      challenge,
+    };
+  });
+
 const connectSse = (target: UpstreamTarget, fetcher: FetchLike): Effect.Effect<Session, ConnectorError> =>
   Effect.gen(function* () {
     const challenge: { resourceMetadata?: string } = {};
@@ -252,11 +305,13 @@ const connectSse = (target: UpstreamTarget, fetcher: FetchLike): Effect.Effect<S
 const connectSession = (
   target: UpstreamTarget,
   fetcher: FetchLike,
-  options: { readonly discover: boolean },
+  options: { readonly discover: boolean; readonly stdio: boolean },
 ): Effect.Effect<Session, ConnectorError> => {
   const transport = target.transport ?? "auto";
   if (transport === "stdio") {
-    return Effect.fail(new ProtocolMismatch({ url: target.url, tried: ["stdio"] }));
+    return options.stdio
+      ? connectStdio(target, options)
+      : Effect.fail(new ProtocolMismatch({ url: target.url, tried: ["stdio"] }));
   }
   if (transport === "sse") return connectSse(target, fetcher);
   const streamable = connectStreamable(target, fetcher, options);
@@ -278,7 +333,7 @@ const connectSession = (
 const withSession = <A>(
   target: UpstreamTarget,
   fetcher: FetchLike,
-  options: { readonly discover: boolean },
+  options: { readonly discover: boolean; readonly stdio: boolean },
   use: (session: Session) => Effect.Effect<A, ConnectorError>,
 ): Effect.Effect<A, ConnectorError> =>
   Effect.scoped(
@@ -354,16 +409,17 @@ const discoverSnapshot = (target: UpstreamTarget, session: Session): Effect.Effe
     });
   });
 
-export const McpUpstreamLive = Layer.effect(
-  McpUpstream,
-  Effect.gen(function* () {
-    const fetcher = yield* FetchHttpClient.Fetch;
-    const baseFetch: FetchLike = (url, init) => fetcher(url, init);
-    const open = <A>(
-      target: UpstreamTarget,
-      use: (session: Session) => Effect.Effect<A, ConnectorError>,
-      options: { readonly discover: boolean } = { discover: false },
-    ) => withSession(target, baseFetch, options, use);
+const makeMcpUpstreamLive = (stdio: boolean) =>
+  Layer.effect(
+    McpUpstream,
+    Effect.gen(function* () {
+      const fetcher = yield* FetchHttpClient.Fetch;
+      const baseFetch: FetchLike = (url, init) => fetcher(url, init);
+      const open = <A>(
+        target: UpstreamTarget,
+        use: (session: Session) => Effect.Effect<A, ConnectorError>,
+        options: { readonly discover: boolean } = { discover: false },
+      ) => withSession(target, baseFetch, { ...options, stdio }, use);
     return McpUpstream.of({
       discover: (target) => open(target, (session) => discoverSnapshot(target, session), { discover: true }),
       callTool: (target, name, args, continuation?: Continuation) =>
@@ -427,3 +483,9 @@ export const McpUpstreamLive = Layer.effect(
     });
   }),
 );
+
+/** Network-transport upstreams only. Hosted deployments use this layer; stdio is not available there. */
+export const McpUpstreamLive = makeMcpUpstreamLive(false);
+
+/** Self-host upstreams: everything in `McpUpstreamLive` plus the explicitly enabled stdio transport. */
+export const McpUpstreamStdioLive = makeMcpUpstreamLive(true);
