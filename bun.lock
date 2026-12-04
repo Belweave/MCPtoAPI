@@ -66,6 +66,13 @@
       "name": "@mcptoapi/lens",
       "version": "0.0.0",
     },
+    "packages/pattern-kit": {
+      "name": "@mcptoapi/pattern-kit",
+      "version": "0.0.0",
+      "dependencies": {
+        "effect": "4.2.0",
+      },
+    },
     "packages/ports": {
       "name": "@mcptoapi/ports",
       "version": "0.0.0",
@@ -139,6 +146,8 @@
     "@mcptoapi/lens": ["@mcptoapi/lens@workspace:packages/lens"],
 
     "@mcptoapi/marketing": ["@mcptoapi/marketing@workspace:apps/marketing"],
+
+    "@mcptoapi/pattern-kit": ["@mcptoapi/pattern-kit@workspace:packages/pattern-kit"],
 
     "@mcptoapi/ports": ["@mcptoapi/ports@workspace:packages/ports"],
 

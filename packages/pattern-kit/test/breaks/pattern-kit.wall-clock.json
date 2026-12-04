@@ -1,0 +1,1 @@
+{ "fails": "ttl cache: entries expire exactly at ttlMs on the owned clock", "why": "Reading Date.now() instead of Effect Clock makes expiry untestable and wrong under TestClock." }

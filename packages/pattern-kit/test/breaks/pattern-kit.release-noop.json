@@ -1,0 +1,1 @@
+{ "fails": "scope: a connection is closed on success and on failure", "why": "A release that does nothing leaks upstream sessions and sockets." }

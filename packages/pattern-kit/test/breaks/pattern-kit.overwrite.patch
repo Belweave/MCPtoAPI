@@ -1,0 +1,13 @@
+diff --git a/packages/pattern-kit/src/service.ts b/packages/pattern-kit/src/service.ts
+index 1e1d0c0..02ac627 100644
+--- a/packages/pattern-kit/src/service.ts
++++ b/packages/pattern-kit/src/service.ts
+@@ -27,7 +27,7 @@ export const putIfAbsent = (key: string, value: Uint8Array) =>
+   Effect.gen(function* () {
+     const store = yield* BlobStore;
+     const existing = yield* store.get(key);
+-    if (existing !== undefined) return false;
++
+     yield* store.put(key, value);
+     return true;
+   });

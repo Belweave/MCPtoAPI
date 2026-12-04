@@ -1,0 +1,1 @@
+{ "fails": "json schema: draft-07 definitions are normalized, not rejected", "why": "Most MCP servers emit draft-07 schemas with definitions; importing them as 2020-12 silently disables validation." }
