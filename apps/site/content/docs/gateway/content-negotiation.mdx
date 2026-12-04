@@ -1,0 +1,33 @@
+---
+title: Content negotiation and errors
+description: One result envelope selected by Accept, with problem+json failures.
+icon: FileJson
+---
+
+The gateway maps MCP results into HTTP representations by content negotiation.
+
+| Request | Response |
+| --- | --- |
+| `Accept: application/json` | `structuredContent` or parsed JSON content |
+| `Accept: image/*` or `audio/*` | raw bytes with the upstream media type |
+| `Accept: text/*` | text content |
+| `?envelope=full` | raw `CallToolResult` envelope |
+| `Accept: text/event-stream` | progress/partial/final event stream |
+
+## Errors
+
+`isError` and gateway failures use `application/problem+json`. The catalog is stable and machine-readable so agents can branch on `type`, not prose.
+
+```json
+{
+  "type": "https://mcptoapi.com/problems/upstream-tool-error",
+  "title": "The upstream tool returned an error",
+  "status": 502,
+  "detail": "…",
+  "instance": "/v1/project/tool"
+}
+```
+
+## Determinism
+
+The request path never calls an LLM and never infers hidden capabilities. A given snapshot, input, key scope and idempotency state produce the same contract behavior every time.

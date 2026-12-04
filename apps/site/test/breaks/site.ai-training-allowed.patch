@@ -1,0 +1,13 @@
+diff --git a/apps/site/src/lib/seo.ts b/apps/site/src/lib/seo.ts
+index c85856d..49b424a 100644
+--- a/apps/site/src/lib/seo.ts
++++ b/apps/site/src/lib/seo.ts
+@@ -205,7 +205,7 @@ export function buildRobotsTxt(indexable = isSiteIndexable()): string {
+   return [
+     ...aiCrawlers.flatMap((agent) => [`User-agent: ${agent}`, 'Allow: /', '']),
+     'User-agent: *',
+-    'Content-Signal: search=yes, ai-input=yes, ai-train=no',
++    'Content-Signal: search=yes, ai-input=yes, ai-train=yes',
+     'Allow: /',
+     '',
+     `Sitemap: ${absoluteUrl('/sitemap.xml')}`,

@@ -1,0 +1,76 @@
+---
+title: Quickstart
+description: Paste an MCP server URL, compile it and make the first API call.
+icon: Zap
+---
+
+The product flow is deliberately small:
+
+1. Paste the URL of an MCP server.
+2. MCPtoAPI discovers the server into a Capability IR snapshot.
+3. The compiler derives REST/OpenAPI, GraphQL, SDK and agent-doc surfaces.
+4. You call the generated API with a scoped key.
+
+<Callout type="warn" title="Hosted API coming soon">
+The hosted paste-URL control plane is still being built. The site demo says so explicitly when `VITE_API_BASE` is not configured; it never fabricates a compile result. The commands below show the stable public contract.
+</Callout>
+
+## 1. Create a project
+
+```bash
+curl -X POST https://api.mcptoapi.com/v1/projects \
+  -H 'authorization: Bearer mta_live_…' \
+  -H 'content-type: application/json' \
+  -H 'idempotency-key: 018f-example-key' \
+  -d '{
+    "name": "workspace-tools",
+    "servers": [{ "url": "https://mcp.example.com" }]
+  }'
+```
+
+A project combines one or more upstream snapshots. The response includes the snapshot digests; those digests, not the mutable upstream, define the API version you call.
+
+## 2. Inspect the generated surface
+
+```bash
+curl https://api.mcptoapi.com/v1/projects/prj_…/openapi.json
+```
+
+The OpenAPI document is OpenAPI 3.1. Tool routes are chosen from annotations:
+
+| Annotation shape | HTTP route |
+| --- | --- |
+| `readOnlyHint: true` | `GET` |
+| `idempotentHint` + `destructiveHint` | `DELETE` |
+| `idempotentHint` | `PUT` |
+| default | `POST` |
+
+## 3. Call a tool
+
+```bash
+curl -X POST https://api.mcptoapi.com/v1/workspace-tools/issues.create \
+  -H 'authorization: Bearer mta_live_…' \
+  -H 'content-type: application/json' \
+  -H 'idempotency-key: 018f-create-issue' \
+  -d '{ "title": "Ship the API" }'
+```
+
+By default a successful JSON response is the tool's `structuredContent` or parsed JSON content. Errors use `application/problem+json` with a stable error type.
+
+## 4. Continue an interaction
+
+Interactive tools return `202 Accepted` when more input is required:
+
+```json
+{
+  "status": "input_required",
+  "inputRequests": [],
+  "continue": "/v1/workspace-tools/interactions/in_…"
+}
+```
+
+POST the requested `inputResponses` to the `continue` URL. Stateless 2026-protocol interactions carry a sealed `requestState` token; legacy interactions are held in a Durable Object in the hosted runtime.
+
+## 5. Let an agent set itself up
+
+Point a coding agent at `/llms.txt` or use the agent setup guide. Agents receive their own scoped key through a device-code flow that a human approves. MCPtoAPI does not expose an MCP server for onboarding.

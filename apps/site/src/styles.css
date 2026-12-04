@@ -1,0 +1,34 @@
+@import 'tailwindcss';
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/preset.css';
+@import 'fumadocs-openapi/css/preset.css';
+
+@theme {
+  --color-mta-ink: #0b0f14;
+  --color-mta-paper: #f7f7f4;
+  --color-mta-line: #d7ddd3;
+  --color-mta-accent: #37ff8b;
+  --color-mta-accent-dark: #0b6f43;
+  --font-mta-display: ui-sans-serif, system-ui, sans-serif;
+  --font-mta-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+html > body[data-scroll-locked] {
+  margin-right: 0px !important;
+  --removed-body-scroll-bar-size: 0px !important;
+}
+
+.mta-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, currentColor 7%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, currentColor 7%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.mta-terminal-shadow {
+  box-shadow: 0 24px 80px rgb(0 0 0 / 0.28), 0 0 0 1px rgb(255 255 255 / 0.08) inset;
+}

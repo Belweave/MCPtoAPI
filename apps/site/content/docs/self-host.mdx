@@ -1,0 +1,40 @@
+---
+title: Self-hosting
+description: One MIT-licensed Docker image with SQLite by default and Postgres as an opt-in.
+icon: Container
+---
+
+MCPtoAPI is MIT-licensed open source. The self-host runtime uses the same packages as the hosted service, packaged as one Node process.
+
+```bash
+docker run -p 3000:3000 \
+  -e MCPTOAPI_ROOT_KEY=… \
+  ghcr.io/belweave/mcptoapi
+```
+
+## Topology
+
+- SQLite by default;
+- Postgres as an opt-in;
+- in-process job runner;
+- upstream MCP over network transports;
+- stdio upstreams only in self-host;
+- no requirement to run Cloudflare infrastructure.
+
+Self-host is community-supported and does not carry a hosted-service LTS commitment.
+
+## Configuration as code
+
+Projects are intended to be declared with `defineProject` in `mcptoapi.config.ts` or YAML and synchronized with:
+
+```bash
+npx mcptoapi deploy mcptoapi.config.ts
+```
+
+<Callout type="info" title="CLI and Docker image coming soon">
+The CLI, self-host server and image are active implementation tasks. The repository and ADRs define the contract before the release artifacts are published.
+</Callout>
+
+## Secrets
+
+Use a random 256-bit `MCPTOAPI_ROOT_KEY`. Rotating the root key re-wraps data-encryption keys; it does not require rewriting every secret payload. Store the key in your platform's secret manager, not in git or images.

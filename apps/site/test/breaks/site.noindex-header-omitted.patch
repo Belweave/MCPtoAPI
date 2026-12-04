@@ -1,0 +1,13 @@
+diff --git a/apps/site/src/lib/seo.ts b/apps/site/src/lib/seo.ts
+index c85856d..50f98f3 100644
+--- a/apps/site/src/lib/seo.ts
++++ b/apps/site/src/lib/seo.ts
+@@ -179,7 +179,7 @@ export function pageHead(input: {
+ }
+ 
+ export function pageHeaders(indexable = isSiteIndexable()): Record<string, string> {
+-  return indexable ? {} : { 'X-Robots-Tag': 'noindex, nofollow' };
++  return {};
+ }
+ 
+ export function buildRobotsTxt(indexable = isSiteIndexable()): string {

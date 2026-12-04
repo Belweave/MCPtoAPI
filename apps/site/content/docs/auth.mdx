@@ -1,0 +1,44 @@
+---
+title: Authentication and security
+description: API keys, end-user OAuth, upstream credentials and MCPtoAPI's cryptography posture.
+icon: ShieldCheck
+---
+
+MCPtoAPI separates consumer authentication from upstream authentication. A project owner chooses the upstream credential model; callers authenticate to the generated API independently.
+
+## Consumer authentication
+
+Project API keys are opaque 256-bit values with an `mta_live_…` prefix. MCPtoAPI stores keyed SHA3-256/HMAC hashes, not plaintext. Keys can carry:
+
+- tool allowlists;
+- scopes such as guarded code-mode execution;
+- rate and usage limits;
+- instant revocation.
+
+End-user OAuth is part of the hosted model: MCPtoAPI acts as an OAuth 2.1 provider when individual end users need their own identity. Bring-your-own JWT and client credentials are later additions.
+
+## Upstream credentials
+
+Each project chooses one model per upstream:
+
+- **Shared vaulted credentials:** one upstream account is used for all callers of the project.
+- **Per-consumer credentials:** each API key or end user links their own upstream account through OAuth.
+
+Upstream OAuth client registration prefers a Client ID Metadata Document at `mcptoapi.com/oauth/client.json`, with Dynamic Client Registration as fallback and custom per-org OAuth apps where a provider requires them.
+
+## Cryptography posture
+
+MCPtoAPI's own vault uses symmetric envelope encryption only:
+
+1. a 256-bit root key from a secrets store or `MCPTOAPI_ROOT_KEY`;
+2. a per-org key-encryption key derived with HKDF-SHA-384 and an epoch;
+3. a random 256-bit data-encryption key per secret;
+4. XChaCha20-Poly1305 or AES-256-GCM-SIV authenticated encryption.
+
+The additional authenticated data binds organization, project, secret id and version. Ciphertexts have a versioned `mta1|alg|kid|nonce|ct` header for rotation and crypto agility.
+
+No RSA or classical ECC is used in MCPtoAPI's own cryptographic envelope. If a public-key step is unavoidable, it must use a hybrid post-quantum construction such as ML-KEM-1024 + X25519, with SLH-DSA or ML-DSA-87 as appropriate. Transport prefers hybrid post-quantum TLS and logs classical fallback.
+
+## Transport and upstream posture
+
+Each upstream receives a post-quantum readiness badge based on its TLS posture. Sampling requests from upstream servers are refused by default (`501`); an org can opt in only with its own model key.

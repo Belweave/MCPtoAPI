@@ -1,0 +1,34 @@
+---
+title: Interactions and tasks
+description: 202 input_required, continuation tokens, task polling and cancellation.
+icon: MessagesSquare
+---
+
+Some MCP tools need more input while they run. MCPtoAPI exposes that as an explicit HTTP interaction instead of hiding it in a websocket or a long-lived implementation detail.
+
+## `202 input_required`
+
+When a tool uses MRTR/elicitation, the gateway returns `202 Accepted`:
+
+```json
+{
+  "status": "input_required",
+  "inputRequests": [
+    {
+      "id": "ir_…",
+      "schema": { "type": "object" }
+    }
+  ],
+  "continue": "/v1/project/interactions/in_…"
+}
+```
+
+POST `inputResponses` to the `continue` URL. On 2026-protocol servers the continuation contains a sealed, stateless `requestState` token. Legacy servers keep the live call in a Durable Object.
+
+## Tasks
+
+Servers advertising `io.modelcontextprotocol/tasks` expose `/tasks/{id}`. Poll the task resource for state; `DELETE` cancels an in-flight task or interaction. Tests and clients should use server-provided continuation/polling URLs rather than constructing internal addresses.
+
+## Events during a call
+
+With `Accept: text/event-stream`, progress and partial content can stream before the terminal result or the next input request.

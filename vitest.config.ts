@@ -4,6 +4,7 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   resolve: {
     alias: {
+      "@": fileURLToPath(new URL("./apps/site/src", import.meta.url)),
       "cloudflare:workers": fileURLToPath(new URL("./apps/cloud/test/cloudflare-workers-shim.ts", import.meta.url)),
     },
   },
