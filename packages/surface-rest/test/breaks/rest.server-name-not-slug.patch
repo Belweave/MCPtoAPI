@@ -1,0 +1,13 @@
+diff --git a/packages/surface-rest/src/compile.ts b/packages/surface-rest/src/compile.ts
+index 836c09b..b323448 100644
+--- a/packages/surface-rest/src/compile.ts
++++ b/packages/surface-rest/src/compile.ts
+@@ -347,7 +347,7 @@ const successResponse = (schema: unknown, description: string, streaming: boolea
+ 
+ /** The snapshot as seen through its mount: identical except `server.name` is the project's slug. */
+ const asMounted = ({ slug, snapshot }: MountedServer): ServerSnapshot =>
+-  snapshot.server.name === slug ? snapshot : { ...snapshot, server: { ...snapshot.server, name: slug } };
++  snapshot;
+ 
+ const operationId = (used: Record<string, unknown>, server: string, kind: string, name: string): string =>
+   allocateName(used, `${server}_${kind}_${name}`);

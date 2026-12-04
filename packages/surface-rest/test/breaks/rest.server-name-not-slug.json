@@ -1,0 +1,1 @@
+{ "fails": "routes use the project's mount slug, and two servers reporting the same name can both be mounted", "why": "Routing by the server-reported name lets an upstream rename move every route and makes two servers with the same name collide." }
