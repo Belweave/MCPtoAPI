@@ -1,0 +1,13 @@
+diff --git a/packages/vault/src/keys.ts b/packages/vault/src/keys.ts
+index 10627f6..885aaba 100644
+--- a/packages/vault/src/keys.ts
++++ b/packages/vault/src/keys.ts
+@@ -93,7 +93,7 @@ const parseEpochKid = (keyId: string) => {
+ const unwrapDekBytes = Effect.fnUntraced(function* (rootKey: RootKey, path: SecretPath, envelope: DekEnvelope) {
+   yield* validateSecretPath(path);
+   const parsed = yield* parseEnvelope(envelope.wrappedDek);
+-  const epoch = parseEpochKid(parsed.keyId);
++  const epoch = 1;
+   if (epoch === undefined) {
+     return yield* new VaultError({ reason: "malformed-ciphertext", message: "wrapped DEK kid must be e<epoch>" });
+   }

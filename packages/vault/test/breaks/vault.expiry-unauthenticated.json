@@ -1,0 +1,1 @@
+{"fails":"authenticates the sealed token expiry","why":"An unauthenticated plaintext expiry can be extended by anyone who holds the token."}

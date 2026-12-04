@@ -1,0 +1,10 @@
+diff --git a/packages/vault/src/context.ts b/packages/vault/src/context.ts
+index 465f025..b1d5d1f 100644
+--- a/packages/vault/src/context.ts
++++ b/packages/vault/src/context.ts
+@@ -52,4 +52,4 @@ export const dekWrapAad = (path: SecretPath): Uint8Array => utf8(`${path.org}|${
+ 
+ /** Sealed-token AAD. The expiry is authenticated here and carried in plaintext in the token header. */
+ export const sealAad = (context: SealContext): Uint8Array =>
+-  utf8(`${context.org}|${context.project}|${context.keyId}|${context.expiresAtMillis}`);
++  utf8(`${context.org}|${context.project}|${context.keyId}`);

@@ -1,0 +1,13 @@
+diff --git a/packages/vault/src/keys.ts b/packages/vault/src/keys.ts
+index 10627f6..e50c656 100644
+--- a/packages/vault/src/keys.ts
++++ b/packages/vault/src/keys.ts
+@@ -68,7 +68,7 @@ const wrapDekBytes = Effect.fnUntraced(function* (
+   const aead = yield* Aead.Aead;
+   const kek = yield* deriveKek(rootKey, path.org, epoch);
+   const nonce = yield* random.randomBytes(algorithm.nonceLength);
+-  const ciphertext = yield* aead.encrypt(kek, dekBytes, { nonce, aad: dekWrapAad(path) });
++  const ciphertext = dekBytes;
+   return serializeEnvelope({ keyId: kekKid(epoch), nonce, ciphertext });
+ });
+ 
