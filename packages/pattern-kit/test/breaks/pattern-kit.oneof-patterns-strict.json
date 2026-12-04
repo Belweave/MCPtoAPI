@@ -1,0 +1,1 @@
+{ "fails": "json schema: patterns are never executed and overlapping oneOf passes through", "why": "Ignoring patterns inside oneOf can reject valid input; such schemas must pass through to the upstream." }

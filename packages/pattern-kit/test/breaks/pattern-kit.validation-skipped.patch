@@ -1,0 +1,13 @@
+diff --git a/packages/pattern-kit/src/json-schema.ts b/packages/pattern-kit/src/json-schema.ts
+index 08c0df3..85161c4 100644
+--- a/packages/pattern-kit/src/json-schema.ts
++++ b/packages/pattern-kit/src/json-schema.ts
+@@ -47,7 +47,7 @@ export const compileValidator = (schema: Record<string, unknown>): Validator =>
+   return {
+     mode: "strict",
+     validate: (input) =>
+-      decode(input).pipe(Effect.mapError((error) => new InvalidInput({ issues: [String(error.message)] }))),
++      Effect.succeed(input).pipe(Effect.mapError((error) => new InvalidInput({ issues: [String(error.message)] }))),
+   };
+ };
+ 

@@ -1,0 +1,16 @@
+diff --git a/packages/pattern-kit/src/json-schema.ts b/packages/pattern-kit/src/json-schema.ts
+index 08c0df3..de6bbae 100644
+--- a/packages/pattern-kit/src/json-schema.ts
++++ b/packages/pattern-kit/src/json-schema.ts
+@@ -27,9 +27,8 @@ const hasKey = (value: unknown, key: string): boolean =>
+ 
+ const normalize = (schema: Record<string, unknown>) => {
+   const dialect = typeof schema.$schema === "string" ? schema.$schema : "";
+-  return dialect.includes("draft-07") || dialect.includes("draft-04") || "definitions" in schema
+-    ? JsonSchema.fromSchemaDraft07(schema)
+-    : JsonSchema.fromSchemaDraft2020_12(schema);
++  void dialect;
++  return JsonSchema.fromSchemaDraft2020_12(schema);
+ };
+ 
+ export const compileValidator = (schema: Record<string, unknown>): Validator => {

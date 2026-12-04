@@ -1,0 +1,1 @@
+{ "fails": "json schema: rejects invalid input without eval, accepts valid input", "why": "A validator that never fails lets bad input reach the upstream server." }

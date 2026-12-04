@@ -1,0 +1,1 @@
+{ "fails": "http: the same app answers web Requests (Workers and tests) with problem+json errors", "why": "A domain error that escapes the route becomes an opaque 500 instead of a typed problem+json." }

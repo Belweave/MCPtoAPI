@@ -1,0 +1,13 @@
+diff --git a/packages/pattern-kit/src/http.ts b/packages/pattern-kit/src/http.ts
+index af429ca..8e814ce 100644
+--- a/packages/pattern-kit/src/http.ts
++++ b/packages/pattern-kit/src/http.ts
+@@ -27,7 +27,7 @@ const callTool = Effect.gen(function* () {
+   );
+   const input = yield* validatorFor(`demo#${tool}`, schema).validate(body);
+   return HttpServerResponse.jsonUnsafe({ result: input });
+-}).pipe(Effect.catchTags({ ToolNotFound: respondProblem, InvalidInput: respondProblem }));
++}).pipe(Effect.catchTags({ InvalidInput: respondProblem }));
+ 
+ export const AppLive = Layer.mergeAll(
+   HttpRouter.add("GET", "/health", HttpServerResponse.jsonUnsafe({ ok: true })),

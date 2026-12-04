@@ -1,0 +1,17 @@
+{
+  "name": "@mcptoapi/pattern-kit",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Golden Effect v4 modules every package copies: service+layer, tagged errors to problem+json, HttpRouter on Node and Workers, runtime JSON Schema without eval, TestClock, scoped resources.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "effect": "4.2.0"
+  }
+}
