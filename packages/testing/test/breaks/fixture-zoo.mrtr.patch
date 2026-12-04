@@ -1,6 +1,8 @@
+diff --git a/packages/testing/src/modern.ts b/packages/testing/src/modern.ts
+index 7a1cd28..320c8a4 100644
 --- a/packages/testing/src/modern.ts
 +++ b/packages/testing/src/modern.ts
-@@ -265,21 +265,7 @@
+@@ -264,20 +264,7 @@ const makeModernServer = (spec: FixtureSpec) => {
      if (params.name === "confirm_action") {
        const confirmation = acceptedContent(ctx.mcpReq.inputResponses, "confirm");
        if (confirmation?.confirm !== true) {
