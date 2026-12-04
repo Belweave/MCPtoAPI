@@ -41,6 +41,8 @@ const upstreamTest = Layer.succeed(McpUpstream, McpUpstream.of({
   readResource: () => Effect.die(new Error("not used")),
   getPrompt: () => Effect.die(new Error("not used")),
   complete: () => Effect.die(new Error("not used")),
+  task: () => Effect.die(new Error("not used")),
+  cancelContinuation: () => Effect.void,
 }));
 
 describe("control plane HTTP API and SQL stores", () => {

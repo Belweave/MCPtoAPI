@@ -10,18 +10,21 @@ import {
   StreamableHTTPClientTransport,
 } from "@modelcontextprotocol/client";
 import { Client as ClientLegacy } from "@modelcontextprotocol/sdk/client/index.js";
+import { CreateMessageRequestSchema, ElicitRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 import { SSEClientTransport } from "@modelcontextprotocol/sdk/client/sse.js";
 import type { jsonSchemaValidator as JsonSchemaValidatorLegacy } from "@modelcontextprotocol/sdk/validation/types.js";
-import { Effect, Layer, Predicate } from "effect";
+import { Clock, Effect, Layer, Predicate } from "effect";
 import { FetchHttpClient } from "effect/http";
 import { decodeServerSnapshot, type ProtocolVersion, type ServerSnapshot } from "@mcptoapi/ir";
 import {
   AuthRequired,
+  continuationUnavailableMessage,
   type ConnectorError,
   type Continuation,
   type JsonObject,
   McpUpstream,
   type Outcome,
+  type TaskMethod,
   ProtocolMismatch,
   type UpstreamTarget,
   UpstreamError,
@@ -54,6 +57,8 @@ interface SessionClient {
   readonly readResource: (params: unknown, options?: unknown) => Promise<unknown>;
   readonly getPrompt: (params: unknown, options?: unknown) => Promise<unknown>;
   readonly complete: (params: unknown, options?: unknown) => Promise<unknown>;
+  readonly request: (request: unknown, resultSchema?: unknown, options?: unknown) => Promise<unknown>;
+  readonly setRequestHandler?: (method: string, handler: (request: never) => unknown) => void;
 }
 
 interface Session {
@@ -169,6 +174,27 @@ const listAll = async (
 };
 
 
+const taskResultMarker = "x-mcptoapi-task-result-type";
+
+/** SDK 2.4 recognizes input_required but not the io.modelcontextprotocol/tasks terminal result yet. */
+const preserveTaskResults = (fetcher: FetchLike): FetchLike => async (url, init) => {
+  const response = await fetcher(url, init);
+  if (!(response.headers.get("content-type") ?? "").includes("application/json")) return response;
+  try {
+    const body = await response.clone().json() as unknown;
+    if (!Predicate.isObject(body) || !Predicate.isObject(body.result) || body.result.resultType !== "task") return response;
+    const headers = new Headers(response.headers);
+    headers.delete("content-length");
+    const transformed = {
+      ...body,
+      result: { ...body.result, resultType: "complete", content: [], [taskResultMarker]: "task" },
+    };
+    return new Response(JSON.stringify(transformed), { status: response.status, statusText: response.statusText, headers });
+  } catch {
+    return response;
+  }
+};
+
 const connectStreamable = (
   target: UpstreamTarget,
   fetcher: FetchLike,
@@ -181,7 +207,11 @@ const connectStreamable = (
     const client = new Client2026(
       { name: "mcptoapi", version: "0.0.0" },
       {
-        capabilities: { elicitation: { form: {} } },
+        capabilities: {
+          elicitation: { form: {} },
+          sampling: {},
+          extensions: { "io.modelcontextprotocol/tasks": {} },
+        },
         inputRequired: { autoFulfill: false },
         listMaxPages: Number.MAX_SAFE_INTEGER,
         ...(pinned === undefined
@@ -194,7 +224,7 @@ const connectStreamable = (
     const streamableRequestInit = requestInit(target);
     const transport = new StreamableHTTPClientTransport(new URL(target.url), {
       ...(streamableRequestInit !== undefined ? { requestInit: streamableRequestInit } : {}),
-      fetch: observeAuthChallenge(fetcher, challenge),
+      fetch: observeAuthChallenge(preserveTaskResults(fetcher), challenge),
       reconnectionOptions: {
         maxReconnectionDelay: 1,
         initialReconnectionDelay: 1,
@@ -277,12 +307,15 @@ const connectStdio = (
 const connectSse = (target: UpstreamTarget, fetcher: FetchLike): Effect.Effect<Session, ConnectorError> =>
   Effect.gen(function* () {
     const challenge: { resourceMetadata?: string } = {};
-    const client = new ClientLegacy({ name: "mcptoapi", version: "0.0.0" }, { capabilities: {}, jsonSchemaValidator: passthroughValidator });
+    const client = new ClientLegacy(
+      { name: "mcptoapi", version: "0.0.0" },
+      { capabilities: { elicitation: { form: {} }, sampling: {} }, jsonSchemaValidator: passthroughValidator },
+    );
     let negotiated: string | undefined;
     const sseRequestInit = requestInit(target);
     const transport = new SSEClientTransport(new URL(target.url), {
       ...(sseRequestInit !== undefined ? { requestInit: sseRequestInit } : {}),
-      fetch: observeAuthChallenge(fetcher, challenge),
+      fetch: observeAuthChallenge(preserveTaskResults(fetcher), challenge),
     });
     const setProtocolVersion = transport.setProtocolVersion.bind(transport);
     transport.setProtocolVersion = (version) => {
@@ -409,56 +442,228 @@ const discoverSnapshot = (target: UpstreamTarget, session: Session): Effect.Effe
     });
   });
 
-const makeMcpUpstreamLive = (stdio: boolean) =>
-  Layer.effect(
-    McpUpstream,
-    Effect.gen(function* () {
-      const fetcher = yield* FetchHttpClient.Fetch;
-      const baseFetch: FetchLike = (url, init) => fetcher(url, init);
-      const open = <A>(
-        target: UpstreamTarget,
-        use: (session: Session) => Effect.Effect<A, ConnectorError>,
-        options: { readonly discover: boolean } = { discover: false },
-      ) => withSession(target, baseFetch, { ...options, stdio }, use);
+
+/** Loose result validation for extension methods. The connector must not rewrite extension payloads. */
+const losslessResultSchema = {
+  "~standard": {
+    version: 1,
+    vendor: "mcptoapi",
+    validate: (value: unknown) => ({ value }),
+  },
+} as const;
+
+interface CapturedServerRequest {
+  readonly key: string;
+  readonly method: string;
+  readonly params: unknown;
+  readonly respond: (value: unknown) => void;
+  readonly reject: (error: Error) => void;
+}
+
+const captureServerRequests = () => {
+  const queued: Array<CapturedServerRequest> = [];
+  let waiting: ((request: CapturedServerRequest) => void) | undefined;
+  return {
+    handler: (request: { readonly id?: unknown; readonly method?: unknown; readonly params?: unknown }) =>
+      new Promise((respond, reject) => {
+        const captured: CapturedServerRequest = {
+          key: typeof request.id === "string" || typeof request.id === "number" ? String(request.id) : "request",
+          method: typeof request.method === "string" ? request.method : "elicitation/create",
+          params: request.params,
+          respond,
+          reject,
+        };
+        if (waiting !== undefined) {
+          const resolve = waiting;
+          waiting = undefined;
+          resolve(captured);
+        } else {
+          queued.push(captured);
+        }
+      }),
+    next: () =>
+      new Promise<CapturedServerRequest>((resolve) => {
+        const existing = queued.shift();
+        if (existing !== undefined) resolve(existing);
+        else waiting = resolve;
+      }),
+    drain: () => queued.splice(0, queued.length),
+  };
+};
+
+type ServerRequestCapture = ReturnType<typeof captureServerRequests>;
+
+interface HeldEntry {
+  readonly targetUrl: string;
+  readonly session: Session;
+  readonly call: Promise<unknown>;
+  readonly capture: ServerRequestCapture;
+  pending: ReadonlyArray<CapturedServerRequest>;
+  expiresAtMillis: number;
+}
+
+const heldTtlMs = 5 * 60 * 1000;
+
+const inputRequestsOf = (pending: ReadonlyArray<CapturedServerRequest>): JsonObject =>
+  Object.fromEntries(pending.map((request) => [request.key, { method: request.method, params: request.params }]));
+
+const responseFor = (request: CapturedServerRequest, inputResponses: Readonly<Record<string, unknown>>): unknown => {
+  const keyed = inputResponses[request.key];
+  if (keyed !== undefined) return keyed;
+  const generic = inputResponses.response;
+  if (generic !== undefined) return generic;
+  const values = Object.values(inputResponses);
+  return values.length === 1 ? values[0] : undefined;
+};
+
+type CallRace =
+  | { readonly kind: "result"; readonly result: unknown }
+  | { readonly kind: "error"; readonly cause: unknown }
+  | { readonly kind: "pending"; readonly pending: ReadonlyArray<CapturedServerRequest> };
+
+const raceCall = (call: Promise<unknown>, capture: ServerRequestCapture): Promise<CallRace> =>
+  Promise.race([
+    call.then(
+      (result): CallRace => ({ kind: "result", result }),
+      (cause): CallRace => ({ kind: "error", cause }),
+    ),
+    capture.next().then((first): CallRace => ({ kind: "pending", pending: [first, ...capture.drain()] })),
+  ]);
+
+const closeSession = (session: Session) => Effect.promise(() => session.client.close()).pipe(Effect.ignore);
+
+const invalidContinuation = new UpstreamError({ code: -32602, message: continuationUnavailableMessage });
+
+const makeMcpUpstreamLive = (stdio: boolean) => Layer.effect(
+  McpUpstream,
+  Effect.gen(function* () {
+    const fetcher = yield* FetchHttpClient.Fetch;
+    const baseFetch: FetchLike = (url, init) => fetcher(url, init);
+    const heldCalls = new Map<string, HeldEntry>();
+    const open = <A>(
+      target: UpstreamTarget,
+      use: (session: Session) => Effect.Effect<A, ConnectorError>,
+      options: { readonly discover: boolean } = { discover: false },
+    ) => withSession(target, baseFetch, { ...options, stdio }, use);
     return McpUpstream.of({
       discover: (target) => open(target, (session) => discoverSnapshot(target, session), { discover: true }),
       callTool: (target, name, args, continuation?: Continuation) =>
-        open(target, (session) =>
-          Effect.tryPromise({
-            try: () =>
-              session.transport === "sse"
-                ? session.client.callTool(
-                    {
-                      name,
-                      arguments: args,
-                    },
-                    undefined,
-                    undefined,
-                  )
-                : session.client.callTool(
-                    {
-                      name,
-                      arguments: args,
-                      ...(continuation !== undefined
-                        ? { requestState: continuation.requestState, inputResponses: continuation.inputResponses }
-                        : {}),
-                    },
-                    { allowInputRequired: true },
-                  ),
-            catch: operationError(target, session.challenge),
-          }).pipe(
-            Effect.map((result): Outcome<JsonObject> => {
-              if (isInputRequiredResult(result)) {
-                return {
-                  _tag: "InputRequired",
-                  inputRequests: asRecord(result.inputRequests),
-                  requestState: result.requestState ?? "",
-                };
+        Effect.gen(function* () {
+          const outcomeOf = (result: unknown): Outcome<JsonObject> => {
+            if (isInputRequiredResult(result)) {
+              return {
+                _tag: "InputRequired",
+                inputRequests: asRecord(result.inputRequests),
+                requestState: result.requestState ?? "",
+              };
+            }
+            const complete = asRecord(result);
+            if (complete[taskResultMarker] === "task") {
+              const { [taskResultMarker]: _marker, content: _content, ...rest } = complete;
+              return { _tag: "Complete", result: { ...rest, resultType: "task" } };
+            }
+            return { _tag: "Complete", result: complete };
+          };
+
+          const answerHeld = (id: string, entry: HeldEntry, input: Continuation): Effect.Effect<Outcome<JsonObject>, ConnectorError> =>
+            Effect.gen(function* () {
+              const now = yield* Clock.currentTimeMillis;
+              if (now >= entry.expiresAtMillis) {
+                heldCalls.delete(id);
+                for (const request of entry.pending) request.reject(new Error("held interaction expired"));
+                yield* closeSession(entry.session);
+                return yield* invalidContinuation;
               }
-              return { _tag: "Complete", result: asRecord(result) };
-            }),
-          )
-        ),
+              for (const request of entry.pending) {
+                const response = responseFor(request, input.inputResponses);
+                if (response === undefined) {
+                  return yield* new UpstreamError({ code: -32602, message: `inputResponses does not answer ${request.key}` });
+                }
+                request.respond(response);
+              }
+              entry.pending = [];
+              const raced = yield* Effect.promise(() => raceCall(entry.call, entry.capture));
+              if (raced.kind === "pending") {
+                entry.pending = raced.pending;
+                return { _tag: "InputRequired", inputRequests: inputRequestsOf(raced.pending), requestState: id } satisfies Outcome<JsonObject>;
+              }
+              heldCalls.delete(id);
+              yield* closeSession(entry.session);
+              if (raced.kind === "error") return yield* operationError(target, entry.session.challenge)(raced.cause);
+              return outcomeOf(raced.result);
+            });
+
+          if (continuation !== undefined) {
+            const held = heldCalls.get(continuation.requestState);
+            if (held !== undefined) {
+              if (held.targetUrl !== target.url) return yield* invalidContinuation;
+              return yield* answerHeld(continuation.requestState, held, continuation);
+            }
+          }
+
+          const session = yield* connectSession(target, baseFetch, { discover: false, stdio });
+          if (session.protocolVersion !== "2026-07-28") {
+            if (continuation !== undefined) {
+              yield* closeSession(session);
+              return yield* invalidContinuation;
+            }
+            const capture = captureServerRequests();
+            if (session.transport === "sse") {
+              session.client.setRequestHandler?.(ElicitRequestSchema as never, capture.handler as never);
+              session.client.setRequestHandler?.(CreateMessageRequestSchema as never, capture.handler as never);
+            } else {
+              session.client.setRequestHandler?.("elicitation/create", capture.handler as never);
+              session.client.setRequestHandler?.("sampling/createMessage", capture.handler as never);
+            }
+            const call = session.client.callTool({ name, arguments: args }, undefined, undefined);
+            const raced = yield* Effect.promise(() => raceCall(call, capture));
+            if (raced.kind === "pending") {
+              const id = `held_${crypto.randomUUID().replaceAll("-", "")}`;
+              const now = yield* Clock.currentTimeMillis;
+              const entry: HeldEntry = {
+                targetUrl: target.url,
+                session,
+                call,
+                capture,
+                pending: raced.pending,
+                expiresAtMillis: now + heldTtlMs,
+              };
+              heldCalls.set(id, entry);
+              yield* Effect.sleep(heldTtlMs).pipe(
+                Effect.flatMap(() =>
+                  Effect.gen(function* () {
+                    const current = heldCalls.get(id);
+                    if (current !== entry) return;
+                    heldCalls.delete(id);
+                    for (const request of entry.pending) request.reject(new Error("held interaction expired"));
+                    yield* closeSession(entry.session);
+                  })
+                ),
+                Effect.forkDetach,
+              );
+              return { _tag: "InputRequired", inputRequests: inputRequestsOf(raced.pending), requestState: id } satisfies Outcome<JsonObject>;
+            }
+            yield* closeSession(session);
+            if (raced.kind === "error") return yield* operationError(target, session.challenge)(raced.cause);
+            return outcomeOf(raced.result);
+          }
+
+          const modern = Effect.tryPromise({
+            try: () =>
+              session.client.callTool(
+                {
+                  name,
+                  arguments: args,
+                  ...(continuation !== undefined
+                    ? { requestState: continuation.requestState, inputResponses: continuation.inputResponses }
+                    : {}),
+                },
+                { allowInputRequired: true },
+              ),
+            catch: operationError(target, session.challenge),
+          }).pipe(Effect.map(outcomeOf));
+          return yield* modern.pipe(Effect.ensuring(closeSession(session)));
+        }),
       readResource: (target, uri) =>
         open(target, (session) =>
           Effect.tryPromise({
@@ -480,6 +685,26 @@ const makeMcpUpstreamLive = (stdio: boolean) =>
             catch: operationError(target, session.challenge),
           }).pipe(Effect.map(asRecord))
         ),
+      task: (target, method: TaskMethod, params) =>
+        open(target, (session) =>
+          Effect.tryPromise({
+            try: () => session.client.request({ method, params }, losslessResultSchema),
+            catch: operationError(target, session.challenge),
+          }).pipe(Effect.map((result) => {
+            const record = asRecord(result);
+            return session.protocolVersion === "2026-07-28" && !("resultType" in record)
+              ? { ...record, resultType: "complete" }
+              : record;
+          }))
+        ),
+      cancelContinuation: (_target, requestState) =>
+        Effect.gen(function* () {
+          const entry = heldCalls.get(requestState);
+          if (entry === undefined) return;
+          heldCalls.delete(requestState);
+          for (const request of entry.pending) request.reject(new Error("held interaction cancelled"));
+          yield* closeSession(entry.session);
+        }),
     });
   }),
 );

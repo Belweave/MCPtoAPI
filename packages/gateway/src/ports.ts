@@ -39,6 +39,8 @@ export interface Principal {
   readonly subject?: string;
   /** `server/tool` patterns; `*` wildcards. Absent means every tool in the project. */
   readonly allow?: ReadonlyArray<string>;
+  /** Capability scopes carried by the key (for example `code-mode`). Absent means no extra scopes. */
+  readonly scopes?: ReadonlyArray<string>;
 }
 
 export class KeyStore extends Context.Service<
@@ -102,3 +104,23 @@ export class RateLimiter extends Context.Service<
   RateLimiter,
   { readonly allow: (key: string) => Effect.Effect<boolean> }
 >()("@mcptoapi/gateway/RateLimiter") {}
+
+/** Seals and opens interaction continuation tokens. Hosts bind this to the vault root key. */
+export class ContinuationSealer extends Context.Service<
+  ContinuationSealer,
+  {
+    readonly seal: (
+      org: string,
+      project: string,
+      payload: unknown,
+      expiresAtMillis: number,
+    ) => Effect.Effect<string, import("@mcptoapi/vault").VaultError>;
+    readonly open: (org: string, project: string, token: string) => Effect.Effect<unknown, import("@mcptoapi/vault").VaultError>;
+  }
+>()("@mcptoapi/gateway/ContinuationSealer") {}
+
+/** Opt-in org model endpoint for legacy sampling. No model is bound by default (ADR-0004, ADR-0015). */
+export class Model extends Context.Service<
+  Model,
+  { readonly createMessage: (params: Readonly<Record<string, unknown>>) => Effect.Effect<Readonly<Record<string, unknown>>, unknown> }
+>()("@mcptoapi/gateway/Model") {}

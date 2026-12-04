@@ -1,0 +1,1 @@
+{ "fails": "rejects tampered and expired continuation tokens with 401", "why": "Ignoring authenticated continuation expiry lets a bearer replay an interaction after its lifetime, weakening the sealed-token contract." }

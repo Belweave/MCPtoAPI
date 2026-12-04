@@ -1,0 +1,1 @@
+{ "fails": "refuses code-mode guarded tools unless the key carries the scope", "why": "Dropping the x-mcptoapi-guard scope check exposes destructive executor code-mode tools to every API key even though the guard is off by default." }

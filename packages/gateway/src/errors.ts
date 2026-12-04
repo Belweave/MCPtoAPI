@@ -48,6 +48,18 @@ export class CompileFailure extends Schema.TaggedError<CompileFailure>()("Compil
   message: Schema.String,
 }) {}
 
+export class InvalidContinuation extends Schema.TaggedError<InvalidContinuation>()("InvalidContinuation", {
+  reason: Schema.String,
+}) {}
+
+export class ContinuationUnavailable extends Schema.TaggedError<ContinuationUnavailable>()("ContinuationUnavailable", {
+  reason: Schema.String,
+}) {}
+
+export class SamplingNotSupported extends Schema.TaggedError<SamplingNotSupported>()("SamplingNotSupported", {
+  detail: Schema.String,
+}) {}
+
 export type GatewayError =
   | MissingOrInvalidKey
   | Forbidden
@@ -58,7 +70,10 @@ export type GatewayError =
   | CredentialUnavailable
   | ToolFailed
   | UpstreamFailure
-  | CompileFailure;
+  | CompileFailure
+  | InvalidContinuation
+  | ContinuationUnavailable
+  | SamplingNotSupported;
 
 export const problemType = (slug: string) => `https://mcptoapi.com/problems/${slug}` as const;
 
@@ -114,5 +129,11 @@ export const toProblem = (error: GatewayError): ProblemDetails => {
       };
     case "CompileFailure":
       return { type: problemType("compile-failed"), status: 500, title: "Surface compilation failed", detail: error.message };
+    case "InvalidContinuation":
+      return { type: problemType("invalid-continuation"), status: 401, title: "Invalid continuation", detail: error.reason };
+    case "ContinuationUnavailable":
+      return { type: problemType("continuation-unavailable"), status: 410, title: "Continuation unavailable", detail: error.reason };
+    case "SamplingNotSupported":
+      return { type: problemType("sampling-not-supported"), status: 501, title: "Sampling not supported", detail: error.detail };
   }
 };
