@@ -48,6 +48,22 @@ describe("Capability IR", () => {
     }),
   );
 
+  it.effect("keeps fields the IR does not model yet, verbatim", () =>
+    Effect.gen(function* () {
+      const future = structuredClone(linearLike) as Record<string, any>;
+      future.server.websiteUrl = "https://linear.app";
+      future.capabilities.experimental = { "vendor/x": { on: true } };
+      future.capabilities.tasks = { requests: { tools: { call: {} } } };
+      future.capabilities.tools.vendorFlag = 1;
+      future.tools[0].icons = [{ src: "https://linear.app/icon.png", mimeType: "image/png" }];
+      future.tools[0].execution = { taskSupport: "optional" };
+      future.tools[0].annotations.vendorHint = "x";
+      future.resources[0].annotations = { audience: ["user"] };
+      const snapshot = yield* decode(future);
+      expect(snapshot).toEqual(future);
+    }),
+  );
+
   it.effect("rejects an unknown protocol version", () =>
     Effect.gen(function* () {
       const exit = yield* Effect.exit(decode({ ...linearLike, protocolVersion: "2099-01-01" }));

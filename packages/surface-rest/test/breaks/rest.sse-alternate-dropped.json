@@ -1,0 +1,4 @@
+{
+  "fails": "emits problem details, input_required, SSE, idempotency, pagination and vendor extensions",
+  "why": "The compiler accidentally drops the text/event-stream response alternate for streaming tool calls."
+}

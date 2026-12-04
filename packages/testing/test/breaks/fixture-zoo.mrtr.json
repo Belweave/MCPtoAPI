@@ -1,0 +1,4 @@
+{
+  "fails": "2026 fixture returns MRTR input_required and accepts inputResponses on retry",
+  "why": "Models the fixture silently skipping the embedded elicitation round trip and returning a normal tool result instead of input_required."
+}

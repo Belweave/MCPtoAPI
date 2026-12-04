@@ -1,0 +1,13 @@
+diff --git a/packages/ir/src/schema.ts b/packages/ir/src/schema.ts
+index 43c7c5a..3509dd9 100644
+--- a/packages/ir/src/schema.ts
++++ b/packages/ir/src/schema.ts
+@@ -30,7 +30,7 @@ export const Meta = Schema.Record(Schema.String, Schema.Unknown);
+  * `execution`, vendor additions) are kept verbatim. A closed struct would silently drop them and break losslessness.
+  */
+ const open = <const Fields extends Schema.Struct.Fields>(fields: Fields) =>
+-  Schema.StructWithRest(Schema.Struct(fields), [Schema.Record(Schema.String, Schema.Unknown)]);
++  Schema.Struct(fields);
+ 
+ export const ToolAnnotations = open({
+   title: Schema.optionalKey(Schema.String),

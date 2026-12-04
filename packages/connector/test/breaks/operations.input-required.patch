@@ -1,0 +1,13 @@
+diff --git a/packages/connector/src/live.ts b/packages/connector/src/live.ts
+index a134015..94c7ebd 100644
+--- a/packages/connector/src/live.ts
++++ b/packages/connector/src/live.ts
+@@ -388,7 +388,7 @@ export const McpUpstreamLive = Layer.effect(
+             catch: operationError(target, session.challenge),
+           }).pipe(
+             Effect.map((result): Outcome<JsonObject> => {
+-              if (isInputRequiredResult(result)) {
++              if (false) {
+                 return {
+                   _tag: "InputRequired",
+                   inputRequests: asRecord(result.inputRequests),

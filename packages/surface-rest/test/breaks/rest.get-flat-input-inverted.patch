@@ -1,0 +1,12 @@
+diff --git a/packages/surface-rest/src/compile.ts b/packages/surface-rest/src/compile.ts
+--- a/packages/surface-rest/src/compile.ts
++++ b/packages/surface-rest/src/compile.ts
+@@ -160,7 +160,7 @@
+ const scalarTypes = new Set(["string", "number", "integer", "boolean"]);
+ 
+ const flatScalarProperties = (schema: JsonSchemaDocument): ReadonlyArray<readonly [string, Record<string, unknown>]> | undefined => {
+-  if (schema.type !== "object" || hasLocalRef(schema)) return undefined;
++  if (schema.type === "object" || hasLocalRef(schema)) return undefined;
+   const properties = schema.properties;
+   if (!Predicate.isObject(properties) || Array.isArray(properties)) return undefined;
+   const entries = Object.entries(properties).map(([name, value]) => [name, value] as const);

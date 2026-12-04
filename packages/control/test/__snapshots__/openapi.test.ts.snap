@@ -2582,7 +2582,12 @@ exports[`control plane OpenAPI > serves the stable OpenAPI document and Scalar d
                 "additionalProperties": false,
                 "properties": {
                   "capabilities": {
-                    "additionalProperties": false,
+                    "allOf": [
+                      {
+                        "additionalProperties": {},
+                        "type": "object",
+                      },
+                    ],
                     "properties": {
                       "completions": {
                         "type": "object",
@@ -2597,7 +2602,12 @@ exports[`control plane OpenAPI > serves the stable OpenAPI document and Scalar d
                         "type": "object",
                       },
                       "prompts": {
-                        "additionalProperties": false,
+                        "allOf": [
+                          {
+                            "additionalProperties": {},
+                            "type": "object",
+                          },
+                        ],
                         "properties": {
                           "listChanged": {
                             "type": "boolean",
@@ -2606,7 +2616,12 @@ exports[`control plane OpenAPI > serves the stable OpenAPI document and Scalar d
                         "type": "object",
                       },
                       "resources": {
-                        "additionalProperties": false,
+                        "allOf": [
+                          {
+                            "additionalProperties": {},
+                            "type": "object",
+                          },
+                        ],
                         "properties": {
                           "listChanged": {
                             "type": "boolean",
@@ -2618,7 +2633,12 @@ exports[`control plane OpenAPI > serves the stable OpenAPI document and Scalar d
                         "type": "object",
                       },
                       "tools": {
-                        "additionalProperties": false,
+                        "allOf": [
+                          {
+                            "additionalProperties": {},
+                            "type": "object",
+                          },
+                        ],
                         "properties": {
                           "listChanged": {
                             "type": "boolean",
@@ -2631,7 +2651,12 @@ exports[`control plane OpenAPI > serves the stable OpenAPI document and Scalar d
                   },
                   "events": {
                     "items": {
-                      "additionalProperties": false,
+                      "allOf": [
+                        {
+                          "additionalProperties": {},
+                          "type": "object",
+                        },
+                      ],
                       "properties": {
                         "_meta": {
                           "type": "object",
@@ -2679,14 +2704,24 @@ exports[`control plane OpenAPI > serves the stable OpenAPI document and Scalar d
                   },
                   "prompts": {
                     "items": {
-                      "additionalProperties": false,
+                      "allOf": [
+                        {
+                          "additionalProperties": {},
+                          "type": "object",
+                        },
+                      ],
                       "properties": {
                         "_meta": {
                           "type": "object",
                         },
                         "arguments": {
                           "items": {
-                            "additionalProperties": false,
+                            "allOf": [
+                              {
+                                "additionalProperties": {},
+                                "type": "object",
+                              },
+                            ],
                             "properties": {
                               "description": {
                                 "type": "string",
@@ -2736,7 +2771,12 @@ exports[`control plane OpenAPI > serves the stable OpenAPI document and Scalar d
                   },
                   "resourceTemplates": {
                     "items": {
-                      "additionalProperties": false,
+                      "allOf": [
+                        {
+                          "additionalProperties": {},
+                          "type": "object",
+                        },
+                      ],
                       "properties": {
                         "_meta": {
                           "type": "object",
@@ -2768,7 +2808,12 @@ exports[`control plane OpenAPI > serves the stable OpenAPI document and Scalar d
                   },
                   "resources": {
                     "items": {
-                      "additionalProperties": false,
+                      "allOf": [
+                        {
+                          "additionalProperties": {},
+                          "type": "object",
+                        },
+                      ],
                       "properties": {
                         "_meta": {
                           "type": "object",
@@ -2814,7 +2859,12 @@ exports[`control plane OpenAPI > serves the stable OpenAPI document and Scalar d
                     "type": "array",
                   },
                   "server": {
-                    "additionalProperties": false,
+                    "allOf": [
+                      {
+                        "additionalProperties": {},
+                        "type": "object",
+                      },
+                    ],
                     "properties": {
                       "instructions": {
                         "type": "string",
@@ -2838,13 +2888,23 @@ exports[`control plane OpenAPI > serves the stable OpenAPI document and Scalar d
                   },
                   "tools": {
                     "items": {
-                      "additionalProperties": false,
+                      "allOf": [
+                        {
+                          "additionalProperties": {},
+                          "type": "object",
+                        },
+                      ],
                       "properties": {
                         "_meta": {
                           "type": "object",
                         },
                         "annotations": {
-                          "additionalProperties": false,
+                          "allOf": [
+                            {
+                              "additionalProperties": {},
+                              "type": "object",
+                            },
+                          ],
                           "properties": {
                             "destructiveHint": {
                               "type": "boolean",
@@ -2987,7 +3047,12 @@ exports[`control plane OpenAPI > serves the stable OpenAPI document and Scalar d
                   "additionalProperties": false,
                   "properties": {
                     "capabilities": {
-                      "additionalProperties": false,
+                      "allOf": [
+                        {
+                          "additionalProperties": {},
+                          "type": "object",
+                        },
+                      ],
                       "properties": {
                         "completions": {
                           "type": "object",
@@ -3002,7 +3067,12 @@ exports[`control plane OpenAPI > serves the stable OpenAPI document and Scalar d
                           "type": "object",
                         },
                         "prompts": {
-                          "additionalProperties": false,
+                          "allOf": [
+                            {
+                              "additionalProperties": {},
+                              "type": "object",
+                            },
+                          ],
                           "properties": {
                             "listChanged": {
                               "type": "boolean",
@@ -3011,7 +3081,12 @@ exports[`control plane OpenAPI > serves the stable OpenAPI document and Scalar d
                           "type": "object",
                         },
                         "resources": {
-                          "additionalProperties": false,
+                          "allOf": [
+                            {
+                              "additionalProperties": {},
+                              "type": "object",
+                            },
+                          ],
                           "properties": {
                             "listChanged": {
                               "type": "boolean",
@@ -3023,7 +3098,12 @@ exports[`control plane OpenAPI > serves the stable OpenAPI document and Scalar d
                           "type": "object",
                         },
                         "tools": {
-                          "additionalProperties": false,
+                          "allOf": [
+                            {
+                              "additionalProperties": {},
+                              "type": "object",
+                            },
+                          ],
                           "properties": {
                             "listChanged": {
                               "type": "boolean",
@@ -3036,7 +3116,12 @@ exports[`control plane OpenAPI > serves the stable OpenAPI document and Scalar d
                     },
                     "events": {
                       "items": {
-                        "additionalProperties": false,
+                        "allOf": [
+                          {
+                            "additionalProperties": {},
+                            "type": "object",
+                          },
+                        ],
                         "properties": {
                           "_meta": {
                             "type": "object",
@@ -3084,14 +3169,24 @@ exports[`control plane OpenAPI > serves the stable OpenAPI document and Scalar d
                     },
                     "prompts": {
                       "items": {
-                        "additionalProperties": false,
+                        "allOf": [
+                          {
+                            "additionalProperties": {},
+                            "type": "object",
+                          },
+                        ],
                         "properties": {
                           "_meta": {
                             "type": "object",
                           },
                           "arguments": {
                             "items": {
-                              "additionalProperties": false,
+                              "allOf": [
+                                {
+                                  "additionalProperties": {},
+                                  "type": "object",
+                                },
+                              ],
                               "properties": {
                                 "description": {
                                   "type": "string",
@@ -3141,7 +3236,12 @@ exports[`control plane OpenAPI > serves the stable OpenAPI document and Scalar d
                     },
                     "resourceTemplates": {
                       "items": {
-                        "additionalProperties": false,
+                        "allOf": [
+                          {
+                            "additionalProperties": {},
+                            "type": "object",
+                          },
+                        ],
                         "properties": {
                           "_meta": {
                             "type": "object",
@@ -3173,7 +3273,12 @@ exports[`control plane OpenAPI > serves the stable OpenAPI document and Scalar d
                     },
                     "resources": {
                       "items": {
-                        "additionalProperties": false,
+                        "allOf": [
+                          {
+                            "additionalProperties": {},
+                            "type": "object",
+                          },
+                        ],
                         "properties": {
                           "_meta": {
                             "type": "object",
@@ -3219,7 +3324,12 @@ exports[`control plane OpenAPI > serves the stable OpenAPI document and Scalar d
                       "type": "array",
                     },
                     "server": {
-                      "additionalProperties": false,
+                      "allOf": [
+                        {
+                          "additionalProperties": {},
+                          "type": "object",
+                        },
+                      ],
                       "properties": {
                         "instructions": {
                           "type": "string",
@@ -3243,13 +3353,23 @@ exports[`control plane OpenAPI > serves the stable OpenAPI document and Scalar d
                     },
                     "tools": {
                       "items": {
-                        "additionalProperties": false,
+                        "allOf": [
+                          {
+                            "additionalProperties": {},
+                            "type": "object",
+                          },
+                        ],
                         "properties": {
                           "_meta": {
                             "type": "object",
                           },
                           "annotations": {
-                            "additionalProperties": false,
+                            "allOf": [
+                              {
+                                "additionalProperties": {},
+                                "type": "object",
+                              },
+                            ],
                             "properties": {
                               "destructiveHint": {
                                 "type": "boolean",
