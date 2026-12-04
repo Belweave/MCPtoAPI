@@ -34,6 +34,7 @@ export interface CloudAppConfig {
   readonly rateLimiter?: RateLimitLike;
   readonly tryLimiter?: RateLimitLike;
   readonly pepper: TokenPepper;
+  readonly rootKey: import("@mcptoapi/vault").RootKey;
   readonly try?: TryOptions;
 }
 
@@ -43,6 +44,7 @@ export const makeAppLayer = (config: CloudAppConfig) => {
     keys: config.keys,
     snapshots: config.snapshots,
     pepper: config.pepper,
+    rootKey: config.rootKey,
     ...(config.rateLimiter === undefined ? {} : { rateLimiter: config.rateLimiter }),
     ...(config.tryLimiter === undefined ? {} : { tryLimiter: config.tryLimiter }),
   };
@@ -54,14 +56,20 @@ export const makeAppLayer = (config: CloudAppConfig) => {
   ).pipe(Layer.provide(Layer.mergeAll(ports, McpUpstreamLive)), Layer.provide(HttpServer.layerServices));
 };
 
-/** Derives the API-token pepper from a base64url 256-bit root key. */
-export const pepperFromRootKey = (encoded: string) =>
+/** Decodes a base64url 256-bit vault root key. */
+export const vaultRootKeyFromEncoded = (encoded: string) =>
   Effect.gen(function* () {
     const decoded = Base64Url.decode(encoded.trim());
     if (!Result.isSuccess(decoded)) return yield* Effect.die(new Error("ROOT_KEY must be base64url"));
-    const rootKey = yield* rootKeyFromBytes(decoded.success);
-    return yield* deriveTokenPepper(rootKey);
+    return yield* rootKeyFromBytes(decoded.success);
   }).pipe(Effect.provide(CloudCryptoLive), Effect.orDie, Effect.runPromise);
+
+/** Derives the API-token pepper from a base64url 256-bit root key. */
+export const pepperFromRootKey = async (encoded: string) => deriveTokenPepper(await vaultRootKeyFromEncoded(encoded)).pipe(
+  Effect.provide(CloudCryptoLive),
+  Effect.orDie,
+  Effect.runPromise,
+);
 
 const corsHeaders = {
   "access-control-allow-origin": "*",
@@ -102,8 +110,10 @@ let worker: ReturnType<typeof makeWorker> | undefined;
 const workerFor = async (bindings: Env) => {
   if (worker !== undefined) return worker;
   if (bindings.ROOT_KEY === undefined) throw new Error("ROOT_KEY is not bound");
+  const rootKey = await vaultRootKeyFromEncoded(bindings.ROOT_KEY);
   const pepper = await pepperFromRootKey(bindings.ROOT_KEY);
   worker = makeWorker(makeAppLayer({
+    rootKey,
     keys: bindings.KEYS,
     snapshots: bindings.SNAPSHOTS,
     pepper,

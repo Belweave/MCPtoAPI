@@ -111,8 +111,15 @@ const createControlSchema = Effect.gen(function* () {
   yield* sql`CREATE INDEX IF NOT EXISTS idempotency_org_idx ON idempotency (org_id, scope)`.withoutTransform;
 });
 
+
+const addApiKeyScopes = Effect.gen(function* () {
+  const sql = yield* SqlClient.SqlClient;
+  yield* sql`ALTER TABLE api_keys ADD COLUMN scopes_json TEXT`.withoutTransform;
+});
+
 export const controlMigrations = {
   "0001_control_core": createControlSchema,
+  "0002_api_key_scopes": addApiKeyScopes,
 };
 
 /** Runs pending control migrations against the current generic SqlClient. */

@@ -102,6 +102,7 @@ interface ApiKeyRow {
   readonly prefix: string;
   readonly name: string;
   readonly allow_json: string | null;
+  readonly scopes_json: string | null;
   readonly revoked_at: number | null;
   readonly created_at: number;
 }
@@ -176,6 +177,7 @@ const gatewayServerFromRow = (row: ServerRow): GatewayProjectServer => ({
 
 const apiKeyMetadataFromRow = (row: ApiKeyRow): ApiKeyMetadata => {
   const allow = parseStringArray(row.allow_json);
+  const scopes = parseStringArray(row.scopes_json);
   return {
     id: row.key_id,
     orgId: row.org_id,
@@ -183,6 +185,7 @@ const apiKeyMetadataFromRow = (row: ApiKeyRow): ApiKeyMetadata => {
     name: row.name,
     prefix: row.prefix,
     ...(allow === undefined ? {} : { allow }),
+    ...(scopes === undefined ? {} : { scopes }),
     revokedAt: row.revoked_at,
     createdAt: row.created_at,
   };
@@ -608,10 +611,11 @@ const makeStores = Effect.gen(function* () {
     const now = yield* Clock.currentTimeMillis;
     const name = input.name ?? "API key";
     const allowJson = input.allow === undefined ? null : JSON.stringify(input.allow);
+    const scopesJson = input.scopes === undefined ? null : JSON.stringify(input.scopes);
     const prefix = generated.token.slice(0, 20);
     yield* execInsert(sql`
-      INSERT INTO api_keys (org_id, project_id, key_id, hash, prefix, name, allow_json, revoked_at, created_at)
-      VALUES (${orgId}, ${projectId}, ${keyId}, ${generated.hash}, ${prefix}, ${name}, ${allowJson}, ${null}, ${now})
+      INSERT INTO api_keys (org_id, project_id, key_id, hash, prefix, name, allow_json, scopes_json, revoked_at, created_at)
+      VALUES (${orgId}, ${projectId}, ${keyId}, ${generated.hash}, ${prefix}, ${name}, ${allowJson}, ${scopesJson}, ${null}, ${now})
     `.withoutTransform, "api key", keyId);
     yield* audit(orgId, actor, "api-key.create", "api-key", keyId, { projectId, prefix });
     return {
@@ -622,6 +626,7 @@ const makeStores = Effect.gen(function* () {
       prefix,
       token: generated.token,
       ...(input.allow === undefined ? {} : { allow: input.allow }),
+      ...(input.scopes === undefined ? {} : { scopes: input.scopes }),
       revokedAt: null,
       createdAt: now,
     } satisfies ApiKeyCreated;
@@ -791,11 +796,13 @@ const makeStores = Effect.gen(function* () {
         ON CONFLICT(key_id, day) DO UPDATE SET call_count = call_count + 1
       `.withoutTransform);
       const allow = parseStringArray(row.allow_json);
+      const scopes = parseStringArray(row.scopes_json);
       const principal: Principal = {
         keyId: row.key_id,
         orgId: row.org_id,
         projectId: row.project_id,
         ...(allow === undefined ? {} : { allow }),
+        ...(scopes === undefined ? {} : { scopes }),
       };
       return Option.some(principal);
     }),

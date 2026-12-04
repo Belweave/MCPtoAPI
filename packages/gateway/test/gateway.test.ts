@@ -2,10 +2,10 @@ import { describe, expect, it } from "@effect/vitest";
 import { Effect, Layer } from "effect";
 import { Digest } from "effect/crypto";
 import { HttpRouter } from "effect/http";
-import { McpUpstream, McpUpstreamLive } from "@mcptoapi/connector";
+import { McpUpstream, McpUpstreamLive, type Continuation, type JsonObject, type UpstreamTarget } from "@mcptoapi/connector";
 import { snapshotDigest, type ServerSnapshot } from "@mcptoapi/ir";
 import { fixtureSpecs, startFixture, type FixtureHandle, type FixtureSpec } from "@mcptoapi/testing";
-import { CredentialResolver, GatewayLive, makeMemoryPorts, type MemoryKeySeed, type MemoryPortsSeed, type Project } from "@mcptoapi/gateway";
+import { ContinuationSealer, CredentialResolver, GatewayLive, makeMemoryPorts, vaultContinuationSealer, type MemoryKeySeed, type MemoryPortsSeed, type Project } from "@mcptoapi/gateway";
 
 const key = "test-key";
 
@@ -23,12 +23,35 @@ const makeRig = (
     readonly rateLimit?: MemoryPortsSeed["rateLimit"];
     readonly publicDocs?: boolean;
     readonly extraProjects?: ReadonlyArray<Project>;
+    readonly guardTool?: string;
+    readonly samplingTool?: string;
   } = {},
 ) =>
   Effect.gen(function* () {
     const fixture = yield* startFixture(spec);
-    const upstream = yield* McpUpstream;
-    const snapshot = yield* upstream.discover({ url: fixture.url });
+    const realUpstream = yield* McpUpstream;
+    const discovered = yield* realUpstream.discover({ url: fixture.url });
+    const snapshot: ServerSnapshot = options.guardTool === undefined
+      ? discovered
+      : {
+          ...discovered,
+          tools: discovered.tools.map((tool) => tool.name === options.guardTool ? { ...tool, "x-mcptoapi-guard": "code-mode" } : tool),
+        };
+    const upstream = options.samplingTool === undefined
+      ? realUpstream
+      : {
+          ...realUpstream,
+          callTool: (target: UpstreamTarget, name: string, args: JsonObject, continuation?: Continuation) =>
+            name === options.samplingTool && continuation === undefined
+              ? Effect.succeed({
+                  _tag: "InputRequired" as const,
+                  inputRequests: {
+                    sample: { method: "sampling/createMessage", params: { messages: [] } },
+                  },
+                  requestState: "sampling-state",
+                })
+              : realUpstream.callTool(target, name, args, continuation),
+        };
     const digest = yield* snapshotDigest(snapshot).pipe(Effect.provide(Digest.layerWebCrypto));
     const project: Project = {
       id: "project-1",
@@ -41,17 +64,19 @@ const makeRig = (
       projects: [project, ...options.extraProjects ?? []],
       keys: options.keys ?? [{ key, projectId: project.id }],
       snapshots: [snapshot],
+      continuationRootKey: new Uint8Array(32),
       ...(options.rateLimit === undefined ? {} : { rateLimit: options.rateLimit }),
     });
-    const layer = GatewayLive.pipe(Layer.provide(Layer.mergeAll(memory.layer, McpUpstreamLive)));
+    const upstreamLayer = Layer.succeed(McpUpstream, McpUpstream.of(upstream));
+    const layer = GatewayLive.pipe(Layer.provide(Layer.mergeAll(memory.layer, upstreamLayer)));
     const app = HttpRouter.toWebHandler(layer, { disableLogger: true });
     yield* Effect.addFinalizer(() => Effect.promise(() => app.dispose()));
     return { fixture, snapshot, project, app } satisfies Rig;
   }).pipe(Effect.provide(McpUpstreamLive));
 
-const authed = (path: string, init: RequestInit = {}) => {
+const authed = (path: string, init: RequestInit = {}, token = key) => {
   const headers = new Headers(init.headers);
-  headers.set("authorization", `Bearer ${key}`);
+  headers.set("authorization", `Bearer ${token}`);
   return new Request(`http://demo.test${path}`, { ...init, headers });
 };
 
@@ -184,19 +209,163 @@ describe("gateway end to end", () => {
       expect(first.status).toBe(202);
       const inputRequired = yield* Effect.promise(() => json(first));
       expect(inputRequired.status).toBe("input_required");
-      const requestState = (inputRequired.continue as Record<string, unknown>).requestState;
-      expect(typeof requestState).toBe("string");
-      const second = yield* Effect.promise(() => rig.app.handler(authed("/v1/fixture/confirm_action", {
+      const href = (inputRequired.continue as Record<string, unknown>).href;
+      expect(typeof href).toBe("string");
+      const second = yield* Effect.promise(() => rig.app.handler(authed(href as string, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          action: "deploy",
-          requestState,
           inputResponses: { confirm: { action: "accept", content: { confirm: true } } },
         }),
       })));
       expect(second.status).toBe(200);
       expect(yield* Effect.promise(() => json(second))).toBe("confirmed deploy");
+    })),
+  );
+
+  it.effect("rejects tampered and expired continuation tokens with 401", () =>
+    Effect.scoped(Effect.gen(function* () {
+      const rig = yield* makeRig(fixtureSpecs.modern);
+      const initiate = () => rig.app.handler(authed("/v1/fixture/confirm_action", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "deploy" }),
+      }));
+      const first = yield* Effect.promise(initiate);
+      const href = (yield* Effect.promise(() => json(first))).continue as { readonly href: string };
+      const tampered = `${href.href.slice(0, -1)}${href.href.endsWith("A") ? "B" : "A"}`;
+      const bad = yield* Effect.promise(() => rig.app.handler(authed(tampered, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ inputResponses: { confirm: { action: "accept", content: { confirm: true } } } }),
+      })));
+      expect(bad.status).toBe(401);
+      expect(yield* Effect.promise(() => json(bad))).toMatchObject({ type: "https://mcptoapi.com/problems/invalid-continuation" });
+
+      const expiredToken = yield* Effect.gen(function* () {
+        const sealer = yield* ContinuationSealer;
+        return yield* sealer.seal("org-1", "project-1", {
+          requestState: "fixture-state-1",
+          route: { server: "fixture", name: "confirm_action", input: { action: "deploy" } },
+          keyId: "key-project-1",
+          exp: 1,
+        }, 1);
+      }).pipe(Effect.provide(vaultContinuationSealer({ bytes: new Uint8Array(32) })));
+      const expired = yield* Effect.promise(() => rig.app.handler(authed(`/v1/interactions/${encodeURIComponent(expiredToken)}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ inputResponses: { confirm: { action: "accept", content: { confirm: true } } } }),
+      })));
+      expect(expired.status).toBe(401);
+    })),
+  );
+
+  it.effect("holds a legacy elicitation session and answers it through the interaction endpoint", () =>
+    Effect.scoped(Effect.gen(function* () {
+      const rig = yield* makeRig(fixtureSpecs.legacy2025);
+      const first = yield* Effect.promise(() => rig.app.handler(authed("/v1/fixture/confirm_action", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "deploy" }),
+      })));
+      expect(first.status).toBe(202);
+      const inputRequired = yield* Effect.promise(() => json(first));
+      const inputRequests = inputRequired.inputRequests as Record<string, { readonly method: string }>;
+      const responseKey = Object.keys(inputRequests)[0]!;
+      expect(inputRequests[responseKey]!.method).toBe("elicitation/create");
+      const href = (inputRequired.continue as { readonly href: string }).href;
+      const second = yield* Effect.promise(() => rig.app.handler(authed(href, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          inputResponses: { [responseKey]: { action: "accept", content: { confirm: true } } },
+        }),
+      })));
+      expect(second.status).toBe(200);
+      expect(yield* Effect.promise(() => json(second))).toBe("confirmed deploy");
+
+      const heldAgain = yield* Effect.promise(() => rig.app.handler(authed("/v1/fixture/confirm_action", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "rollback" }),
+      })));
+      const heldHref = ((yield* Effect.promise(() => json(heldAgain))).continue as { readonly href: string }).href;
+      const cancelled = yield* Effect.promise(() => rig.app.handler(authed(heldHref, { method: "DELETE" })));
+      expect(cancelled.status).toBe(204);
+      const answerAfterCancel = yield* Effect.promise(() => rig.app.handler(authed(heldHref, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ inputResponses: { response: { action: "accept", content: { confirm: true } } } }),
+      })));
+      expect(answerAfterCancel.status).toBe(410);
+    })),
+  );
+
+  it.effect("exposes tasks over GET, POST tasks/update and DELETE", () =>
+    Effect.scoped(Effect.gen(function* () {
+      const rig = yield* makeRig(fixtureSpecs.modern);
+      const created = yield* Effect.promise(() => rig.app.handler(authed("/v1/fixture/long_running", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({}),
+      })));
+      expect(created.status).toBe(202);
+      const createdBody = yield* Effect.promise(() => json(created));
+      expect(createdBody.status).toBe("task");
+      const href = (createdBody.continue as { readonly href: string }).href;
+      expect(created.headers.get("location")).toBe(href);
+
+      const polled = yield* Effect.promise(() => rig.app.handler(authed(href)));
+      expect(polled.status).toBe(200);
+      expect(yield* Effect.promise(() => json(polled))).toMatchObject({ status: "completed" });
+
+      const updated = yield* Effect.promise(() => rig.app.handler(authed(href, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ inputResponses: { answer: "done" } }),
+      })));
+      expect(updated.status).toBe(200);
+      expect(yield* Effect.promise(() => json(updated))).toMatchObject({ resultType: "complete" });
+
+      const cancelled = yield* Effect.promise(() => rig.app.handler(authed(href, { method: "DELETE" })));
+      expect(cancelled.status).toBe(200);
+      const afterCancel = yield* Effect.promise(() => rig.app.handler(authed(href)));
+      expect(yield* Effect.promise(() => json(afterCancel))).toMatchObject({ status: "cancelled" });
+    })),
+  );
+
+  it.effect("refuses sampling with 501 when no Model port is bound", () =>
+    Effect.scoped(Effect.gen(function* () {
+      const rig = yield* makeRig(fixtureSpecs.modern, { samplingTool: "confirm_action" });
+      const response = yield* Effect.promise(() => rig.app.handler(authed("/v1/fixture/confirm_action", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "deploy" }),
+      })));
+      expect(response.status).toBe(501);
+      expect(yield* Effect.promise(() => json(response))).toMatchObject({ type: "https://mcptoapi.com/problems/sampling-not-supported" });
+    })),
+  );
+
+  it.effect("refuses code-mode guarded tools unless the key carries the scope", () =>
+    Effect.scoped(Effect.gen(function* () {
+      const rig = yield* makeRig(fixtureSpecs.modern, {
+        guardTool: "write_file",
+        keys: [
+          { key, projectId: "project-1" },
+          { key: "scoped-key", projectId: "project-1", scopes: ["code-mode"] },
+        ],
+      });
+      const init = {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ path: "guard.txt", text: "x" }),
+      } satisfies RequestInit;
+      const denied = yield* Effect.promise(() => rig.app.handler(authed("/v1/fixture/write_file", init)));
+      expect(denied.status).toBe(403);
+      expect(yield* Effect.promise(() => json(denied))).toMatchObject({ detail: "fixture/write_file requires the code-mode scope" });
+      const allowed = yield* Effect.promise(() => rig.app.handler(authed("/v1/fixture/write_file", init, "scoped-key")));
+      expect(allowed.status).toBe(200);
     })),
   );
 

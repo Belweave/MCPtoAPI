@@ -103,6 +103,7 @@ export const ApiKeyMetadata = Schema.Struct({
   name: Schema.String,
   prefix: Schema.String,
   allow: Schema.optionalKey(Schema.Array(Schema.String)),
+  scopes: Schema.optionalKey(Schema.Array(Schema.String)),
   revokedAt: Schema.NullOr(Schema.Int),
   createdAt: Schema.Int,
 });
@@ -111,6 +112,7 @@ export type ApiKeyMetadata = typeof ApiKeyMetadata.Type;
 export const CreateApiKeyInput = Schema.Struct({
   name: Schema.optionalKey(Schema.String),
   allow: Schema.optionalKey(Schema.Array(Schema.String)),
+  scopes: Schema.optionalKey(Schema.Array(Schema.String)),
 });
 export type CreateApiKeyInput = typeof CreateApiKeyInput.Type;
 
@@ -122,6 +124,7 @@ export const ApiKeyCreated = Schema.Struct({
   prefix: Schema.String,
   token: Schema.String,
   allow: Schema.optionalKey(Schema.Array(Schema.String)),
+  scopes: Schema.optionalKey(Schema.Array(Schema.String)),
   revokedAt: Schema.NullOr(Schema.Int),
   createdAt: Schema.Int,
 });

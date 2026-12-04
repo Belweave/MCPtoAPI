@@ -2,7 +2,7 @@
  * Effect HttpRouter data plane (ADR-0007). Routes are compiled from immutable snapshots and dispatched to
  * `McpUpstream`; the only services required are the ports in `ports.ts` plus the connector.
  */
-import { Effect, Layer, Option, Predicate } from "effect";
+import { Clock, Effect, Layer, Option, Predicate } from "effect";
 import { HttpRouter, HttpServer, HttpServerResponse } from "effect/http";
 import type { ProblemDetails } from "effect/http/ProblemDetails";
 import { McpUpstream, type ConnectorError, type Continuation, type JsonObject, type UpstreamTarget } from "@mcptoapi/connector";
@@ -12,12 +12,15 @@ import type { RouteTableEntry } from "@mcptoapi/surface-kit";
 import { makeCompileCache } from "./compile-cache.ts";
 import {
   CompileFailure,
+  ContinuationUnavailable,
   CredentialUnavailable,
   Forbidden,
   InvalidInput,
   MissingOrInvalidKey,
   RateLimited,
+  InvalidContinuation,
   RouteNotFound,
+  SamplingNotSupported,
   SnapshotMissing,
   ToolFailed,
   toProblem,
@@ -25,10 +28,12 @@ import {
   type GatewayError,
 } from "./errors.ts";
 import {
+  ContinuationSealer,
   CredentialResolver,
   IdempotencyStore,
   KeyStore,
   ProjectStore,
+  Model,
   RateLimiter,
   SnapshotStore,
   type Principal,
@@ -41,11 +46,6 @@ const compileCache = makeCompileCache();
 const validatorFor = makeValidatorCache();
 const textEncoder = new TextEncoder();
 const textDecoder = new TextDecoder();
-
-/** T07 will seal this token with the vault. The seam is intentionally identity in the gateway core. */
-export const sealContinuation = (requestState: string): string => requestState;
-/** Inverse of `sealContinuation`; identity until T07 introduces sealed tokens. */
-export const openContinuation = (requestState: string): string => requestState;
 
 interface GatewayResponse {
   readonly status: number;
@@ -144,13 +144,16 @@ const allowed = (principal: Principal, route: RouteTableEntry): boolean => {
   return principal.allow.some((pattern) => globMatches(pattern, name));
 };
 
-const connectorFailure = (error: ConnectorError): UpstreamFailure => {
+const connectorFailure = (error: ConnectorError): UpstreamFailure | ContinuationUnavailable => {
   switch (error._tag) {
     case "UpstreamUnreachable":
       return new UpstreamFailure({ kind: "upstream-unreachable", message: error.reason });
     case "ProtocolMismatch":
       return new UpstreamFailure({ kind: "protocol-mismatch", message: `No supported MCP protocol at ${error.url}` });
     case "UpstreamError":
+      if (error.message === "The continuation is unknown, already answered or expired") {
+        return new ContinuationUnavailable({ reason: error.message });
+      }
       return new UpstreamFailure({ kind: "upstream-error", message: error.message });
     case "AuthRequired":
       return new UpstreamFailure({ kind: "upstream-auth-required", message: `The upstream rejected the configured credential for ${error.url}` });
@@ -347,7 +350,7 @@ const continuationFrom = (body: Record<string, unknown>): { readonly input: Reco
     return {
       input,
       continuation: {
-        requestState: openContinuation(body.requestState),
+        requestState: body.requestState,
         inputResponses: body.inputResponses,
       },
     };
@@ -493,6 +496,62 @@ const acceptWithoutEventStream = (accept: string | undefined): string | undefine
   return types.length > 0 ? types.join(", ") : undefined;
 };
 
+interface ContinuationPayload {
+  readonly requestState: string;
+  readonly route: { readonly server: string; readonly name: string; readonly input: JsonObject };
+  readonly keyId: string;
+  readonly exp: number;
+}
+
+const continuationTtlMs = 10 * 60 * 1000;
+
+const invalidContinuation = (reason: string) => new InvalidContinuation({ reason });
+
+const continuationPayload = (value: unknown): ContinuationPayload | undefined => {
+  if (!isRecord(value) || typeof value.requestState !== "string" || typeof value.keyId !== "string" || typeof value.exp !== "number") return undefined;
+  if (!isRecord(value.route) || typeof value.route.server !== "string" || typeof value.route.name !== "string" || !isRecord(value.route.input)) return undefined;
+  return {
+    requestState: value.requestState,
+    route: { server: value.route.server, name: value.route.name, input: value.route.input as JsonObject },
+    keyId: value.keyId,
+    exp: value.exp,
+  };
+};
+
+const openSealedContinuation = (
+  sealer: ContinuationSealer["Service"],
+  orgId: string,
+  projectId: string,
+  principal: Principal,
+  token: string,
+) =>
+  Effect.gen(function* () {
+    const opened = yield* sealer.open(orgId, projectId, token).pipe(
+      Effect.mapError(() => invalidContinuation("The continuation token is invalid or expired")),
+    );
+    const payload = continuationPayload(opened);
+    if (payload === undefined) return yield* invalidContinuation("The continuation payload is malformed");
+    if (payload.keyId !== principal.keyId) return yield* invalidContinuation("The continuation belongs to another API key");
+    const now = yield* Clock.currentTimeMillis;
+    if (now >= payload.exp) return yield* invalidContinuation("The continuation token is invalid or expired");
+    return payload;
+  });
+
+const targetFor = (
+  credentials: CredentialResolver["Service"],
+  project: Project,
+  principal: Principal,
+  compiled: CompiledServer,
+) =>
+  credentials.headersFor(project, compiled.mounted, principal).pipe(
+    Effect.mapError((missing) => new CredentialUnavailable({ connectUrl: missing.connectUrl })),
+    Effect.map((credentialHeaders): UpstreamTarget => ({
+      ...compiled.mounted.target,
+      protocolVersion: compiled.snapshot.protocolVersion,
+      headers: { ...compiled.mounted.target.headers, ...credentialHeaders },
+    })),
+  );
+
 interface ExecuteInput {
   readonly route: RouteTableEntry;
   readonly compiled: CompiledServer;
@@ -502,6 +561,8 @@ interface ExecuteInput {
   readonly pathParams: Record<string, string>;
   readonly input: JsonObject;
   readonly continuation?: Continuation;
+  readonly sealer: ContinuationSealer["Service"];
+  readonly model?: Model["Service"];
   readonly accept?: string;
   readonly envelope: boolean;
 }
@@ -512,25 +573,49 @@ const executeRoute = (
   input: ExecuteInput,
 ) =>
   Effect.gen(function* () {
-    const credentialHeaders = yield* credentials.headersFor(input.project, input.compiled.mounted, input.principal).pipe(
-      Effect.mapError((missing) => new CredentialUnavailable({ connectUrl: missing.connectUrl })),
-    );
-    const target: UpstreamTarget = {
-      ...input.compiled.mounted.target,
-      protocolVersion: input.compiled.snapshot.protocolVersion,
-      headers: { ...input.compiled.mounted.target.headers, ...credentialHeaders },
-    };
+    const target = yield* targetFor(credentials, input.project, input.principal, input.compiled);
     let result: Record<string, unknown>;
     if (input.route.kind === "tool") {
       const outcome = yield* upstream.callTool(target, input.route.name, input.input, input.continuation).pipe(Effect.mapError(connectorFailure));
       if (outcome._tag === "InputRequired") {
+        const samplingRequested = Object.values(outcome.inputRequests).some(
+          (request) => isRecord(request) && request.method === "sampling/createMessage",
+        );
+        if (samplingRequested && input.model === undefined) {
+          return yield* new SamplingNotSupported({ detail: "The upstream requested MCP sampling, but no Model port is bound" });
+        }
+        const now = yield* Clock.currentTimeMillis;
+        const expiresAt = now + continuationTtlMs;
+        const payload: ContinuationPayload = {
+          requestState: outcome.requestState,
+          route: { server: input.compiled.mounted.slug, name: input.route.name, input: input.input },
+          keyId: input.principal.keyId,
+          exp: expiresAt,
+        };
+        const token = yield* input.sealer.seal(input.project.orgId, input.project.id, payload, expiresAt).pipe(
+          Effect.mapError((error) => new UpstreamFailure({ kind: "continuation-seal-failed", message: error.message })),
+        );
         return jsonResponse(
           {
             status: "input_required",
             inputRequests: outcome.inputRequests,
-            continue: { requestState: sealContinuation(outcome.requestState) },
+            continue: { href: `/v1/interactions/${encodeURIComponent(token)}` },
           },
           202,
+        );
+      }
+      const taskResult = outcome.result.task;
+      if (outcome.result.resultType === "task" && isRecord(taskResult) && typeof taskResult.taskId === "string") {
+        const task = taskResult;
+        const taskId = taskResult.taskId;
+        return jsonResponse(
+          {
+            status: "task",
+            task,
+            continue: { href: `/v1/${encodeURIComponent(input.compiled.mounted.slug)}/tasks/${encodeURIComponent(taskId)}` },
+          },
+          202,
+          { location: `/v1/${encodeURIComponent(input.compiled.mounted.slug)}/tasks/${encodeURIComponent(taskId)}` },
         );
       }
       result = outcome.result;
@@ -599,6 +684,8 @@ const handleGatewayRequest = (
     readonly idempotency: IdempotencyStore["Service"];
     readonly rateLimiter: RateLimiter["Service"];
     readonly upstream: McpUpstream["Service"];
+    readonly sealer: ContinuationSealer["Service"];
+    readonly model: Option.Option<Model["Service"]>;
   },
 ): Effect.Effect<GatewayResponse, GatewayError> =>
   Effect.gen(function* () {
@@ -616,10 +703,73 @@ const handleGatewayRequest = (
     }
     const principal = resolution.principal;
     const segments = splitPath(resolution.path);
+
+    if (segments[0] === "v1" && segments[1] === "interactions" && segments[2] !== undefined) {
+      const token = decodeSegment(segments[2]);
+      const payload = yield* openSealedContinuation(services.sealer, resolution.project.orgId, resolution.project.id, principal, token);
+      const interactionServer = resolution.project.servers.find((server) => server.slug === payload.route.server);
+      if (interactionServer === undefined) return yield* new RouteNotFound({ method: request.method, path: resolution.path });
+      const interactionCompiled = yield* compileOne(services.snapshots, interactionServer);
+      const interactionRoute = interactionCompiled.routes.find((route) => route.kind === "tool" && route.name === payload.route.name);
+      if (interactionRoute === undefined) return yield* new RouteNotFound({ method: request.method, path: resolution.path });
+
+      if (request.method === "DELETE") {
+        const target = yield* targetFor(services.credentials, resolution.project, principal, interactionCompiled);
+        yield* services.upstream.cancelContinuation(target, payload.requestState);
+        return bytesResponse(new Uint8Array(), "application/octet-stream", 204);
+      }
+      if (request.method !== "POST") return yield* new RouteNotFound({ method: request.method, path: resolution.path });
+      const body = yield* request.json.pipe(Effect.mapError(() => invalidJson("request body")));
+      if (!isRecord(body) || !isRecord(body.inputResponses)) {
+        return yield* new InvalidInput({ issues: ["interaction body must contain object inputResponses"] });
+      }
+      const validatedInteractionInput = yield* validateInput(interactionRoute, interactionServer.snapshotDigest, payload.route.input);
+      return yield* executeRoute(services.upstream, services.credentials, {
+        route: interactionRoute,
+        compiled: interactionCompiled,
+        project: resolution.project,
+        principal,
+        requestUrl: url,
+        pathParams: {},
+        input: isRecord(validatedInteractionInput) ? validatedInteractionInput as JsonObject : {} as JsonObject,
+        continuation: { requestState: payload.requestState, inputResponses: body.inputResponses },
+        sealer: services.sealer,
+        ...(Option.isSome(services.model) ? { model: services.model.value } : {}),
+        ...(header(request.headers, "accept") === undefined ? {} : { accept: header(request.headers, "accept")! }),
+        envelope: url.searchParams.get("envelope") === "full",
+      });
+    }
+
     const slug = segments[0] === "v1" ? segments[1] : undefined;
     const mounted = resolution.project.servers.find((server) => server.slug === slug);
     if (mounted === undefined) return yield* new RouteNotFound({ method: request.method, path: resolution.path });
     const compiled = yield* compileOne(services.snapshots, mounted);
+
+    if (segments[2] === "tasks" && segments[3] !== undefined) {
+      const extensions = isRecord(compiled.snapshot.capabilities.extensions) ? compiled.snapshot.capabilities.extensions : {};
+      if (!("io.modelcontextprotocol/tasks" in extensions)) {
+        return yield* new RouteNotFound({ method: request.method, path: resolution.path });
+      }
+      if (!(yield* services.rateLimiter.allow(principal.keyId))) return yield* new RateLimited({ retryAfterSeconds: 1 });
+      const taskId = decodeSegment(segments[3]);
+      const target = yield* targetFor(services.credentials, resolution.project, principal, compiled);
+      if (request.method === "GET") {
+        const result = yield* services.upstream.task(target, "tasks/get", { taskId }).pipe(Effect.mapError(connectorFailure));
+        return jsonResponse(result.task ?? result);
+      }
+      if (request.method === "POST") {
+        const body = yield* request.json.pipe(Effect.mapError(() => invalidJson("request body")));
+        if (!isRecord(body)) return yield* new InvalidInput({ issues: ["tasks/update body must be a JSON object"] });
+        const result = yield* services.upstream.task(target, "tasks/update", { taskId, ...body }).pipe(Effect.mapError(connectorFailure));
+        return jsonResponse(result.task ?? result);
+      }
+      if (request.method === "DELETE") {
+        const result = yield* services.upstream.task(target, "tasks/cancel", { taskId }).pipe(Effect.mapError(connectorFailure));
+        return jsonResponse(result.task ?? result);
+      }
+      return yield* new RouteNotFound({ method: request.method, path: resolution.path });
+    }
+
     let pathParams: Record<string, string> | undefined;
     let route: RouteTableEntry | undefined;
     for (const candidate of compiled.routes) {
@@ -635,6 +785,11 @@ const handleGatewayRequest = (
 
     if (!allowed(principal, route)) {
       return yield* new Forbidden({ reason: "tool-not-allowed", detail: `${route.server}/${route.name} is not allowed for this key` });
+    }
+    const routedTool = route.kind === "tool" ? compiled.snapshot.tools.find((tool) => tool.name === route.name) : undefined;
+    const requiredScope = routedTool?.["x-mcptoapi-guard"];
+    if (typeof requiredScope === "string" && !(principal.scopes ?? []).includes(requiredScope)) {
+      return yield* new Forbidden({ reason: "missing-scope", detail: `${route.server}/${route.name} requires the ${requiredScope} scope` });
     }
     if (!(yield* services.rateLimiter.allow(principal.keyId))) return yield* new RateLimited({ retryAfterSeconds: 1 });
 
@@ -653,6 +808,14 @@ const handleGatewayRequest = (
     const parsed: { readonly input: JsonObject; readonly continuation?: Continuation } = request.method === "GET"
       ? { input: yield* readQueryInput(route, url, pathParams) }
       : yield* readBodyInput(request);
+    let continuation = parsed.continuation;
+    if (continuation !== undefined) {
+      const payload = yield* openSealedContinuation(services.sealer, resolution.project.orgId, resolution.project.id, principal, continuation.requestState);
+      if (payload.route.server !== mounted.slug || payload.route.name !== route.name) {
+        return yield* invalidContinuation("The continuation does not name this route");
+      }
+      continuation = { requestState: payload.requestState, inputResponses: continuation.inputResponses };
+    }
     const validated = yield* validateInput(route, mounted.snapshotDigest, parsed.input);
     const args = isRecord(validated) ? (validated as JsonObject) : ({} as JsonObject);
     const produce = executeRoute(services.upstream, services.credentials, {
@@ -663,7 +826,9 @@ const handleGatewayRequest = (
       requestUrl: url,
       pathParams,
       input: args,
-      ...(parsed.continuation === undefined ? {} : { continuation: parsed.continuation }),
+      sealer: services.sealer,
+      ...(Option.isSome(services.model) ? { model: services.model.value } : {}),
+      ...(continuation === undefined ? {} : { continuation }),
       ...(header(request.headers, "accept") === undefined ? {} : { accept: header(request.headers, "accept")! }),
       envelope: url.searchParams.get("envelope") === "full",
     }).pipe(Effect.catch((error: GatewayError) => Effect.succeed(problemResponse(error))));
@@ -684,6 +849,8 @@ export const GatewayLive = Layer.unwrap(
       idempotency: yield* IdempotencyStore,
       rateLimiter: yield* RateLimiter,
       upstream: yield* McpUpstream,
+      sealer: yield* ContinuationSealer,
+      model: yield* Effect.serviceOption(Model),
     };
     return HttpRouter.add(
       "*",
