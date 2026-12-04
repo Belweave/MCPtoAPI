@@ -1,0 +1,1 @@
+{"fails":"answers GET /v1/* with a 501 problem+json placeholder","why":"Returning a generic 500 for the unimplemented gateway hides the contractual 501 Not Implemented placeholder semantics."}
