@@ -1737,6 +1737,12 @@ exports[`control plane OpenAPI > serves the stable OpenAPI document and Scalar d
                           },
                         ],
                       },
+                      "scopes": {
+                        "items": {
+                          "type": "string",
+                        },
+                        "type": "array",
+                      },
                     },
                     "required": [
                       "id",
@@ -1820,6 +1826,12 @@ exports[`control plane OpenAPI > serves the stable OpenAPI document and Scalar d
                   "name": {
                     "type": "string",
                   },
+                  "scopes": {
+                    "items": {
+                      "type": "string",
+                    },
+                    "type": "array",
+                  },
                 },
                 "type": "object",
               },
@@ -1871,6 +1883,12 @@ exports[`control plane OpenAPI > serves the stable OpenAPI document and Scalar d
                           "type": "null",
                         },
                       ],
+                    },
+                    "scopes": {
+                      "items": {
+                        "type": "string",
+                      },
+                      "type": "array",
                     },
                     "token": {
                       "type": "string",
@@ -2006,6 +2024,12 @@ exports[`control plane OpenAPI > serves the stable OpenAPI document and Scalar d
                           "type": "null",
                         },
                       ],
+                    },
+                    "scopes": {
+                      "items": {
+                        "type": "string",
+                      },
+                      "type": "array",
                     },
                   },
                   "required": [

@@ -123,6 +123,7 @@
         "effect": "4.2.0",
       },
       "devDependencies": {
+        "@mcptoapi/testing": "workspace:*",
         "@modelcontextprotocol/server": "2.4.0",
       },
     },
@@ -146,6 +147,7 @@
         "@mcptoapi/ir": "workspace:*",
         "@mcptoapi/surface-kit": "workspace:*",
         "@mcptoapi/surface-rest": "workspace:*",
+        "@mcptoapi/vault": "workspace:*",
         "effect": "4.2.0",
       },
       "devDependencies": {

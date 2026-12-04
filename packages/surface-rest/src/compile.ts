@@ -264,8 +264,13 @@ const inputRequiredSchema = {
   type: "object",
   properties: {
     status: { const: "input_required" },
-    inputRequests: { type: "array", items: { type: "object" } },
-    continue: { type: "string" },
+    inputRequests: { type: "object", additionalProperties: { type: "object" } },
+    continue: {
+      type: "object",
+      properties: { href: { type: "string", description: "POST inputResponses to this interaction URL." } },
+      required: ["href"],
+      additionalProperties: false,
+    },
   },
   required: ["status", "inputRequests", "continue"],
   additionalProperties: true,
@@ -684,6 +689,69 @@ export const compileRest = Effect.fnUntraced(function* (project: SurfaceProject)
       if (error !== undefined) return yield* error;
       routes.push(route);
     }
+    const extensions = snapshot.capabilities.extensions;
+    if (extensions !== undefined && typeof extensions === "object" && "io.modelcontextprotocol/tasks" in extensions) {
+      const taskPath = `/v1/${encodePathSegment(server)}/tasks/{taskId}`;
+      paths[taskPath] = {
+        get: {
+          operationId: operationId(operationIds, server, "task", "get"),
+          summary: "Poll a task",
+          tags: [server],
+          parameters: [{ name: "taskId", in: "path", required: true, schema: { type: "string" } }],
+          responses: { "200": successResponse({}, "Task state.", false), ...problemResponses() },
+        },
+        post: {
+          operationId: operationId(operationIds, server, "task", "update"),
+          summary: "Supply input to a task (tasks/update)",
+          tags: [server],
+          parameters: [{ name: "taskId", in: "path", required: true, schema: { type: "string" } }, { $ref: "#/components/parameters/IdempotencyKey" }],
+          requestBody: { required: true, content: { "application/json": { schema: { type: "object", additionalProperties: true } } } },
+          responses: { "200": successResponse({}, "Task update result.", false), ...problemResponses() },
+        },
+        delete: {
+          operationId: operationId(operationIds, server, "task", "cancel"),
+          summary: "Cancel a task",
+          tags: [server],
+          parameters: [{ name: "taskId", in: "path", required: true, schema: { type: "string" } }, { $ref: "#/components/parameters/IdempotencyKey" }],
+          responses: { "200": successResponse({}, "Task cancellation result.", false), ...problemResponses() },
+        },
+      };
+    }
+  }
+
+  if (snapshotExtensions.some((snapshot) => snapshot.facets.includes("interactions"))) {
+    paths["/v1/interactions/{token}"] = {
+      post: {
+        operationId: "continueInteraction",
+        summary: "Answer inputRequests and continue an interaction",
+        parameters: [{ name: "token", in: "path", required: true, schema: { type: "string" } }, { $ref: "#/components/parameters/IdempotencyKey" }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: { inputResponses: { type: "object", additionalProperties: true } },
+                required: ["inputResponses"],
+                additionalProperties: false,
+              },
+            },
+          },
+        },
+        responses: {
+          "200": successResponse({}, "Interaction result.", false),
+          "202": { $ref: "#/components/responses/InputRequired" },
+          "401": { $ref: "#/components/responses/Problem" },
+          ...problemResponses(),
+        },
+      },
+      delete: {
+        operationId: "cancelInteraction",
+        summary: "Cancel a held legacy interaction",
+        parameters: [{ name: "token", in: "path", required: true, schema: { type: "string" } }, { $ref: "#/components/parameters/IdempotencyKey" }],
+        responses: { "204": { description: "Cancelled." }, "401": { $ref: "#/components/responses/Problem" }, ...problemResponses() },
+      },
+    };
   }
 
   const artifact: OpenApiDocument = {

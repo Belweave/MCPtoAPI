@@ -16,8 +16,9 @@ import {
   type Principal,
   type Project,
   type StoredResponse,
+  vaultContinuationSealer,
 } from "@mcptoapi/gateway";
-import { hashApiToken, isApiToken, type TokenPepper } from "@mcptoapi/vault";
+import { hashApiToken, isApiToken, type RootKey, type TokenPepper } from "@mcptoapi/vault";
 
 /** The subset of a Workers KV namespace the cloud uses. */
 export interface KvLike {
@@ -39,6 +40,7 @@ export interface CloudBindings {
   /** Per-client-address limit on `/v1/try`, which dials arbitrary upstreams. */
   readonly tryLimiter?: RateLimitLike;
   readonly pepper: TokenPepper;
+  readonly rootKey: RootKey;
 }
 
 /** KV in memory for tests and `wrangler dev`-less local runs. Expiry is not modelled. */
@@ -182,6 +184,7 @@ export const cloudPortsLayer = (bindings: CloudBindings) => {
     Layer.succeed(CredentialResolver, credentials),
     Layer.succeed(IdempotencyStore, idempotency),
     Layer.succeed(RateLimiter, rateLimiter),
+    vaultContinuationSealer(bindings.rootKey),
   );
 };
 

@@ -27,6 +27,7 @@ const makeRig = (options: { readonly allowLoopbackUpstreams?: boolean; readonly 
       keys: keys.kv,
       snapshots: snapshots.kv,
       pepper,
+      rootKey: { bytes: new Uint8Array(32) },
       try: { allowLoopbackUpstreams: options.allowLoopbackUpstreams ?? true },
       ...(options.tryLimiter === undefined ? {} : { tryLimiter: options.tryLimiter }),
     }));

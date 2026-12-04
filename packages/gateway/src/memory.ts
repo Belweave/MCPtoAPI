@@ -5,6 +5,7 @@
 import { Clock, Effect, Layer, Option } from "effect";
 import { Digest } from "effect/crypto";
 import { snapshotDigest, type ServerSnapshot } from "@mcptoapi/ir";
+import { vaultContinuationSealer } from "./continuation.ts";
 import {
   CredentialResolver,
   IdempotencyStore,
@@ -24,6 +25,7 @@ export interface MemoryKeySeed {
   readonly orgId?: string;
   readonly subject?: string;
   readonly allow?: ReadonlyArray<string>;
+  readonly scopes?: ReadonlyArray<string>;
 }
 
 export interface MemoryRateLimitSeed {
@@ -35,6 +37,8 @@ export interface MemoryPortsSeed {
   readonly projects: ReadonlyArray<Project>;
   readonly keys: ReadonlyArray<MemoryKeySeed>;
   readonly snapshots?: ReadonlyArray<ServerSnapshot>;
+  /** Test/local deterministic continuation root. Production hosts must pass their own vault root instead. */
+  readonly continuationRootKey?: Uint8Array;
   /** Keyed as `${projectId}/${serverSlug}` or `${projectId}/${serverSlug}/${subject}`. */
   readonly credentials?: Readonly<Record<string, Readonly<Record<string, string>>>>;
   /** Omit for unlimited. A function is useful for focused tests; the object form is a fixed-window limiter. */
@@ -55,6 +59,7 @@ const keyLayer = (seed: MemoryPortsSeed) =>
           projectId: found.projectId,
           ...(found.subject === undefined ? {} : { subject: found.subject }),
           ...(found.allow === undefined ? {} : { allow: found.allow }),
+          ...(found.scopes === undefined ? {} : { scopes: found.scopes }),
         };
         return Effect.succeed(Option.some(principal));
       },
@@ -163,7 +168,15 @@ const rateLayer = (seed: MemoryPortsSeed) =>
   );
 
 export const makeMemoryPorts = (seed: MemoryPortsSeed) => ({
-  layer: Layer.mergeAll(keyLayer(seed), projectLayer(seed), snapshotLayer(seed), credentialLayer(seed), idempotencyLayer(), rateLayer(seed)),
+  layer: Layer.mergeAll(
+    keyLayer(seed),
+    projectLayer(seed),
+    snapshotLayer(seed),
+    credentialLayer(seed),
+    idempotencyLayer(),
+    rateLayer(seed),
+    vaultContinuationSealer({ bytes: seed.continuationRootKey === undefined ? crypto.getRandomValues(new Uint8Array(32)) : new Uint8Array(seed.continuationRootKey) }),
+  ),
   seed,
 });
 

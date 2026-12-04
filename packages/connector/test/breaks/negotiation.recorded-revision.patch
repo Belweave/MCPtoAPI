@@ -1,8 +1,7 @@
 diff --git a/packages/connector/src/live.ts b/packages/connector/src/live.ts
-index a134015..c20148f 100644
---- a/packages/connector/src/live.ts
-+++ b/packages/connector/src/live.ts
-@@ -230,7 +230,7 @@ const connectSse = (target: UpstreamTarget, fetcher: FetchLike): Effect.Effect<S
+--- a/packages/connector/src/live.ts	2026-12-04 12:48:16
++++ b/packages/connector/src/live.ts	2026-12-04 12:48:16
+@@ -272,7 +272,7 @@
        try: () => client.connect(transport),
        catch: connectError(target, ["sse"], challenge),
      });

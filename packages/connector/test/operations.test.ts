@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "@effect/vitest";
 import { Effect } from "effect";
+import { TestClock } from "effect/testing";
+import { fixtureSpecs, startFixture } from "@mcptoapi/testing";
 import { McpUpstream, McpUpstreamLive, type UpstreamTarget } from "@mcptoapi/connector";
 import { startModernFixture, type RunningFixture } from "./support/fixtures.ts";
 
@@ -46,6 +48,23 @@ describe("connector operations", () => {
         expect(continued.result.content).toEqual([{ type: "text", text: "confirmed:deploy" }]);
       }
     }).pipe(Effect.provide(McpUpstreamLive)),
+  );
+
+
+  it.effect("expires a legacy held elicitation on the owned clock", () =>
+    Effect.scoped(Effect.gen(function* () {
+      const legacy = yield* startFixture(fixtureSpecs.legacy2025);
+      const upstream = yield* McpUpstream;
+      const initial = yield* upstream.callTool({ url: legacy.url }, "confirm_action", { action: "deploy" });
+      expect(initial._tag).toBe("InputRequired");
+      if (initial._tag !== "InputRequired") return;
+      yield* TestClock.adjust("6 minutes");
+      const error = yield* Effect.flip(upstream.callTool({ url: legacy.url }, "confirm_action", { action: "deploy" }, {
+        requestState: initial.requestState,
+        inputResponses: { response: { action: "accept", content: { confirm: true } } },
+      }));
+      expect(error).toMatchObject({ _tag: "UpstreamError", message: "The continuation is unknown, already answered or expired" });
+    })).pipe(Effect.provide(McpUpstreamLive)),
   );
 
   it.effect("reads resources gets prompts and completes arguments", () =>
