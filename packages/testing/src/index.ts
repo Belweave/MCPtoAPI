@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import { modernFixtureSpec, legacy2025FixtureSpec, sse2024FixtureSpec, type FixtureSpec } from "./fixture-data.ts";
-import { listenLoopback } from "./http.ts";
+import { listenLoopback, type FixtureServerError } from "./http.ts";
 import { legacy2025RequestHandler, sse2024RequestHandler } from "./legacy.ts";
 import { modernRequestHandler } from "./modern.ts";
 import { makeTranscriptRecorder, type TranscriptRecorder } from "./transcript.ts";
@@ -15,7 +15,7 @@ export interface FixtureHandle {
   readonly transcript: TranscriptRecorder;
 }
 
-export const startFixture = (spec: FixtureSpec): Effect.Effect<FixtureHandle, Error, import("effect/Scope").Scope> =>
+export const startFixture = (spec: FixtureSpec): Effect.Effect<FixtureHandle, FixtureServerError, import("effect/Scope").Scope> =>
   Effect.gen(function* () {
     const transcript = yield* makeTranscriptRecorder;
     if (spec.revision === "2026-07-28") {

@@ -1,6 +1,11 @@
-import { Effect } from "effect";
+import { Data, Effect } from "effect";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { recordJsonRpc, recordSseMessages, type TranscriptRecorder } from "./transcript.ts";
+
+export class FixtureServerError extends Data.TaggedError("FixtureServerError")<{
+  readonly message: string;
+  readonly cause: unknown;
+}> {}
 
 export interface LoopbackServer {
   readonly url: string;
@@ -17,9 +22,9 @@ export const readBody = (req: IncomingMessage): Promise<string> =>
 
 export const listenLoopback = (
   handler: (req: IncomingMessage, res: ServerResponse) => void | Promise<void>,
-): Effect.Effect<LoopbackServer, Error, import("effect/Scope").Scope> =>
+): Effect.Effect<LoopbackServer, FixtureServerError, import("effect/Scope").Scope> =>
   Effect.acquireRelease(
-    Effect.callback<LoopbackServer, Error>((resume) => {
+    Effect.callback<LoopbackServer, FixtureServerError>((resume) => {
       const server = createServer((req, res) => {
         void Promise.resolve()
           .then(() => handler(req, res))
@@ -28,11 +33,11 @@ export const listenLoopback = (
             res.end(JSON.stringify({ error: error instanceof Error ? error.message : String(error) }));
           });
       });
-      server.once("error", (error) => resume(Effect.fail(error)));
+      server.once("error", (error) => resume(Effect.fail(new FixtureServerError({ message: error.message, cause: error }))));
       server.listen(0, "127.0.0.1", () => {
         const address = server.address();
         if (address === null || typeof address === "string") {
-          resume(Effect.fail(new Error("fixture server did not bind a TCP port")));
+          resume(Effect.fail(new FixtureServerError({ message: "fixture server did not bind a TCP port", cause: address })));
           return;
         }
         resume(Effect.succeed({ url: `http://127.0.0.1:${address.port}`, server }));

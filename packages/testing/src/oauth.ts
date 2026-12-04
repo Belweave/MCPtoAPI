@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import { createHash, randomUUID } from "node:crypto";
-import { listenLoopback, readBody } from "./http.ts";
+import { listenLoopback, readBody, type FixtureServerError } from "./http.ts";
 
 export interface OAuthFixtureHandle {
   readonly url: string;
@@ -24,7 +24,7 @@ interface RefreshToken {
 const json = (status: number, value: unknown, headers: Record<string, string> = {}) => ({ status, value, headers });
 const oauthError = (status: number, error: string, description: string) => json(status, { error, error_description: description });
 
-export const startOAuthFixture = (): Effect.Effect<OAuthFixtureHandle, Error, import("effect/Scope").Scope> =>
+export const startOAuthFixture = (): Effect.Effect<OAuthFixtureHandle, FixtureServerError, import("effect/Scope").Scope> =>
   Effect.gen(function* () {
     const clients = new Map<string, { redirectUris: string[]; metadata: Record<string, unknown> }>();
     const codes = new Map<string, AuthorizationCode>();
