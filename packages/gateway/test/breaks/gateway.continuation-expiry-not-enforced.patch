@@ -1,0 +1,26 @@
+diff --git a/packages/vault/src/seal.ts b/packages/vault/src/seal.ts
+--- a/packages/vault/src/seal.ts	2026-12-04 12:47:12
++++ b/packages/vault/src/seal.ts	2026-12-04 12:47:12
+@@ -115,9 +115,5 @@
+   const plaintext = yield* aead.decrypt(key, ciphertext, { nonce, aad: sealAad(context) }).pipe(
+     Effect.mapError(decryptionFailed),
+   );
+-  const now = yield* Clock.currentTimeMillis;
+-  if (now >= expiresAtMillis) {
+-    return yield* new VaultError({ reason: "expired", message: "sealed token has expired" });
+-  }
+   return plaintext;
+ });
+diff --git a/packages/gateway/src/gateway.ts b/packages/gateway/src/gateway.ts
+index 4bacef7..f104f92 100644
+--- a/packages/gateway/src/gateway.ts
++++ b/packages/gateway/src/gateway.ts
+@@ -581,8 +581,6 @@ const openSealedContinuation = (
+     const payload = continuationPayload(yield* openSealed(sealer, orgId, projectId, token));
+     if (payload === undefined) return yield* invalidContinuation("The continuation payload is malformed");
+     if (payload.keyId !== principal.keyId) return yield* invalidContinuation("The continuation belongs to another API key");
+-    const now = yield* Clock.currentTimeMillis;
+-    if (now >= payload.exp) return yield* invalidContinuation("The continuation token is invalid or expired");
+     return payload;
+   });
+ 

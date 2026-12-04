@@ -13,7 +13,7 @@ import {
   controlSqliteLayer,
   hashAdminToken,
 } from "@mcptoapi/control";
-import { GatewayLive } from "@mcptoapi/gateway";
+import { GatewayLive, vaultContinuationSealer } from "@mcptoapi/gateway";
 import { HttpRouter, HttpServer, HttpServerResponse } from "effect/http";
 import type { SqlClient, SqlError as SqlErrorModule } from "effect/sql";
 import type { SelfHostConfig } from "./config.ts";
@@ -58,6 +58,7 @@ export const makeAppLayer = (config: SelfHostConfig) =>
         McpUpstreamStdioLive,
         SelfHostRateLimiterLive,
         ControlCryptoLive,
+        vaultContinuationSealer(config.rootKey),
       );
       return Layer.mergeAll(
         TryJobRunnerLive,

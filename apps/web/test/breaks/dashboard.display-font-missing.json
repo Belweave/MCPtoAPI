@@ -1,0 +1,1 @@
+{"fails": "ships the OpenMono visual system in the built stylesheet", "why": "Dropping the ExtraCondensedBlack font face makes headings fall back to the wrong weight and width."}

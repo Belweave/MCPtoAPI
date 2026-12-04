@@ -12,6 +12,7 @@ import {
   CreateApiKeyInput,
   CreateOrgInput,
   CreateProjectInput,
+  DiscoverServerInput,
   Org,
   Project,
   ProjectServer,
@@ -90,6 +91,12 @@ export class ControlApiGroup extends HttpApiGroup.make("control")
       payload: IrServerSnapshot,
       success: SnapshotReference.pipe(HttpApiSchema.status(201)),
       error: [NotFound],
+    }),
+    HttpApiEndpoint.post("discoverSnapshot", "/orgs/:orgId/discover", {
+      params: orgParams,
+      payload: DiscoverServerInput,
+      success: Schema.Struct({ digest: Schema.String, snapshot: IrServerSnapshot }).pipe(HttpApiSchema.status(201)),
+      error: [NotFound, DiscoveryUnavailable, DiscoveryFailed],
     }),
     HttpApiEndpoint.get("getSnapshot", "/orgs/:orgId/snapshots/:digest", {
       params: { orgId: Schema.String, digest: Schema.String },

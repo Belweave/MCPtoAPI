@@ -71,6 +71,11 @@ export type ConnectorError = UpstreamUnreachable | ProtocolMismatch | UpstreamEr
 
 export type JsonObject = Readonly<Record<string, unknown>>;
 
+/** The UpstreamError message for a held interaction that is unknown, already answered, cancelled or expired. */
+export const continuationUnavailableMessage = "The continuation is unknown, already answered or expired";
+
+export type TaskMethod = "tasks/get" | "tasks/update" | "tasks/cancel";
+
 export class McpUpstream extends Context.Service<
   McpUpstream,
   {
@@ -99,5 +104,9 @@ export class McpUpstream extends Context.Service<
       ref: { readonly type: "ref/prompt"; readonly name: string } | { readonly type: "ref/resource"; readonly uri: string },
       argument: { readonly name: string; readonly value: string },
     ) => Effect.Effect<JsonObject, ConnectorError>;
+    /** Raw tasks-extension operation (`tasks/get`, `tasks/update`, `tasks/cancel`), lossless. */
+    readonly task: (target: UpstreamTarget, method: TaskMethod, params: JsonObject) => Effect.Effect<JsonObject, ConnectorError>;
+    /** Releases a legacy held interaction. Stateless 2026 continuations have nothing to release. */
+    readonly cancelContinuation: (target: UpstreamTarget, requestState: string) => Effect.Effect<void>;
   }
 >()("@mcptoapi/connector/McpUpstream") {}

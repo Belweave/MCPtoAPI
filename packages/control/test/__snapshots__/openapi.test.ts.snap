@@ -634,6 +634,503 @@ exports[`control plane OpenAPI > serves the stable OpenAPI document and Scalar d
         ],
       },
     },
+    "/api/orgs/{orgId}/discover": {
+      "post": {
+        "operationId": "control.discoverSnapshot",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "transport": {
+                    "enum": [
+                      "auto",
+                      "streamable-http",
+                      "sse",
+                    ],
+                    "type": "string",
+                  },
+                  "url": {
+                    "type": "string",
+                  },
+                },
+                "required": [
+                  "url",
+                ],
+                "type": "object",
+              },
+            },
+          },
+          "required": true,
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "digest": {
+                      "type": "string",
+                    },
+                    "snapshot": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "capabilities": {
+                          "allOf": [
+                            {
+                              "additionalProperties": {},
+                              "type": "object",
+                            },
+                          ],
+                          "properties": {
+                            "completions": {
+                              "type": "object",
+                            },
+                            "extensions": {
+                              "additionalProperties": {
+                                "type": "object",
+                              },
+                              "type": "object",
+                            },
+                            "logging": {
+                              "type": "object",
+                            },
+                            "prompts": {
+                              "allOf": [
+                                {
+                                  "additionalProperties": {},
+                                  "type": "object",
+                                },
+                              ],
+                              "properties": {
+                                "listChanged": {
+                                  "type": "boolean",
+                                },
+                              },
+                              "type": "object",
+                            },
+                            "resources": {
+                              "allOf": [
+                                {
+                                  "additionalProperties": {},
+                                  "type": "object",
+                                },
+                              ],
+                              "properties": {
+                                "listChanged": {
+                                  "type": "boolean",
+                                },
+                                "subscribe": {
+                                  "type": "boolean",
+                                },
+                              },
+                              "type": "object",
+                            },
+                            "tools": {
+                              "allOf": [
+                                {
+                                  "additionalProperties": {},
+                                  "type": "object",
+                                },
+                              ],
+                              "properties": {
+                                "listChanged": {
+                                  "type": "boolean",
+                                },
+                              },
+                              "type": "object",
+                            },
+                          },
+                          "type": "object",
+                        },
+                        "events": {
+                          "items": {
+                            "allOf": [
+                              {
+                                "additionalProperties": {},
+                                "type": "object",
+                              },
+                            ],
+                            "properties": {
+                              "_meta": {
+                                "type": "object",
+                              },
+                              "delivery": {
+                                "items": {
+                                  "enum": [
+                                    "poll",
+                                    "push",
+                                    "webhook",
+                                  ],
+                                  "type": "string",
+                                },
+                                "type": "array",
+                              },
+                              "description": {
+                                "type": "string",
+                              },
+                              "inputSchema": {
+                                "type": "object",
+                              },
+                              "name": {
+                                "minLength": 1,
+                                "type": "string",
+                              },
+                              "payloadSchema": {
+                                "type": "object",
+                              },
+                            },
+                            "required": [
+                              "name",
+                              "inputSchema",
+                              "payloadSchema",
+                              "delivery",
+                            ],
+                            "type": "object",
+                          },
+                          "type": "array",
+                        },
+                        "ir": {
+                          "enum": [
+                            "mcptoapi.ir/v0",
+                          ],
+                          "type": "string",
+                        },
+                        "prompts": {
+                          "items": {
+                            "allOf": [
+                              {
+                                "additionalProperties": {},
+                                "type": "object",
+                              },
+                            ],
+                            "properties": {
+                              "_meta": {
+                                "type": "object",
+                              },
+                              "arguments": {
+                                "items": {
+                                  "allOf": [
+                                    {
+                                      "additionalProperties": {},
+                                      "type": "object",
+                                    },
+                                  ],
+                                  "properties": {
+                                    "description": {
+                                      "type": "string",
+                                    },
+                                    "name": {
+                                      "minLength": 1,
+                                      "type": "string",
+                                    },
+                                    "required": {
+                                      "type": "boolean",
+                                    },
+                                  },
+                                  "required": [
+                                    "name",
+                                  ],
+                                  "type": "object",
+                                },
+                                "type": "array",
+                              },
+                              "description": {
+                                "type": "string",
+                              },
+                              "name": {
+                                "minLength": 1,
+                                "type": "string",
+                              },
+                              "title": {
+                                "type": "string",
+                              },
+                            },
+                            "required": [
+                              "name",
+                            ],
+                            "type": "object",
+                          },
+                          "type": "array",
+                        },
+                        "protocolVersion": {
+                          "enum": [
+                            "2024-11-05",
+                            "2025-03-26",
+                            "2025-06-18",
+                            "2025-11-25",
+                            "2026-07-28",
+                          ],
+                          "type": "string",
+                        },
+                        "resourceTemplates": {
+                          "items": {
+                            "allOf": [
+                              {
+                                "additionalProperties": {},
+                                "type": "object",
+                              },
+                            ],
+                            "properties": {
+                              "_meta": {
+                                "type": "object",
+                              },
+                              "description": {
+                                "type": "string",
+                              },
+                              "mimeType": {
+                                "type": "string",
+                              },
+                              "name": {
+                                "type": "string",
+                              },
+                              "title": {
+                                "type": "string",
+                              },
+                              "uriTemplate": {
+                                "minLength": 1,
+                                "type": "string",
+                              },
+                            },
+                            "required": [
+                              "uriTemplate",
+                              "name",
+                            ],
+                            "type": "object",
+                          },
+                          "type": "array",
+                        },
+                        "resources": {
+                          "items": {
+                            "allOf": [
+                              {
+                                "additionalProperties": {},
+                                "type": "object",
+                              },
+                            ],
+                            "properties": {
+                              "_meta": {
+                                "type": "object",
+                              },
+                              "description": {
+                                "type": "string",
+                              },
+                              "mimeType": {
+                                "type": "string",
+                              },
+                              "name": {
+                                "type": "string",
+                              },
+                              "size": {
+                                "anyOf": [
+                                  {
+                                    "type": "number",
+                                  },
+                                  {
+                                    "enum": [
+                                      "Infinity",
+                                      "-Infinity",
+                                      "NaN",
+                                    ],
+                                    "type": "string",
+                                  },
+                                ],
+                              },
+                              "title": {
+                                "type": "string",
+                              },
+                              "uri": {
+                                "minLength": 1,
+                                "type": "string",
+                              },
+                            },
+                            "required": [
+                              "uri",
+                              "name",
+                            ],
+                            "type": "object",
+                          },
+                          "type": "array",
+                        },
+                        "server": {
+                          "allOf": [
+                            {
+                              "additionalProperties": {},
+                              "type": "object",
+                            },
+                          ],
+                          "properties": {
+                            "instructions": {
+                              "type": "string",
+                            },
+                            "name": {
+                              "minLength": 1,
+                              "type": "string",
+                            },
+                            "title": {
+                              "type": "string",
+                            },
+                            "version": {
+                              "type": "string",
+                            },
+                          },
+                          "required": [
+                            "name",
+                            "version",
+                          ],
+                          "type": "object",
+                        },
+                        "tools": {
+                          "items": {
+                            "allOf": [
+                              {
+                                "additionalProperties": {},
+                                "type": "object",
+                              },
+                            ],
+                            "properties": {
+                              "_meta": {
+                                "type": "object",
+                              },
+                              "annotations": {
+                                "allOf": [
+                                  {
+                                    "additionalProperties": {},
+                                    "type": "object",
+                                  },
+                                ],
+                                "properties": {
+                                  "destructiveHint": {
+                                    "type": "boolean",
+                                  },
+                                  "idempotentHint": {
+                                    "type": "boolean",
+                                  },
+                                  "openWorldHint": {
+                                    "type": "boolean",
+                                  },
+                                  "readOnlyHint": {
+                                    "type": "boolean",
+                                  },
+                                  "title": {
+                                    "type": "string",
+                                  },
+                                },
+                                "type": "object",
+                              },
+                              "description": {
+                                "type": "string",
+                              },
+                              "inputSchema": {
+                                "type": "object",
+                              },
+                              "name": {
+                                "minLength": 1,
+                                "type": "string",
+                              },
+                              "outputSchema": {
+                                "type": "object",
+                              },
+                              "title": {
+                                "type": "string",
+                              },
+                            },
+                            "required": [
+                              "name",
+                              "inputSchema",
+                            ],
+                            "type": "object",
+                          },
+                          "type": "array",
+                        },
+                      },
+                      "required": [
+                        "ir",
+                        "server",
+                        "protocolVersion",
+                        "capabilities",
+                        "tools",
+                        "resources",
+                        "resourceTemplates",
+                        "prompts",
+                        "events",
+                      ],
+                      "type": "object",
+                    },
+                  },
+                  "required": [
+                    "digest",
+                    "snapshot",
+                  ],
+                  "type": "object",
+                },
+              },
+            },
+            "description": "Success",
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedEncoded",
+                },
+              },
+            },
+            "description": "Unauthorized",
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundEncoded",
+                },
+              },
+            },
+            "description": "NotFound",
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscoveryUnavailableEncoded",
+                },
+              },
+            },
+            "description": "DiscoveryUnavailable",
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscoveryFailedEncoded",
+                },
+              },
+            },
+            "description": "DiscoveryFailed",
+          },
+        },
+        "security": [
+          {
+            "bearer": [],
+          },
+        ],
+        "tags": [
+          "Control plane",
+        ],
+      },
+    },
     "/api/orgs/{orgId}/projects": {
       "get": {
         "operationId": "control.listProjects",
@@ -1240,6 +1737,12 @@ exports[`control plane OpenAPI > serves the stable OpenAPI document and Scalar d
                           },
                         ],
                       },
+                      "scopes": {
+                        "items": {
+                          "type": "string",
+                        },
+                        "type": "array",
+                      },
                     },
                     "required": [
                       "id",
@@ -1323,6 +1826,12 @@ exports[`control plane OpenAPI > serves the stable OpenAPI document and Scalar d
                   "name": {
                     "type": "string",
                   },
+                  "scopes": {
+                    "items": {
+                      "type": "string",
+                    },
+                    "type": "array",
+                  },
                 },
                 "type": "object",
               },
@@ -1374,6 +1883,12 @@ exports[`control plane OpenAPI > serves the stable OpenAPI document and Scalar d
                           "type": "null",
                         },
                       ],
+                    },
+                    "scopes": {
+                      "items": {
+                        "type": "string",
+                      },
+                      "type": "array",
                     },
                     "token": {
                       "type": "string",
@@ -1509,6 +2024,12 @@ exports[`control plane OpenAPI > serves the stable OpenAPI document and Scalar d
                           "type": "null",
                         },
                       ],
+                    },
+                    "scopes": {
+                      "items": {
+                        "type": "string",
+                      },
+                      "type": "array",
                     },
                   },
                   "required": [

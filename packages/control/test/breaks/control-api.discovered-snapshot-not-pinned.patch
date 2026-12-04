@@ -1,0 +1,13 @@
+diff --git a/packages/control/src/stores.ts b/packages/control/src/stores.ts
+index 35ba868..1fcc9fa 100644
+--- a/packages/control/src/stores.ts
++++ b/packages/control/src/stores.ts
+@@ -496,7 +496,7 @@ const makeStores = Effect.gen(function* () {
+     const snapshot = yield* upstream.value.discover(target).pipe(
+       Effect.mapError((error) => new DiscoveryFailed({ message: `${error._tag}: ${error.message}` })),
+     );
+-    const digest = yield* putSnapshotInternal(orgId, snapshot);
++    const digest = yield* snapshotDigest(snapshot).pipe(Effect.provideContext(cryptoContext), Effect.orDie);
+     yield* audit(orgId, actor, "snapshot.discover", "snapshot", digest, { url: input.url });
+     return { digest, snapshot };
+   });

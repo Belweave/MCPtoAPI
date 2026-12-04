@@ -4,6 +4,7 @@ import type { Effect } from "effect";
 import type { ServerSnapshot } from "@mcptoapi/ir";
 import type { Conflict, DiscoveryFailed, DiscoveryUnavailable, NotFound } from "./errors.ts";
 import type {
+  DiscoverServerInput,
   ApiKeyCreated,
   ApiKeyMetadata,
   AttachProjectServerInput,
@@ -43,6 +44,12 @@ export class ControlPlane extends Context.Service<ControlPlane, {
 
   readonly putSnapshot: (orgId: string, snapshot: ServerSnapshot, actor: string) => Effect.Effect<SnapshotReference, NotFound>;
   readonly getSnapshot: (orgId: string, digest: string) => Effect.Effect<ServerSnapshot, NotFound>;
+  /** Discovers a network MCP server from this host and pins its snapshot, without attaching it to a project. */
+  readonly discoverSnapshot: (
+    orgId: string,
+    input: DiscoverServerInput,
+    actor: string,
+  ) => Effect.Effect<{ readonly digest: string; readonly snapshot: ServerSnapshot }, NotFound | DiscoveryUnavailable | DiscoveryFailed>;
 
   readonly attachServer: (
     orgId: string,

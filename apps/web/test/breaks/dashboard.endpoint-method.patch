@@ -1,0 +1,12 @@
+diff --git a/apps/web/src/components/dashboard.tsx b/apps/web/src/components/dashboard.tsx
+--- a/apps/web/src/components/dashboard.tsx
++++ b/apps/web/src/components/dashboard.tsx
+@@ -184,7 +184,7 @@
+         <div className="divide-y divide-line">
+           {snapshot.tools.map((tool) => {
+             const path = endpointPath(project, server, tool.name);
+-            const method = toolMethod(tool);
++            const method = 'POST';
+             const curl = curlCommand({ origin, project, server, toolName: tool.name, method, ...(token === undefined ? {} : { token }) });
+             return (
+               <article key={tool.name} className="grid gap-3 px-5 py-4 lg:grid-cols-[1fr_auto] lg:items-center">

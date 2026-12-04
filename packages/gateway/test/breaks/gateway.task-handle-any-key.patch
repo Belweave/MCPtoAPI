@@ -1,0 +1,12 @@
+diff --git a/packages/gateway/src/gateway.ts b/packages/gateway/src/gateway.ts
+index 4bacef7..490787d 100644
+--- a/packages/gateway/src/gateway.ts
++++ b/packages/gateway/src/gateway.ts
+@@ -564,7 +564,6 @@ const openSealedTask = (
+   Effect.gen(function* () {
+     const payload = taskPayload(yield* openSealed(sealer, orgId, projectId, token));
+     if (payload === undefined) return yield* invalidContinuation("The task handle is malformed");
+-    if (payload.keyId !== principal.keyId) return yield* invalidContinuation("The task belongs to another API key");
+     const now = yield* Clock.currentTimeMillis;
+     if (now >= payload.exp) return yield* invalidContinuation("The task handle is invalid or expired");
+     return payload;
