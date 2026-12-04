@@ -1,0 +1,193 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`executor lens > expands Executor meta-tools into first-class virtual tools with schemas and passthrough resources 1`] = `
+[
+  {
+    "_meta": {
+      "mcptoapi.com/lens": {
+        "lens": "executor",
+        "path": "tools.notes.list",
+        "upstreamTool": "call",
+      },
+      "sh.executor/signature": "tools.notes.list(input: { prefix?: string, limit?: number }): Promise<{ notes: Array<{ id: string, text: string }> }>",
+    },
+    "description": "List notes visible to the fixture account.",
+    "inputSchema": {
+      "properties": {
+        "limit": {
+          "type": "number",
+        },
+        "prefix": {
+          "type": "string",
+        },
+      },
+      "type": "object",
+    },
+    "name": "notes__list",
+    "outputSchema": {
+      "properties": {
+        "notes": {
+          "items": {
+            "properties": {
+              "id": {
+                "type": "string",
+              },
+              "text": {
+                "type": "string",
+              },
+            },
+            "required": [
+              "id",
+              "text",
+            ],
+            "type": "object",
+          },
+          "type": "array",
+        },
+      },
+      "required": [
+        "notes",
+      ],
+      "type": "object",
+    },
+  },
+  {
+    "_meta": {
+      "mcptoapi.com/lens": {
+        "lens": "executor",
+        "path": "tools.notes.create",
+        "upstreamTool": "call",
+      },
+      "sh.executor/signature": "tools.notes.create(input: { text: string }): Promise<{ id: string, text: string }>",
+    },
+    "description": "Create a note.",
+    "inputSchema": {
+      "properties": {
+        "text": {
+          "type": "string",
+        },
+      },
+      "required": [
+        "text",
+      ],
+      "type": "object",
+    },
+    "name": "notes__create",
+    "outputSchema": {
+      "properties": {
+        "id": {
+          "type": "string",
+        },
+        "text": {
+          "type": "string",
+        },
+      },
+      "required": [
+        "id",
+        "text",
+      ],
+      "type": "object",
+    },
+  },
+  {
+    "_meta": {
+      "mcptoapi.com/lens": {
+        "lens": "executor",
+        "path": "tools["files-app"].router.read",
+        "upstreamTool": "call",
+      },
+      "sh.executor/signature": "tools["files-app"].router.read(input: { path: string }): Promise<{ path: string, text: string }>",
+    },
+    "description": "Read a small file through a nested router.",
+    "inputSchema": {
+      "properties": {
+        "path": {
+          "type": "string",
+        },
+      },
+      "required": [
+        "path",
+      ],
+      "type": "object",
+    },
+    "name": "files-app__router__read",
+    "outputSchema": {
+      "properties": {
+        "path": {
+          "type": "string",
+        },
+        "text": {
+          "type": "string",
+        },
+      },
+      "required": [
+        "path",
+        "text",
+      ],
+      "type": "object",
+    },
+  },
+  {
+    "_meta": {
+      "mcptoapi.com/lens": {
+        "lens": "executor",
+        "path": "tools.admin.workspace.describe",
+        "upstreamTool": "call",
+      },
+      "sh.executor/signature": "tools.admin.workspace.describe(input: {}): Promise<{ plan: string, seats: number }>",
+    },
+    "description": "Describe the workspace.",
+    "inputSchema": {
+      "properties": {},
+      "type": "object",
+    },
+    "name": "admin__workspace__describe",
+    "outputSchema": {
+      "properties": {
+        "plan": {
+          "type": "string",
+        },
+        "seats": {
+          "type": "number",
+        },
+      },
+      "required": [
+        "plan",
+        "seats",
+      ],
+      "type": "object",
+    },
+  },
+  {
+    "_meta": {
+      "mcptoapi.com/lens": {
+        "lens": "executor",
+        "path": "execute",
+        "upstreamTool": "execute",
+      },
+    },
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+    },
+    "description": "Run JavaScript over Executor apps.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "maxLength": 65536,
+          "type": "string",
+        },
+      },
+      "required": [
+        "code",
+      ],
+      "type": "object",
+    },
+    "name": "executor__execute",
+    "x-mcptoapi-guard": "code-mode",
+  },
+]
+`;

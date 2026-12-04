@@ -131,6 +131,15 @@
     "packages/lens": {
       "name": "@mcptoapi/lens",
       "version": "0.0.0",
+      "dependencies": {
+        "@mcptoapi/connector": "workspace:*",
+        "@mcptoapi/ir": "workspace:*",
+        "effect": "4.2.0",
+      },
+      "devDependencies": {
+        "@mcptoapi/testing": "workspace:*",
+        "@modelcontextprotocol/server": "2.4.0",
+      },
     },
     "packages/pattern-kit": {
       "name": "@mcptoapi/pattern-kit",

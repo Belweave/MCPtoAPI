@@ -1,0 +1,1 @@
+{ "fails": "routes code mode as a guarded tool and resumes its input-required pause", "why": "Models reading Executor input-required wire status with an underscore, so the pause is never mapped to the connector interaction outcome." }

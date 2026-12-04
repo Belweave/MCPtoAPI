@@ -1,6 +1,8 @@
 /**
- * Declarative lenses (data), with a sandboxed code escape hatch and the built-in Executor lens (meta-tool expansion, app:// skill:// ui:// mapping, resume to interactions).
- *
- * Design: docs/adr (ADR-0006). Not implemented yet.
+ * Declarative lenses (ADR-0006): server-specific adapters derive first-class IR tools without
+ * mutating the lossless upstream snapshot. Includes the built-in Executor lens.
  */
-export {};
+export * from "./expression.ts";
+export * from "./runtime.ts";
+export * from "./type-signature.ts";
+export * from "./executor.ts";

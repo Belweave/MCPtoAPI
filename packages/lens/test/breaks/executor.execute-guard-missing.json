@@ -1,0 +1,1 @@
+{ "fails": "expands Executor meta-tools into first-class virtual tools with schemas and passthrough resources", "why": "Models exposing code mode without the x-mcptoapi-guard marker that keeps it off by default." }

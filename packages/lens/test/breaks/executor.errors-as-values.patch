@@ -1,0 +1,10 @@
+--- a/packages/lens/src/executor.ts
++++ b/packages/lens/src/executor.ts
+@@ -277,6 +277,7 @@
+   }
+   if (first.ok === true) return { _tag: "Complete", result: valueResult(first.value, original) };
+   if (first.ok === false) {
++    return { _tag: "Complete", result: valueResult(first.error, original) };
+     const error = isRecord(first.error) ? first.error : { message: "Executor tool call failed" };
+     const message = typeof error.message === "string" ? error.message : "Executor tool call failed";
+     return { _tag: "Complete", result: textErrorResult(message, error, original) };
