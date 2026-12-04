@@ -14,6 +14,7 @@ export function baseOptions(): BaseLayoutProps {
     links: [
       { text: 'Docs', url: '/docs' },
       { text: 'Pricing', url: '/pricing' },
+      { text: 'Sign in', url: '/sign-in' },
     ],
   };
 }

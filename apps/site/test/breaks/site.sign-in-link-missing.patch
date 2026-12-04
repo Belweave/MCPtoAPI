@@ -1,0 +1,11 @@
+diff --git a/apps/site/src/lib/layout.shared.tsx b/apps/site/src/lib/layout.shared.tsx
+--- a/apps/site/src/lib/layout.shared.tsx
++++ b/apps/site/src/lib/layout.shared.tsx
+@@ -14,7 +14,6 @@
+     links: [
+       { text: 'Docs', url: '/docs' },
+       { text: 'Pricing', url: '/pricing' },
+-      { text: 'Sign in', url: '/sign-in' },
+     ],
+   };
+ }

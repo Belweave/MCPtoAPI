@@ -1,0 +1,1 @@
+{"fails": "links Sign in from the marketing navigation to the dashboard path", "why": "Removing the navigation link makes the dashboard unreachable from the marketing site even though sign-in is a core entrypoint."}

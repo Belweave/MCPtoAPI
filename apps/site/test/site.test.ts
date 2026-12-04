@@ -108,6 +108,12 @@ describe('site SEO, AEO and AI surfaces', () => {
     expect(xml.match(/<lastmod>2026-12-04<\/lastmod>/gu)?.length).toBe(entries.length);
   });
 
+  it('links Sign in from the marketing navigation to the dashboard path', () => {
+    const server = readDist('server');
+    expect(server).toContain('Sign in');
+    expect(server).toContain('/sign-in');
+  });
+
   it('build output wires llms, markdown, search, OpenAPI and prelaunch routes', () => {
     const server = readDist('server');
     expect(server).toContain('llms-full.txt');

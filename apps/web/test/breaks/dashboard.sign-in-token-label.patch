@@ -1,0 +1,12 @@
+diff --git a/apps/web/src/components/sign-in.tsx b/apps/web/src/components/sign-in.tsx
+--- a/apps/web/src/components/sign-in.tsx
++++ b/apps/web/src/components/sign-in.tsx
+@@ -58,7 +58,7 @@
+               required
+             />
+           </Field>
+-          <Field label="Admin token" hint="The bootstrap bearer token for this MCPtoAPI server.">
++          <Field label="Token" hint="The bootstrap bearer token for this MCPtoAPI server.">
+             <Input
+               name="token"
+               value={token}

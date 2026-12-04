@@ -1,0 +1,12 @@
+diff --git a/apps/web/src/lib/upstream-policy.ts b/apps/web/src/lib/upstream-policy.ts
+--- a/apps/web/src/lib/upstream-policy.ts
++++ b/apps/web/src/lib/upstream-policy.ts
+@@ -15,7 +15,7 @@
+   }
+   if (url.username !== '' || url.password !== '') return 'URL must not embed credentials';
+   if (options.allowLoopback === true && url.protocol === 'http:' && loopbackHost.test(url.hostname)) return undefined;
+-  if (url.protocol !== 'https:') return 'URL must use https';
++  if (url.protocol !== 'https:' && !(options.allowLoopback === true && url.protocol === 'http:')) return 'URL must use https';
+   if (ipLiteral.test(url.hostname) || loopbackHost.test(url.hostname) || url.hostname.endsWith('.local') || url.hostname.endsWith('.internal')) {
+     return 'URL must name a public host, not an IP literal or private name';
+   }

@@ -1,0 +1,1 @@
+{"fails": "serves sign-in as the first screen and redirects the root to it", "why": "Renaming the admin token field makes the first screen ambiguous and breaks the documented bootstrap sign-in contract."}

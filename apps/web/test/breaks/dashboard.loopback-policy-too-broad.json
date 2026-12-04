@@ -1,0 +1,1 @@
+{"fails": "keeps control URLs normalized and rejects unsafe discovery URLs", "why": "Allowing every plain HTTP host when loopback fixtures are enabled weakens the SSRF policy instead of allowing only loopback."}

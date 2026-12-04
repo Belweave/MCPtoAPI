@@ -1,0 +1,118 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'OpenMono';
+  src: url('/fonts/OpenMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-stretch: 100%;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'OpenMono';
+  src: url('/fonts/OpenMono-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-stretch: 100%;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'OpenMono';
+  src: url('/fonts/OpenMono-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-stretch: 100%;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'OpenMono';
+  src: url('/fonts/OpenMono-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-stretch: 100%;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'OpenMono';
+  src: url('/fonts/OpenMono-ExtraCondensedBlack.woff2') format('woff2');
+  font-weight: 900;
+  font-style: normal;
+  font-stretch: 62.5%;
+  font-display: swap;
+}
+
+@theme {
+  --color-bg: #ffffff;
+  --color-fg: #111111;
+  --color-muted: #45464b;
+  --color-line: #eaeae6;
+  --color-panel: #0e0e0f;
+  --color-panel-fg: #ededea;
+  --color-panel-muted: #a6a7ac;
+  --color-accent: #ffd400;
+  --font-openmono: 'OpenMono', ui-monospace, monospace;
+}
+
+html {
+  background: #ffffff;
+  color: #111111;
+  font-family: 'OpenMono', ui-monospace, monospace;
+  scrollbar-gutter: stable;
+}
+
+body {
+  min-width: 320px;
+}
+
+::selection {
+  background: #ffd400;
+  color: #111111;
+}
+
+.mta-display {
+  font-family: 'OpenMono', ui-monospace, monospace;
+  font-stretch: 62.5%;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.mta-label {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.mta-grid-bg {
+  background-image:
+    linear-gradient(to right, rgb(17 17 17 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(17 17 17 / 0.045) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.mta-panel-grid {
+  background-image:
+    linear-gradient(to right, rgb(237 237 234 / 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(237 237 234 / 0.055) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+button,
+a,
+input,
+select {
+  border-radius: 0;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #ffd400;
+  outline-offset: 2px;
+}

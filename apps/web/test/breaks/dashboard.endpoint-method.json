@@ -1,0 +1,1 @@
+{"fails": "renders tool endpoints with a copyable curl command", "why": "Using GET in the copied curl command contradicts the REST surface, which calls tools with POST."}
