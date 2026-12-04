@@ -11,9 +11,26 @@ The product flow is deliberately small:
 3. The compiler derives REST/OpenAPI, GraphQL, SDK and agent-doc surfaces.
 4. You call the generated API with a scoped key.
 
-<Callout type="warn" title="Hosted API coming soon">
-The hosted paste-URL control plane is still being built. The site demo says so explicitly when `VITE_API_BASE` is not configured; it never fabricates a compile result. The commands below show the stable public contract.
-</Callout>
+## Try it in one call
+
+No account needed. The response holds an `apiKey` (shown once), a `baseUrl`, an `openapi` URL and a `docs` URL. Try projects and keys last 24 hours.
+
+```bash
+curl -X POST https://api.mcptoapi.com/v1/try \
+  -H "Content-Type: application/json" \
+  -d '{"url": "https://mcp.deepwiki.com/mcp"}'
+```
+
+Then call any tool:
+
+```bash
+curl -X POST "$MCPTOAPI_BASE_URL/v1/deepwiki/read_wiki_structure" \
+  -H "Authorization: Bearer $MCPTOAPI_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"repoName": "Effect-TS/effect"}'
+```
+
+For permanent projects, create one with a signed-in key:
 
 ## 1. Create a project
 

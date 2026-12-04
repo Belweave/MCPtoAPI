@@ -1,4 +1,5 @@
 export { MarketingPage, PricingPage } from './components/marketing';
+export { buildAgentPrompt, promptServerUrl } from './lib/agent-prompt';
 export { IrDiagram } from './components/ir-diagram';
 export { coreDocsPagePaths, marketingPagePaths } from './lib/docs-manifest';
 export {
