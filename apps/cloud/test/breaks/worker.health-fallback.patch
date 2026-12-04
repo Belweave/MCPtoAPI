@@ -1,0 +1,13 @@
+diff --git a/apps/cloud/src/worker.ts b/apps/cloud/src/worker.ts
+index 66329ad..adfea57 100644
+--- a/apps/cloud/src/worker.ts
++++ b/apps/cloud/src/worker.ts
+@@ -14,7 +14,7 @@ const health = Effect.gen(function* () {
+   const request = yield* HttpServerRequest.HttpServerRequest;
+   return HttpServerResponse.jsonUnsafe({
+     ok: true,
+-    buildSha: env.BUILD_SHA ?? "dev",
++    buildSha: env.BUILD_SHA ?? "development",
+     region: regionOf(request.source),
+   });
+ });

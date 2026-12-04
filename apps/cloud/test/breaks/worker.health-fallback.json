@@ -1,0 +1,1 @@
+{"fails":"serves health as JSON with build sha and region","why":"Changing the local/default build-sha fallback means deployments or tests without BUILD_SHA report the wrong build identity."}
