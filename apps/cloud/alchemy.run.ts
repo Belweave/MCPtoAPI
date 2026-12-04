@@ -55,13 +55,10 @@ export default Alchemy.Stack(
         WEBHOOKS: webhooks,
         BUILD_SHA: buildSha,
       },
-      routes:
-        stage === "staging"
-          ? [
-              { pattern: "*.staging.mcptoapi.com/*", zoneName: "mcptoapi.com" },
-              { pattern: "staging.mcptoapi.com/*", zoneName: "mcptoapi.com" },
-            ]
-          : [],
+      // Staging: the API on one custom domain (DNS + certificate managed by Cloudflare); projects are addressed as
+      // /p/{slug}. Two-level wildcards (x.staging.mcptoapi.com) are not covered by Universal SSL, so prod alone uses
+      // {project}.mcptoapi.com. The site owns staging.mcptoapi.com.
+      ...(stage === "staging" ? { domain: "api-staging.mcptoapi.com" } : {}),
     });
 
     return { stage, url: gateway.url };
