@@ -1,0 +1,4 @@
+{
+  "fails": "discovers servers and serves gateway fetches without Effect types at the edge",
+  "why": "Models injecting the wrong local development key at the SDK edge, making every unauthenticated caller fail."
+}

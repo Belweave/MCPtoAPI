@@ -100,7 +100,12 @@
       "dependencies": {
         "@mcptoapi/connector": "workspace:*",
         "@mcptoapi/ir": "workspace:*",
+        "@mcptoapi/surface-kit": "workspace:*",
+        "@mcptoapi/surface-rest": "workspace:*",
         "effect": "4.2.0",
+      },
+      "devDependencies": {
+        "@mcptoapi/testing": "workspace:*",
       },
     },
     "packages/ir": {
@@ -128,6 +133,15 @@
     "packages/sdk": {
       "name": "mcptoapi",
       "version": "0.0.0",
+      "dependencies": {
+        "@mcptoapi/connector": "workspace:*",
+        "@mcptoapi/gateway": "workspace:*",
+        "@mcptoapi/ir": "workspace:*",
+        "effect": "4.2.0",
+      },
+      "devDependencies": {
+        "@mcptoapi/testing": "workspace:*",
+      },
     },
     "packages/surface-graphql": {
       "name": "@mcptoapi/surface-graphql",
