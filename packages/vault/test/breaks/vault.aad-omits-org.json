@@ -1,0 +1,1 @@
+{"fails":"binds the full org project secret version AAD","why":"Dropping org from the AAD lets a ciphertext cross tenant boundaries without authentication failing."}

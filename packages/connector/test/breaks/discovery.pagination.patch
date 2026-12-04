@@ -1,0 +1,13 @@
+diff --git a/packages/connector/src/live.ts b/packages/connector/src/live.ts
+index 631ddd6..2f9ae8a 100644
+--- a/packages/connector/src/live.ts
++++ b/packages/connector/src/live.ts
+@@ -174,7 +174,7 @@ const connectStreamable = (
+       {
+         capabilities: { elicitation: { form: {} } },
+         inputRequired: { autoFulfill: false },
+-        listMaxPages: Number.MAX_SAFE_INTEGER,
++        listMaxPages: 64,
+         ...(pinned === undefined
+           ? { versionNegotiation: { mode: "auto" as const } }
+           : modernPinned

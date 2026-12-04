@@ -1,0 +1,1 @@
+{"fails":"rewraps a DEK on rotation without changing payload ciphertext","why":"Ignoring the wrapped DEK kid means the vault derives the wrong epoch KEK after rotation."}

@@ -1,0 +1,1 @@
+{"fails":"keeps DEKs encrypted in their wrapped form","why":"Persisting a raw DEK defeats envelope encryption and exposes every payload encrypted under it."}
