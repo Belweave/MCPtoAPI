@@ -1,0 +1,1 @@
+{ "fails": "routes a virtual call through call with the exact path and input and unwraps the value", "why": "Models routing the caller's input object as the Executor tool path instead of the path recorded in the virtual tool's lens metadata." }

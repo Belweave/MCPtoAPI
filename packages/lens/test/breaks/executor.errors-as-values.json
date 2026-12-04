@@ -1,0 +1,1 @@
+{ "fails": "maps Executor call errors to MCP isError results", "why": "Models treating Executor outcome.error as a successful value instead of mapping it to the MCP isError channel." }

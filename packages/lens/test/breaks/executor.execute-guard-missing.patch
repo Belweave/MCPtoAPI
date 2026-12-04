@@ -1,0 +1,10 @@
+--- a/packages/lens/src/executor.ts
++++ b/packages/lens/src/executor.ts
+@@ -407,7 +407,6 @@
+             idempotentHint: false,
+             openWorldHint: true,
+           },
+-          "x-mcptoapi-guard": spec.guards.execute,
+           _meta: {
+             ...originalExecute._meta,
+             [LENS_META_KEY]: { lens: spec.id, upstreamTool: spec.metaTools.execute, path: spec.metaTools.execute },

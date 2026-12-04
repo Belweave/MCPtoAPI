@@ -1,0 +1,11 @@
+--- a/packages/lens/src/executor.ts
++++ b/packages/lens/src/executor.ts
+@@ -233,7 +233,7 @@
+ const pendingInteraction = (payload: Record<string, unknown>): { readonly requestId: string } | undefined => {
+   const status = payload.status;
+   const requestId = payload.requestId;
+-  return (status === "approval-required" || status === "input-required") && typeof requestId === "string"
++  return (status === "approval-required" || status === "input_required") && typeof requestId === "string"
+     ? { requestId }
+     : undefined;
+ };

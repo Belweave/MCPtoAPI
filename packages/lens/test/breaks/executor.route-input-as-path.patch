@@ -1,0 +1,11 @@
+--- a/packages/lens/src/executor.ts
++++ b/packages/lens/src/executor.ts
+@@ -72,7 +72,7 @@
+             {
+               op: "object",
+               fields: {
+-                path: { op: "path" },
++                path: { op: "input" },
+                 input: { op: "input" },
+               },
+             },
