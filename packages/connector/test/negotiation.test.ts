@@ -27,6 +27,15 @@ describe("connector protocol negotiation", () => {
     }).pipe(Effect.provide(McpUpstreamLive)),
   );
 
+  it.effect("uses initialize for a pinned 2025-06-18 streamable HTTP server", () =>
+    Effect.gen(function* () {
+      const upstream = yield* McpUpstream;
+      const snapshot = yield* upstream.discover({ url: modern.url, protocolVersion: "2025-06-18" });
+      expect(snapshot.protocolVersion).toBe("2025-06-18");
+      expect(snapshot.tools.some((tool) => tool.name === "echo")).toBe(true);
+    }).pipe(Effect.provide(McpUpstreamLive)),
+  );
+
   it.effect("uses legacy HTTP plus SSE for a 2024 server", () =>
     Effect.gen(function* () {
       const upstream = yield* McpUpstream;
