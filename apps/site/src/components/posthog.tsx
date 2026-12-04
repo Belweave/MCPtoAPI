@@ -14,7 +14,8 @@ export function PostHogAnalytics() {
         api_host: host || 'https://us.i.posthog.com',
         persistence: 'memory',
         autocapture: false,
-        capture_pageview: true,
+        // Client-side route changes are page views too.
+        capture_pageview: 'history_change',
         capture_pageleave: false,
         disable_session_recording: true,
         opt_out_capturing_by_default: false,

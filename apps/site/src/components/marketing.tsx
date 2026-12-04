@@ -1,52 +1,19 @@
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
-import { CheckIcon, CodePanel, CopyIcon, Logo, Wordmark, useCopy } from '@/components/brand';
+import { CheckIcon, CodePanel, CopyIcon, Wordmark, useCopy } from '@/components/brand';
 import { TryForm, type TryResult } from '@/components/demo-island';
-import { gitConfig } from '@/lib/shared';
+import { appUrl, githubUrl } from '@/components/site-header';
 
-export const githubUrl = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;
-export const appUrl = '/app';
 
-const navLinks = [
-  { label: 'Docs', href: '/docs' },
-  { label: 'Pricing', href: '/pricing' },
-  { label: 'GitHub', href: githubUrl },
-] as const;
-
-function NavLinks({ className = '' }: { className?: string }) {
+export function Footer() {
   return (
-    <nav aria-label="Main" className={`flex items-center gap-7 ${className}`}>
-      {navLinks.map((link) => (
-        <a key={link.label} href={link.href} className="mta-focus text-[16px] font-semibold text-mta-fg hover:underline hover:underline-offset-4">
-          {link.label}
-        </a>
-      ))}
-      <a href={appUrl} className="mta-focus bg-mta-fg px-4 py-[9px] text-[16px] font-semibold text-mta-accent">
-        Sign in
-      </a>
-    </nav>
-  );
-}
-
-/** Top bar for pages without the yellow hero panel, and for the homepage below the desktop breakpoint. */
-function TopBar({ className = '' }: { className?: string }) {
-  return (
-    <header className={`flex items-center justify-between gap-6 px-4 pt-6 pb-4 sm:px-8 lg:px-[72px] lg:pt-8 ${className}`}>
-      <Link to="/" aria-label="MCPtoAPI home" className="mta-focus">
-        <Logo />
+    <footer className="mta-gutter flex flex-col gap-8 py-14 sm:flex-row sm:items-end sm:justify-between">
+      <Link to="/" aria-label="MCPtoAPI home" className="mta-focus w-fit">
+        <Wordmark className="text-[40px] leading-[40px]" />
       </Link>
-      <NavLinks className="max-sm:[&>a:nth-child(2)]:hidden max-sm:[&>a:nth-child(3)]:hidden max-sm:gap-5" />
-    </header>
-  );
-}
-
-function Footer() {
-  return (
-    <footer className="flex flex-col gap-8 px-4 py-14 sm:flex-row sm:items-end sm:justify-between sm:px-8 lg:px-[72px]">
-      <Wordmark className="text-[40px] leading-[40px]" />
       <nav aria-label="Footer" className="flex flex-wrap gap-x-7 gap-y-3 text-[16px] font-medium text-mta-muted">
-        <a className="mta-focus hover:text-mta-fg" href="/docs">Docs</a>
-        <a className="mta-focus hover:text-mta-fg" href="/pricing">Pricing</a>
+        <Link className="mta-focus hover:text-mta-fg" to="/docs">Docs</Link>
+        <Link className="mta-focus hover:text-mta-fg" to="/pricing">Pricing</Link>
         <a className="mta-focus hover:text-mta-fg" href={githubUrl}>GitHub</a>
         <a className="mta-focus hover:text-mta-fg" href="/llms.txt">llms.txt</a>
         <span>A Belweave product</span>
@@ -62,26 +29,20 @@ function SectionLabel({ children, tone = 'light' }: { children: string; tone?: '
 function Hero({ onResult }: { onResult: (result: TryResult | undefined) => void }) {
   return (
     <section className="flex flex-col lg:flex-row">
-      <TopBar className="lg:hidden" />
-      <div className="flex flex-1 flex-col gap-6 px-4 pt-8 pb-12 sm:px-8 lg:gap-24 lg:px-[72px] lg:pt-8 lg:pb-[72px]">
-        <Link to="/" aria-label="MCPtoAPI home" className="mta-focus hidden w-fit lg:block">
-          <Logo />
-        </Link>
-        <div className="flex flex-col gap-7">
-          <h1 className="mta-display text-[clamp(60px,10vw,146px)] leading-[0.89] text-mta-fg">
-            Turn any
-            <br />
-            MCP server
-            <br />
-            into an API.
-          </h1>
-          <p className="max-w-[800px] text-[18px] leading-7 font-medium text-mta-muted lg:text-[20px] lg:leading-[30px]">
-            Paste a server URL. Get REST, OpenAPI and typed SDKs in seconds.
-          </p>
-        </div>
+      {/* The header floats over this row; both columns start below it so the logo never shifts. */}
+      <div className="mta-gutter flex flex-1 flex-col gap-7 pt-[calc(var(--mta-header-h)+32px)] pb-12 lg:pt-[calc(var(--mta-header-h)+64px)] lg:pb-[72px]">
+        <h1 className="mta-display text-[clamp(60px,10vw,146px)] leading-[0.89] text-mta-fg">
+          Turn any
+          <br />
+          MCP server
+          <br />
+          into an API.
+        </h1>
+        <p className="max-w-[800px] text-[18px] leading-7 font-medium text-mta-muted lg:text-[20px] lg:leading-[30px]">
+          Paste a server URL. Get REST, OpenAPI and typed SDKs in seconds.
+        </p>
       </div>
-      <div className="flex flex-col gap-10 bg-mta-accent px-4 pt-8 pb-10 sm:px-8 lg:w-[488px] lg:shrink-0 lg:justify-between lg:gap-14 lg:px-10 lg:pb-[72px]">
-        <NavLinks className="hidden justify-end lg:flex" />
+      <div className="flex flex-col gap-10 bg-mta-accent px-4 pt-8 pb-10 sm:px-8 lg:w-[488px] lg:shrink-0 lg:justify-end lg:gap-14 lg:px-10 lg:pt-[calc(var(--mta-header-h)+32px)] lg:pb-[72px]">
         <div className="flex items-end justify-between">
           <p className="mta-display text-[56px] leading-[50px] tracking-normal text-mta-fg lg:text-[64px] lg:leading-[56px]">
             Start
@@ -141,7 +102,7 @@ function YouGet({ result }: { result: TryResult | undefined }) {
   const request = exampleRequest(result);
   return (
     <section aria-labelledby="you-get" className="flex flex-col gap-8 pt-14 lg:flex-row lg:gap-10 lg:pt-[72px]">
-      <div className="flex flex-col gap-4 px-4 sm:px-8 lg:w-[380px] lg:shrink-0 lg:pl-[72px] lg:pr-0">
+      <div className="mta-gutter flex flex-col gap-4 lg:w-[380px] lg:shrink-0 lg:pr-0">
         <SectionLabel>01 / You get</SectionLabel>
         <h2 id="you-get" className="mta-display text-[44px] leading-[42px] text-mta-fg">
           A real API.
@@ -178,7 +139,7 @@ const stairs = ['lg:w-[62%] lg:pl-0', 'lg:w-[81%] lg:pl-[17%]', 'lg:w-full lg:pl
 
 function How() {
   return (
-    <section aria-labelledby="how" className="px-4 pt-20 pb-20 sm:px-8 lg:px-[72px] lg:pt-24 lg:pb-28">
+    <section aria-labelledby="how" className="mta-gutter pt-20 pb-20 lg:pt-24 lg:pb-28">
       <SectionLabel>02 / How</SectionLabel>
       <h2 id="how" className="sr-only">How it works</h2>
       <ol className="mt-8 flex flex-col">
@@ -218,7 +179,7 @@ function Where() {
     { name: 'Local', what: 'Point it at a server on your laptop.', action: <CommandChip command="npx mcptoapi http://localhost:3001/mcp" /> },
   ];
   return (
-    <section aria-labelledby="where" className="bg-mta-panel px-4 py-14 sm:px-8 lg:px-[72px] lg:py-16">
+    <section aria-labelledby="where" className="mta-gutter bg-mta-panel py-14 lg:py-16">
       <div className="flex flex-col-reverse items-start gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
         <h2 id="where" className="mta-display text-[48px] leading-[46px] text-mta-accent lg:text-[64px] lg:leading-[60px]">
           Run it anywhere
@@ -241,15 +202,12 @@ function Where() {
 export function MarketingPage() {
   const [result, setResult] = useState<TryResult | undefined>(undefined);
   return (
-    <div className="mta-site flex-1 bg-mta-bg font-sans text-mta-fg">
-      <main>
-        <Hero onResult={setResult} />
-        <YouGet result={result} />
-        <How />
-        <Where />
-      </main>
-      <Footer />
-    </div>
+    <main>
+      <Hero onResult={setResult} />
+      <YouGet result={result} />
+      <How />
+      <Where />
+    </main>
   );
 }
 
@@ -259,7 +217,7 @@ const plans = [
     price: '$0',
     note: 'No signup',
     items: ['Any public MCP server', 'REST, OpenAPI and docs', 'Key lasts 24 hours'],
-    cta: { label: 'Make an API', href: '/' },
+    cta: { label: 'Make an API', to: '/' },
   },
   {
     name: 'Cloud',
@@ -274,15 +232,13 @@ const plans = [
     price: 'MIT',
     note: 'Free forever',
     items: ['One Docker image', 'SQLite or Postgres', 'Your keys never leave'],
-    cta: { label: 'Read the guide', href: '/docs/self-host' },
+    cta: { label: 'Read the guide', to: '/docs/$', splat: 'self-host' },
   },
 ] as const;
 
 export function PricingPage() {
   return (
-    <div className="mta-site flex-1 bg-mta-bg font-sans text-mta-fg">
-      <TopBar />
-      <main className="px-4 pt-12 pb-20 sm:px-8 lg:px-[72px] lg:pt-20">
+    <main className="mta-gutter pt-[calc(var(--mta-header-h)+48px)] pb-20 lg:pt-[calc(var(--mta-header-h)+80px)]">
         <h1 className="mta-display text-[clamp(56px,8vw,112px)] leading-[0.9]">
           Free while
           <br />
@@ -309,18 +265,19 @@ export function PricingPage() {
                     </li>
                   ))}
                 </ul>
-                <a
-                  href={plan.cta.href}
-                  className="mta-focus bg-mta-fg px-5 py-4 text-center text-[16px] font-bold tracking-[0.04em] text-mta-accent uppercase"
-                >
-                  {plan.cta.label}
-                </a>
+                <PlanAction cta={plan.cta} />
               </div>
             );
           })}
         </div>
-      </main>
-      <Footer />
-    </div>
+    </main>
   );
+}
+
+const ctaClass = 'mta-focus bg-mta-fg px-5 py-4 text-center text-[16px] font-bold tracking-[0.04em] text-mta-accent uppercase';
+
+function PlanAction({ cta }: { cta: (typeof plans)[number]['cta'] }) {
+  if ('href' in cta) return <a href={cta.href} className={ctaClass}>{cta.label}</a>;
+  if ('splat' in cta) return <Link to="/docs/$" params={{ _splat: cta.splat }} className={ctaClass}>{cta.label}</Link>;
+  return <Link to={cta.to} className={ctaClass}>{cta.label}</Link>;
 }

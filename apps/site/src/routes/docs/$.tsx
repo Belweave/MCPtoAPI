@@ -1,5 +1,4 @@
 import { createFileRoute, notFound } from '@tanstack/react-router';
-import { DocsLayout } from 'fumadocs-ui/layouts/docs';
 import { createServerFn } from '@tanstack/react-start';
 import { docs } from '@/lib/collections';
 import { source } from '@/lib/source';
@@ -13,9 +12,7 @@ import {
   PageLastUpdate,
   ViewOptionsPopover,
 } from 'fumadocs-ui/layouts/docs/page';
-import { baseOptions } from '@/lib/layout.shared';
 import { getPageImageUrl, gitConfig } from '@/lib/shared';
-import { useFumadocsLoader, type SerializedPageTree } from 'fumadocs-core/source/client';
 import { Suspense, use } from 'react';
 import { useMDXComponents } from '@/components/mdx';
 import { OpenAPIPage } from '@/components/api-page';
@@ -67,7 +64,6 @@ type DocsLoaderResult =
       markdownUrl: string;
       imageUrl: string;
       lastModified?: string;
-      pageTree: SerializedPageTree;
     }
   | {
       type: 'openapi';
@@ -76,7 +72,6 @@ type DocsLoaderResult =
       description?: string;
       props: OpenAPIPageProps;
       imageUrl: string;
-      pageTree: SerializedPageTree;
     };
 
 const serverLoader = createServerFn({
@@ -87,7 +82,6 @@ const serverLoader = createServerFn({
     const page = source.getPage(slugs);
     if (!page) throw notFound();
 
-    const pageTree = await source.serializePageTree(source.getPageTree());
     const imageUrl = getPageImageUrl(page).url;
     if ((page as { type?: string }).type === 'openapi') {
       const data = page.data as {
@@ -102,7 +96,6 @@ const serverLoader = createServerFn({
         ...(data.description ? { description: data.description } : {}),
         props: data.getOpenAPIPageProps(),
         imageUrl,
-        pageTree,
       };
     }
 
@@ -120,7 +113,6 @@ const serverLoader = createServerFn({
       markdownUrl: `${page.url}.md`,
       imageUrl,
       ...(data.lastModified ? { lastModified: data.lastModified.toISOString() } : {}),
-      pageTree,
     };
   });
 
@@ -150,10 +142,10 @@ function Content({ path, markdownUrl, lastModified }: { path: string; markdownUr
 }
 
 function Page() {
-  const data = useFumadocsLoader(Route.useLoaderData()) as unknown as DocsLoaderResult;
+  const data = Route.useLoaderData();
 
   return (
-    <DocsLayout {...baseOptions()} tree={data.pageTree as never}>
+    <>
       {data.type === 'openapi' ? (
         <DocsPage full>
           <DocsTitle>{data.title}</DocsTitle>
@@ -171,6 +163,6 @@ function Page() {
           />
         </Suspense>
       )}
-    </DocsLayout>
+    </>
   );
 }
