@@ -1,0 +1,4 @@
+{
+  "fails": "uses flat scalar query parameters for simple GETs and ?input=<json> for nested GETs",
+  "why": "An inverted object check makes every object input use the nested ?input=<json> encoding instead of flat query parameters."
+}

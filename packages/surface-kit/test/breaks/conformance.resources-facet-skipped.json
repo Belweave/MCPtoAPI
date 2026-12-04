@@ -1,0 +1,4 @@
+{
+  "fails": "reports missing, unexpected and mismatched projections",
+  "why": "A surface author wires the conformance table but forgets to project the resources facet."
+}

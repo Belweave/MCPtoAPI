@@ -10,5 +10,13 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p ."
+  },
+  "devDependencies": {
+    "@scalar/openapi-parser": "0.29.30"
+  },
+  "dependencies": {
+    "@mcptoapi/ir": "workspace:*",
+    "@mcptoapi/surface-kit": "workspace:*",
+    "effect": "4.2.0"
   }
 }

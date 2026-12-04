@@ -1,6 +1,5 @@
 /**
- * SurfaceCompiler interface plus the conformance kit every output surface must pass.
- *
- * Design: docs/adr (ADR-0005). Not implemented yet.
+ * SurfaceCompiler interface plus the conformance kit every output surface must pass (ADR-0005).
  */
-export {};
+export * from "./types.ts";
+export * from "./conformance.ts";

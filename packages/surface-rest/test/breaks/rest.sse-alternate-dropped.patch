@@ -1,0 +1,12 @@
+diff --git a/packages/surface-rest/src/compile.ts b/packages/surface-rest/src/compile.ts
+--- a/packages/surface-rest/src/compile.ts
++++ b/packages/surface-rest/src/compile.ts
+@@ -334,7 +334,7 @@
+   },
+   content: {
+     "application/json": { schema },
+-    ...(streaming
++    ...(false
+       ? {
+           "text/event-stream": {
+             schema: { $ref: "#/components/schemas/EventStream" },
