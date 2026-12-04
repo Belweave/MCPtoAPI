@@ -128,38 +128,58 @@ export const rotateDek = Effect.fnUntraced(function* (
   return { ...envelope, wrappedDek } satisfies DekEnvelope;
 });
 
-/** Encrypts one secret payload under its DEK. The AAD is exactly org|project|secret|version. */
-export const encryptSecret = Effect.fnUntraced(function* (
-  rootKey: RootKey,
-  envelope: DekEnvelope,
+/** Encrypts with an already unwrapped DEK. Callers that encrypt many versions can unwrap once and reuse the key. */
+export const encryptSecretWithDek = Effect.fnUntraced(function* (
+  dek: Aead.Key,
+  keyId: string,
   context: SecretContext,
   plaintext: Uint8Array,
 ) {
   yield* validateSecretContext(context);
   const random = yield* SecureRandom.SecureRandom;
   const aead = yield* Aead.Aead;
-  const dek = yield* unwrapDek(rootKey, context, envelope);
   const nonce = yield* random.randomBytes(algorithm.nonceLength);
   const ciphertext = yield* aead.encrypt(dek, plaintext, { nonce, aad: payloadAad(context) });
-  return serializeEnvelope({ keyId: envelope.keyId, nonce, ciphertext });
+  return serializeEnvelope({ keyId, nonce, ciphertext });
 });
 
-/** Decrypts one secret payload after checking that its `kid` names the supplied DEK. */
+/** Decrypts with an already unwrapped DEK after checking that the ciphertext `kid` names it. */
+export const decryptSecretWithDek = Effect.fnUntraced(function* (
+  dek: Aead.Key,
+  keyId: string,
+  context: SecretContext,
+  serialized: string,
+) {
+  yield* validateSecretContext(context);
+  const parsed = yield* parseEnvelope(serialized);
+  if (parsed.keyId !== keyId) {
+    return yield* decryptionFailed();
+  }
+  const aead = yield* Aead.Aead;
+  return yield* aead.decrypt(dek, parsed.ciphertext, {
+    nonce: parsed.nonce,
+    aad: payloadAad(context),
+  }).pipe(Effect.mapError(decryptionFailed));
+});
+
+/** Encrypts one secret payload under its wrapped DEK. The AAD is exactly org|project|secret|version. */
+export const encryptSecret = Effect.fnUntraced(function* (
+  rootKey: RootKey,
+  envelope: DekEnvelope,
+  context: SecretContext,
+  plaintext: Uint8Array,
+) {
+  const dek = yield* unwrapDek(rootKey, context, envelope);
+  return yield* encryptSecretWithDek(dek, envelope.keyId, context, plaintext);
+});
+
+/** Decrypts one secret payload under its wrapped DEK. */
 export const decryptSecret = Effect.fnUntraced(function* (
   rootKey: RootKey,
   envelope: DekEnvelope,
   context: SecretContext,
   serialized: string,
 ) {
-  yield* validateSecretContext(context);
-  const parsed = yield* parseEnvelope(serialized);
-  if (parsed.keyId !== envelope.keyId) {
-    return yield* decryptionFailed();
-  }
-  const aead = yield* Aead.Aead;
   const dek = yield* unwrapDek(rootKey, context, envelope);
-  return yield* aead.decrypt(dek, parsed.ciphertext, {
-    nonce: parsed.nonce,
-    aad: payloadAad(context),
-  }).pipe(Effect.mapError(decryptionFailed));
+  return yield* decryptSecretWithDek(dek, envelope.keyId, context, serialized);
 });

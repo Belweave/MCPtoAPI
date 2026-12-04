@@ -8,6 +8,7 @@ import { join } from "node:path";
 import {
   createDek,
   decryptSecret,
+  decryptSecretWithDek,
   deriveTokenPepper,
   encryptSecret,
   generateApiToken,
@@ -15,6 +16,7 @@ import {
   parseEnvelope,
   rootKeyFromBytes,
   rotateDek,
+  unwrapDek,
   seal,
   verifyApiToken,
 } from "@mcptoapi/vault";
@@ -115,6 +117,7 @@ describe("vault envelope encryption", () => {
       const root = yield* rootKeyFromBytes(rootBytes);
       const dek = yield* createDek(root, path, 1);
       const ciphertext = yield* encryptSecret(root, dek, context, encoder.encode("tenant secret"));
+      const dekKey = yield* unwrapDek(root, path, dek);
       const wrongContexts = [
         { ...context, org: "org-b" },
         { ...context, project: "proj-c" },
@@ -122,7 +125,7 @@ describe("vault envelope encryption", () => {
         { ...context, version: 2 },
       ];
       for (const wrong of wrongContexts) {
-        const exit = yield* Effect.exit(decryptSecret(root, dek, wrong, ciphertext));
+        const exit = yield* Effect.exit(decryptSecretWithDek(dekKey, dek.keyId, wrong, ciphertext));
         expect(Exit.isFailure(exit)).toBe(true);
       }
     }).pipe(Effect.provide(cryptoLayer(counterRandom()))),
