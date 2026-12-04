@@ -1,0 +1,13 @@
+diff --git a/apps/cli/src/commands.ts b/apps/cli/src/commands.ts
+index 84c03c2..2092b56 100644
+--- a/apps/cli/src/commands.ts
++++ b/apps/cli/src/commands.ts
+@@ -194,8 +194,6 @@ const logout = Command.make(
+     if (Option.isNone(auth)) {
+       return yield* emit(root.json, { status: "logged-out" }, "Not logged in.");
+     }
+-    const revoked = yield* formPost(`${auth.value.serverUrl}/oauth/revoke`, { token: auth.value.accessToken });
+-    if (revoked.status !== 200) return yield* fail(`Could not revoke the token at ${auth.value.serverUrl}: HTTP ${revoked.status}`);
+     yield* deleteAuth;
+     yield* emit(root.json, { status: "logged-out", serverUrl: auth.value.serverUrl }, `Logged out of ${auth.value.serverUrl}. The token is revoked.`);
+   }),

@@ -1,0 +1,14 @@
+diff --git a/apps/cli/src/config.ts b/apps/cli/src/config.ts
+index c258151..0a02aff 100644
+--- a/apps/cli/src/config.ts
++++ b/apps/cli/src/config.ts
+@@ -81,8 +81,7 @@ export const writeDeployment = (deployment: DeploymentFile) =>
+     const fs = yield* FileSystem.FileSystem;
+     yield* fs.makeDirectory(configHome(), { recursive: true, mode: 0o700 }).pipe(Effect.orDie);
+     // The deployment record holds a project API key, so it gets the same 0600 mode as auth.json.
+-    yield* fs.writeFileString(deploymentPath(), `${JSON.stringify(deployment, null, 2)}\n`, { mode: 0o600 }).pipe(Effect.orDie);
+-    yield* fs.chmod(deploymentPath(), 0o600).pipe(Effect.orDie);
++    yield* fs.writeFileString(deploymentPath(), `${JSON.stringify(deployment, null, 2)}\n`).pipe(Effect.orDie);
+   });
+ 
+ export const deleteAuth = Effect.gen(function* () {

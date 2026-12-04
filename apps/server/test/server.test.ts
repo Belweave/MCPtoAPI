@@ -244,6 +244,20 @@ describe("self-host server without a trusted proxy", () => {
     if (temporaryDirectory !== undefined) rmSync(temporaryDirectory, { recursive: true, force: true });
   });
 
+  it("rate limits unauthenticated device authorization requests by connection address", async () => {
+    const statuses: Array<number> = [];
+    for (let index = 0; index < 11; index++) {
+      const response = await fetch(`${serverUrl}/oauth/device/code`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-forwarded-for": `198.51.100.${index}` },
+        body: JSON.stringify({ client_name: "rate-test" }),
+      });
+      statuses.push(response.status);
+    }
+    expect(statuses.slice(0, 10).every((status) => status === 200)).toBe(true);
+    expect(statuses[10]).toBe(429);
+  });
+
   it("rate limits /v1/try by connection address, ignoring forged x-forwarded-for", async () => {
     const statuses: number[] = [];
     for (let index = 0; index < 11; index++) {

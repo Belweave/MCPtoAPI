@@ -1,0 +1,13 @@
+diff --git a/a/apps/cli/src/commands.ts bb/apps/cli/src/commands.ts
+index 4550b6b..4197c68 100644
+--- a/apps/cli/src/commands.ts
++++ bb/apps/cli/src/commands.ts
+@@ -273,7 +273,7 @@ const call = Command.make(
+     if (toolIr === undefined) return yield* fail(`Tool ${tool} is not in the deployed snapshot`);
+     const method = httpSemantics(toolIr.annotations).method;
+     const base = normalizeServer(Option.getOrElse(baseUrl, () => deployment.baseUrl));
+-    const path = `${base}/v1/${encodeURIComponent(server)}/${encodeURIComponent(tool)}`;
++    const path = `${base}/${encodeURIComponent(server)}/${encodeURIComponent(tool)}`;
+     const key = Option.getOrElse(apiKey, () => deployment.apiKey);
+     const result = method === "GET"
+       ? yield* httpJson("GET", `${path}?input=${encodeURIComponent(JSON.stringify(inputObject))}`, { bearer: key })

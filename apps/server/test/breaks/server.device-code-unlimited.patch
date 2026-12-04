@@ -1,0 +1,16 @@
+diff --git a/apps/server/src/device.ts b/apps/server/src/device.ts
+index ee27506..68f5f71 100644
+--- a/apps/server/src/device.ts
++++ b/apps/server/src/device.ts
+@@ -98,9 +98,8 @@ const routeDeviceCode = (options: DeviceRouteOptions) => Effect.gen(function* ()
+   const sql = yield* SqlClient.SqlClient;
+   const rateLimiter = yield* RateLimiter;
+   // Unauthenticated and it writes a row, so it is limited per client address and expired codes are swept here.
+-  if (!(yield* rateLimiter.allow(`device:${clientAddress(request, options)}`))) {
+-    return oauthError("slow_down", "Too many device authorization requests", 429);
+-  }
++  void rateLimiter;
++  void options;
+   const body = yield* readBody(request);
+   const clientName = Option.getOrElse(body("client_name"), () => "mcptoapi-cli").slice(0, 100);
+   const now = yield* Clock.currentTimeMillis;

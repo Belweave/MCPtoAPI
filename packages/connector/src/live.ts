@@ -40,6 +40,14 @@ const passthroughValidator: JsonSchemaValidatorLegacy = {
   getValidator: () => (input) => ({ valid: true, data: input as never, errorMessage: undefined }),
 };
 
+const passthroughResultSchema = {
+  "~standard": {
+    version: 1,
+    vendor: "mcptoapi",
+    validate: (value: unknown) => ({ value }),
+  },
+} as const;
+
 type FetchLike = (url: string | URL, init?: RequestInit) => Promise<Response>;
 
 interface SessionClient {
@@ -668,6 +676,19 @@ const makeMcpUpstreamLive = (stdio: boolean) => Layer.effect(
         open(target, (session) =>
           Effect.tryPromise({
             try: () => session.client.readResource({ uri }, { cacheMode: "bypass" }),
+            catch: operationError(target, session.challenge),
+          }).pipe(Effect.map(asRecord))
+        ),
+      pollEvents: (target, cursor, args) =>
+        open(target, (session) =>
+          Effect.tryPromise({
+            try: () => {
+              const client = session.client as {
+                readonly request?: (request: unknown, schema?: unknown, options?: unknown) => Promise<unknown>;
+              };
+              if (client.request === undefined) throw new Error("events/poll requires a modern MCP client");
+              return client.request({ method: "events/poll", params: { cursor, arguments: args } }, passthroughResultSchema);
+            },
             catch: operationError(target, session.challenge),
           }).pipe(Effect.map(asRecord))
         ),

@@ -1,0 +1,1 @@
+{ "fails": "logs out by revoking the device token and refuses to send secrets off this machine in clear text", "why": "Deleting auth.json without revoking leaves a 30-day management token valid wherever it was copied." }

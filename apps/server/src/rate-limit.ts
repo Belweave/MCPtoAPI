@@ -8,7 +8,7 @@ interface Bucket {
 }
 
 const policyFor = (key: string) =>
-  key.startsWith("try:")
+  key.startsWith("try:") || key.startsWith("device:")
     ? { capacity: 10, windowMs: 60_000 }
     : { capacity: 600, windowMs: 60_000 };
 

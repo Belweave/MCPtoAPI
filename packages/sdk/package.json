@@ -1,5 +1,5 @@
 {
-  "name": "mcptoapi",
+  "name": "@mcptoapi/sdk",
   "version": "0.0.0",
   "private": true,
   "description": "Public Promise API (npm `mcptoapi`): createGateway({ servers }).fetch(request). Effect stays inside.",

@@ -16,6 +16,20 @@ Agents can start at:
 - any docs URL with `.md` appended for raw Markdown;
 - the per-project generated OpenAPI document and `.d.ts` output once a project is compiled.
 
+## CLI-first setup
+
+The `mcptoapi` CLI is the machine-first control surface. Agents should use `--json` output and store no secrets themselves beyond the CLI's mode-`0600` token file:
+
+```sh
+mcptoapi login --server http://localhost:3000
+mcptoapi deploy --server http://localhost:3000 http://localhost:3001/mcp
+mcptoapi call fixture read_file --input '{"path":"a.txt"}'
+mcptoapi events tail --once
+mcptoapi gen ts --out client.ts
+```
+
+`npx mcptoapi <mcp-url>` remains the zero-setup local path: it starts a loopback gateway and prints the REST base URL, OpenAPI URL, docs URL, and local development key.
+
 ## Device-code authorization
 
 An agent can request its own scoped key through an RFC 8628 device-code flow. The human approves the request in the dashboard, including the scopes and project. The agent never needs the owner's personal session cookie or a broadly scoped key.
