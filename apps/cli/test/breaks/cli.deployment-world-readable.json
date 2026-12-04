@@ -1,0 +1,1 @@
+{ "fails": "runs login deploy call events and generates a typechecking client", "why": "deployment.json stores a project API key; with the default umask it would be readable by every local user." }

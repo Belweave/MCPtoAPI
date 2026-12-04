@@ -18,7 +18,7 @@ import { HttpRouter, HttpServer, HttpServerResponse } from "effect/http";
 import type { SqlClient, SqlError as SqlErrorModule } from "effect/sql";
 import type { SelfHostConfig } from "./config.ts";
 import { SelfHostRateLimiterLive } from "./rate-limit.ts";
-import { DeviceRoutesLive, SelfHostAuthnLive } from "./device.ts";
+import { deviceRoutesLayer, SelfHostAuthnLive } from "./device.ts";
 import { selfHostTryRouteLayer, TryJobRunnerLive } from "./try.ts";
 
 const health = HttpServerResponse.jsonUnsafe({ ok: true, mode: "self-host" });
@@ -71,7 +71,7 @@ export const makeAppLayer = (config: SelfHostConfig) =>
         HttpRouter.add("GET", "/health", health),
         selfHostTryRouteLayer({ trustProxy: config.trustProxy, allowPrivate: config.tryAllowPrivate }),
         ControlHttpApiLive,
-        DeviceRoutesLive,
+        deviceRoutesLayer({ trustProxy: config.trustProxy }),
         GatewayLive,
       ).pipe(
         Layer.provideMerge(services),

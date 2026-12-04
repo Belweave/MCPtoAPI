@@ -148,6 +148,7 @@ describe("mcptoapi CLI", () => {
     expect(deployed.baseUrl).toBe(`${serverUrl}/p/api`);
     expect(typeof deployed.snapshotDigest).toBe("string");
     const serverSlug = String(deployed.serverSlug);
+    expect(statSync(join(configHome, "deployment.json")).mode & 0o777).toBe(0o600);
 
     const call = runCli(["call", "--server", serverUrl, serverSlug, "read_file", "--json", JSON.stringify({ path: "a.txt" })], configHome);
     expect(call.status, call.output).toBe(0);
@@ -173,5 +174,32 @@ describe("mcptoapi CLI", () => {
     const failure = runCli(["call", "--server", serverUrl, serverSlug, "missing_tool", "--input", "{}"], configHome);
     expect(failure.status).not.toBe(0);
     expect(failure.output).toContain("missing_tool");
+  }, 20_000);
+
+  it("logs out by revoking the device token and refuses to send secrets off this machine in clear text", async () => {
+    const home = join(temporaryDirectory, "logout-config");
+    const login = startChild([process.execPath, cliEntry, "login", "--server", serverUrl, "--json"], { MCPTOAPI_CONFIG_HOME: home });
+    const loginStart = await waitForOutput(login, /"userCode": "([^"]+)"/u, "login");
+    await fetch(`${serverUrl}/oauth/device/approve`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${adminToken}`, "content-type": "application/json" },
+      body: JSON.stringify({ user_code: loginStart[1] }),
+    });
+    await waitForOutput(login, /"status": "authenticated"/u, "login completion");
+    const token = String(objectOf(JSON.parse(readFileSync(join(home, "auth.json"), "utf8"))).accessToken);
+    const orgs = () => fetch(`${serverUrl}/api/orgs`, { headers: { authorization: `Bearer ${token}` } });
+    expect((await orgs()).status).toBe(200);
+
+    const logout = runCli(["logout", "--json"], home);
+    expect(logout.status, logout.output).toBe(0);
+    expect(existsSync(join(home, "auth.json"))).toBe(false);
+    expect((await orgs()).status).toBe(401);
+
+    const remote = runCli(["login", "--server", "http://mcptoapi.example", "--json"], home);
+    expect(remote.status).not.toBe(0);
+    expect(remote.output).toContain("must use https");
+    const exposed = runCli(["serve", fixtureUrl, "--host", "0.0.0.0"], home);
+    expect(exposed.status).not.toBe(0);
+    expect(exposed.output).toContain("loopback");
   }, 20_000);
 });

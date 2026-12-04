@@ -9,7 +9,7 @@ import { Digest } from "effect/crypto";
 import { Argument, Command, Flag } from "effect/cli";
 import { createServer, type Server } from "node:http";
 import { Readable } from "node:stream";
-import { fail, readDeployment, requireAuth, writeAuth, writeDeployment } from "./config.ts";
+import { deleteAuth, fail, readAuth, readDeployment, requireAuth, writeAuth, writeDeployment } from "./config.ts";
 import { formPost, httpJson } from "./http.ts";
 
 const asRecord = (value: unknown): Record<string, unknown> =>
@@ -18,7 +18,22 @@ const asArray = (value: unknown): ReadonlyArray<unknown> => Array.isArray(value)
 const text = (value: unknown) => typeof value === "string" ? value : undefined;
 
 const normalizeServer = (value: string) => value.replace(/\/+$/u, "");
-const defaultServer = (option: Option.Option<string>) => normalizeServer(Option.getOrElse(option, () => "http://localhost:3000"));
+const loopbackHosts = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
+const isLoopbackHost = (host: string) => loopbackHosts.has(host.toLowerCase()) || /^127\.\d+\.\d+\.\d+$/u.test(host);
+/** The CLI sends device codes, access tokens and API keys to this server, so plain http is only allowed on loopback. */
+const defaultServer = (option: Option.Option<string>) =>
+  Effect.gen(function* () {
+    const raw = normalizeServer(Option.getOrElse(option, () => "http://localhost:3000"));
+    let url: URL;
+    try {
+      url = new URL(raw);
+    } catch {
+      return yield* fail(`--server must be an absolute URL, got ${raw}`);
+    }
+    if (url.username !== "" || url.password !== "") return yield* fail("--server must not embed credentials");
+    if (url.protocol === "https:" || (url.protocol === "http:" && isLoopbackHost(url.hostname))) return raw;
+    return yield* fail(`--server must use https unless it is on this machine (got ${raw})`);
+  });
 
 const emit = (json: boolean, data: unknown, human: string) =>
   json ? Console.log(JSON.stringify(data, null, 2)) : Console.log(human);
@@ -68,6 +83,8 @@ const serve = Command.make(
   },
   Effect.fn(function* ({ host, port, url }) {
     const root = yield* cli;
+    // The local gateway answers without a key, so it must never listen beyond this machine.
+    if (!isLoopbackHost(host)) return yield* fail(`--host must be a loopback address (got ${host})`);
     const app = createGateway({ servers: [{ slug: "server", url }] });
     yield* Effect.tryPromise({
       try: () => app.ready(),
@@ -128,7 +145,7 @@ const login = Command.make(
   },
   Effect.fn(function* ({ clientName }) {
     const root = yield* cli;
-    const serverUrl = defaultServer(root.server);
+    const serverUrl = yield* defaultServer(root.server);
     const device = yield* formPost(`${serverUrl}/oauth/device/code`, { client_name: clientName });
     if (device.status !== 200) return yield* fail(`Device authorization failed: ${text(asRecord(device.body).error_description) ?? `HTTP ${device.status}`}`);
     const body = asRecord(device.body);
@@ -168,6 +185,22 @@ const login = Command.make(
   }),
 ).pipe(Command.withDescription("Log in with the RFC 8628 device-code flow"));
 
+const logout = Command.make(
+  "logout",
+  {},
+  Effect.fn(function* () {
+    const root = yield* cli;
+    const auth = yield* readAuth;
+    if (Option.isNone(auth)) {
+      return yield* emit(root.json, { status: "logged-out" }, "Not logged in.");
+    }
+    const revoked = yield* formPost(`${auth.value.serverUrl}/oauth/revoke`, { token: auth.value.accessToken });
+    if (revoked.status !== 200) return yield* fail(`Could not revoke the token at ${auth.value.serverUrl}: HTTP ${revoked.status}`);
+    yield* deleteAuth;
+    yield* emit(root.json, { status: "logged-out", serverUrl: auth.value.serverUrl }, `Logged out of ${auth.value.serverUrl}. The token is revoked.`);
+  }),
+).pipe(Command.withDescription("Revoke the stored token and forget it"));
+
 const deploy = Command.make(
   "deploy",
   {
@@ -178,7 +211,7 @@ const deploy = Command.make(
   },
   Effect.fn(function* ({ name, org: orgSlug, project: projectSlug, url }) {
     const root = yield* cli;
-    const serverUrl = defaultServer(root.server);
+    const serverUrl = yield* defaultServer(root.server);
     const auth = yield* requireAuth(serverUrl);
     const upstream = yield* McpUpstream;
     const snapshot = yield* upstream.discover({ url }).pipe(
@@ -366,10 +399,10 @@ const gen = Command.make("gen").pipe(
 );
 
 export const mcptoapi = cli.pipe(
-  Command.withSubcommands([serve, login, deploy, call, events, gen]),
+  Command.withSubcommands([serve, login, logout, deploy, call, events, gen]),
 );
 
-const commandNames = new Set(["serve", "login", "deploy", "call", "events", "gen", "help", "--help", "-h", "--version"]);
+const commandNames = new Set(["serve", "login", "logout", "deploy", "call", "events", "gen", "help", "--help", "-h", "--version"]);
 
 /** npm's advertised shorthand `npx mcptoapi <url>` is sugar for `mcptoapi serve <url>`. `call --json` remains the
  * input flag required by the documented interface; use `--input` when machine output is also needed. */

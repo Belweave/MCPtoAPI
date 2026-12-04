@@ -10,10 +10,14 @@ import { Authn, ControlConfig } from "@mcptoapi/control";
 import { VaultRootKey } from "@mcptoapi/control";
 import { deriveTokenPepper, generateApiToken, hashApiToken, isApiToken } from "@mcptoapi/vault";
 import { ControlCryptoLive } from "@mcptoapi/control";
+import { RateLimiter } from "@mcptoapi/gateway";
+import { clientAddress } from "./try.ts";
 
 type SqlError = SqlErrorModule.SqlError;
 
 const encoder = new TextEncoder();
+/** Device access tokens carry management access, so they expire; `mcptoapi login` issues a fresh one. */
+export const deviceTokenTtlMs = 30 * 24 * 60 * 60 * 1000;
 const deviceGrant = "urn:ietf:params:oauth:grant-type:device_code";
 const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
@@ -26,6 +30,7 @@ interface DeviceRow {
   readonly expires_at: number;
   readonly last_poll_at: number | null;
   readonly access_token_hash: string | null;
+  readonly access_token_expires_at: number | null;
   readonly created_at: number;
   readonly updated_at: number;
 }
@@ -44,6 +49,7 @@ const createDeviceSchema = Effect.gen(function* () {
     expires_at INTEGER NOT NULL,
     last_poll_at INTEGER,
     access_token_hash TEXT,
+    access_token_expires_at INTEGER,
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL
   )`.withoutTransform);
@@ -87,12 +93,18 @@ const rowByDeviceCode = Effect.fnUntraced(function* (deviceCode: string) {
   return rowsAs<DeviceRow>(rows)[0];
 });
 
-const routeDeviceCode = Effect.gen(function* () {
+const routeDeviceCode = (options: DeviceRouteOptions) => Effect.gen(function* () {
   const request = yield* HttpServerRequest.HttpServerRequest;
   const sql = yield* SqlClient.SqlClient;
+  const rateLimiter = yield* RateLimiter;
+  // Unauthenticated and it writes a row, so it is limited per client address and expired codes are swept here.
+  if (!(yield* rateLimiter.allow(`device:${clientAddress(request, options)}`))) {
+    return oauthError("slow_down", "Too many device authorization requests", 429);
+  }
   const body = yield* readBody(request);
-  const clientName = Option.getOrElse(body("client_name"), () => "mcptoapi-cli");
+  const clientName = Option.getOrElse(body("client_name"), () => "mcptoapi-cli").slice(0, 100);
   const now = yield* Clock.currentTimeMillis;
+  yield* exec(sql`DELETE FROM device_authorizations WHERE expires_at <= ${now} AND access_token_hash IS NULL`.withoutTransform);
   const random = yield* SecureRandom.SecureRandom;
   const secret = Base64Url.encode(yield* random.randomBytes(32));
   const code = yield* userCode();
@@ -139,15 +151,41 @@ const routeToken = Effect.gen(function* () {
   if (row.access_token_hash !== null) return oauthError("invalid_grant", "This device code was already redeemed");
   const pepper = yield* deriveTokenPepper(rootKey);
   const generated = yield* generateApiToken(pepper).pipe(Effect.orDie);
+  const expiresAt = now + deviceTokenTtlMs;
   yield* exec(sql`
-    UPDATE device_authorizations SET status = ${"redeemed"}, access_token_hash = ${generated.hash}, updated_at = ${now}
+    UPDATE device_authorizations SET status = ${"redeemed"}, access_token_hash = ${generated.hash},
+      access_token_expires_at = ${expiresAt}, updated_at = ${now}
     WHERE device_code_hash = ${row.device_code_hash}
   `.withoutTransform);
   return HttpServerResponse.jsonUnsafe({
     access_token: generated.token,
     token_type: "Bearer",
+    expires_in: Math.floor(deviceTokenTtlMs / 1000),
     scope: "control",
   });
+});
+
+/** RFC 7009 revocation. Presenting the token is the authorization to revoke it; unknown tokens also return 200. */
+const routeRevoke = Effect.gen(function* () {
+  const request = yield* HttpServerRequest.HttpServerRequest;
+  const sql = yield* SqlClient.SqlClient;
+  const rootKey = yield* VaultRootKey;
+  const body = yield* readBody(request);
+  const token = body("token");
+  if (Option.isNone(token)) return oauthError("invalid_request", "token is required");
+  if (isApiToken(token.value)) {
+    const pepper = yield* deriveTokenPepper(rootKey);
+    const hash = yield* hashApiToken(pepper, token.value).pipe(Effect.catch(() => Effect.succeed("")));
+    if (hash.length > 0) {
+      const now = yield* Clock.currentTimeMillis;
+      yield* exec(sql`
+        UPDATE device_authorizations SET status = ${"revoked"}, access_token_hash = ${null}, access_token_expires_at = ${null},
+          updated_at = ${now}
+        WHERE access_token_hash = ${hash}
+      `.withoutTransform);
+    }
+  }
+  return HttpServerResponse.jsonUnsafe({ revoked: true });
 });
 
 const approveRow = Effect.fnUntraced(function* (code: string) {
@@ -188,7 +226,12 @@ const routePage = Effect.gen(function* () {
 
 /** Routes implementing RFC 8628 plus the explicit self-host approval endpoint. Services are captured when the
  * layer builds, matching the gateway and `/v1/try` composition pattern. */
-export const DeviceRoutesLive = Layer.unwrap(
+export interface DeviceRouteOptions {
+  /** Trust x-forwarded-for for the per-client limit on device authorization requests. */
+  readonly trustProxy: boolean;
+}
+
+export const deviceRoutesLayer = (options: DeviceRouteOptions) => Layer.unwrap(
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient;
     const rootKey = yield* VaultRootKey;
@@ -197,7 +240,9 @@ export const DeviceRoutesLive = Layer.unwrap(
     const random = yield* SecureRandom.SecureRandom;
     const kdf = yield* Kdf.Kdf;
     const authn = yield* Authn;
+    const rateLimiter = yield* RateLimiter;
     const captured = Layer.mergeAll(
+      Layer.succeed(RateLimiter, rateLimiter),
       Layer.succeed(SqlClient.SqlClient, sql),
       Layer.succeed(VaultRootKey, rootKey),
       Layer.succeed(Digest.Digest, digest),
@@ -208,8 +253,9 @@ export const DeviceRoutesLive = Layer.unwrap(
     );
     const provide = <A, E, R>(effect: Effect.Effect<A, E, R>) => effect.pipe(Effect.provide(captured), Effect.orDie);
     return Layer.mergeAll(
-      HttpRouter.add("POST", "/oauth/device/code", provide(routeDeviceCode)),
+      HttpRouter.add("POST", "/oauth/device/code", provide(routeDeviceCode(options))),
       HttpRouter.add("POST", "/oauth/token", provide(routeToken)),
+      HttpRouter.add("POST", "/oauth/revoke", provide(routeRevoke)),
       HttpRouter.add("POST", "/oauth/device/approve", provide(routeApprove)),
       HttpRouter.add("GET", "/device", provide(routePage)),
     );
@@ -234,7 +280,11 @@ export const SelfHostAuthnLive = Layer.effect(
             Effect.catch(() => Effect.succeed("")),
           );
           if (hash.length > 0) {
-            const rows = yield* exec(sql`SELECT access_token_hash FROM device_authorizations WHERE access_token_hash = ${hash}`.withoutTransform);
+            const now = yield* Clock.currentTimeMillis;
+            const rows = yield* exec(sql`
+              SELECT access_token_hash FROM device_authorizations
+              WHERE access_token_hash = ${hash} AND access_token_expires_at > ${now}
+            `.withoutTransform);
             if (rows.length > 0) return true;
           }
         }

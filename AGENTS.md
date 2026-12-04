@@ -6,8 +6,8 @@ change contradicts an ADR, stop and say so. Do not route around it.
 
 ## Boundaries
 
-- **Effect v4 inside, Promises at public edges.** Packages compose Effects directly. Only `mcptoapi` (packages/sdk), the
-  CLI's user-facing API and React components expose plain values and Promises. Copy the patterns in `packages/ir`, the
+- **Effect v4 inside, Promises at public edges.** Packages compose Effects directly. Only `@mcptoapi/sdk` (packages/sdk,
+  re-exported by the published `mcptoapi` package in apps/cli), the CLI's user-facing API and React components expose plain values and Promises. Copy the patterns in `packages/ir`, the
   golden reference module, and in [docs/pattern-kit](docs/pattern-kit/README.md) (code in `packages/pattern-kit`).
 - **Layering is one-way:** `ir` ← `lens` ← `surface-*` ← `gateway` ← `apps/*`. `connector` depends only on `ir`.
   `vault`, `ports` and `config` depend on nothing internal except `ir`. Never import an app from a package.

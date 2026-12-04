@@ -54,7 +54,7 @@ export interface TryRouteOptions {
   readonly allowPrivate: boolean;
 }
 
-const clientAddress = (request: HttpServerRequest.HttpServerRequest, options: TryRouteOptions) =>
+export const clientAddress = (request: HttpServerRequest.HttpServerRequest, options: { readonly trustProxy: boolean }) =>
   (options.trustProxy ? request.headers["x-forwarded-for"]?.split(",")[0]?.trim() : undefined) ??
     request.remoteAddress.pipe(Option.getOrElse(() => "unknown"));
 

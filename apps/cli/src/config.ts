@@ -80,8 +80,15 @@ export const writeDeployment = (deployment: DeploymentFile) =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
     yield* fs.makeDirectory(configHome(), { recursive: true, mode: 0o700 }).pipe(Effect.orDie);
-    yield* fs.writeFileString(deploymentPath(), `${JSON.stringify(deployment, null, 2)}\n`).pipe(Effect.orDie);
+    // The deployment record holds a project API key, so it gets the same 0600 mode as auth.json.
+    yield* fs.writeFileString(deploymentPath(), `${JSON.stringify(deployment, null, 2)}\n`, { mode: 0o600 }).pipe(Effect.orDie);
+    yield* fs.chmod(deploymentPath(), 0o600).pipe(Effect.orDie);
   });
+
+export const deleteAuth = Effect.gen(function* () {
+  const fs = yield* FileSystem.FileSystem;
+  yield* fs.remove(authPath(), { force: true }).pipe(Effect.orDie);
+});
 
 export const requireAuth = (serverUrl: string) =>
   Effect.gen(function* () {

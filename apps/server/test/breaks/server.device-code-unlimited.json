@@ -1,0 +1,1 @@
+{ "fails": "rate limits unauthenticated device authorization requests by connection address", "why": "Without a per-address limit anyone can fill the device_authorizations table with unauthenticated requests." }
