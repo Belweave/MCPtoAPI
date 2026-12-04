@@ -1,0 +1,1 @@
+{"fails": "classifies added tools resources templates prompts and events as minor and removals as major", "why": "Publishing removals as minor hides disappearing endpoints from consumers."}

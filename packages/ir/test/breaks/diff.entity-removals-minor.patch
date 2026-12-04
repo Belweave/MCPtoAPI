@@ -1,0 +1,11 @@
+--- a/packages/ir/src/diff.ts
++++ b/packages/ir/src/diff.ts
+@@ -785,7 +785,7 @@
+     const after = afterByKey.get(key);
+     const path = `${collection}${memberPath("", key)}`;
+     if (after === undefined) {
+-      emitChange(emit, "major", "removed", entity, path, `${noun} ${JSON.stringify(key)} was removed.`);
++      emitChange(emit, "minor", "removed", entity, path, `${noun} ${JSON.stringify(key)} was removed.`);
+     } else {
+       compare(item, after, path, emit);
+     }

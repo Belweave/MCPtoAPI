@@ -1,0 +1,1 @@
+{"fails": "classifies making an existing input property required as major", "why": "Treating a newly required input as a compatible addition lets existing clients send calls the server now rejects."}

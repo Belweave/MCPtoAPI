@@ -1,0 +1,11 @@
+--- a/packages/ir/src/diff.ts
++++ b/packages/ir/src/diff.ts
+@@ -647,7 +647,7 @@
+ const diffTool = (before: Tool, after: Tool, path: string, emit: Emit) => {
+   const subject = `Tool ${JSON.stringify(before.name)}`;
+   diffNamedField(before.title, after.title, "patch", "tool", `${path}.title`, `${subject} title`, emit);
+-  diffNamedField(before.description, after.description, "patch", "tool", `${path}.description`, `${subject} description`, emit);
++  diffNamedField(before.description, after.description, "minor", "tool", `${path}.description`, `${subject} description`, emit);
+   diffNamedField(before._meta, after._meta, "patch", "tool", `${path}._meta`, `${subject} metadata`, emit);
+   diffSchema(before.inputSchema, after.inputSchema, `${path}.inputSchema`, "input", "tool", subject, emit);
+ 

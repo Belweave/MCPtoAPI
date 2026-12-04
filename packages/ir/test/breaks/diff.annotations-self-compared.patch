@@ -1,0 +1,11 @@
+--- a/packages/ir/src/diff.ts
++++ b/packages/ir/src/diff.ts
+@@ -661,7 +661,7 @@
+ 
+   const beforeSemantics = httpSemantics(before.annotations);
+   const afterSemantics = httpSemantics(after.annotations);
+-  if (!jsonEquals(beforeSemantics, afterSemantics)) {
++  if (!jsonEquals(beforeSemantics, beforeSemantics)) {
+     emitChange(
+       emit,
+       "major",
