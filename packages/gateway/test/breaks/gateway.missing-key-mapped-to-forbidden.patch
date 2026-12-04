@@ -1,0 +1,12 @@
+diff --git a/packages/gateway/src/errors.ts b/packages/gateway/src/errors.ts
+--- a/packages/gateway/src/errors.ts
++++ b/packages/gateway/src/errors.ts
+@@ -60,7 +60,7 @@ export const toProblem = (error: GatewayError): ProblemDetails => {
+     case "MissingOrInvalidKey":
+       return {
+         type: problemType("missing-or-invalid-key"),
+-        status: 401,
++        status: 403,
+         title: "Missing or invalid API key",
+         detail: error.reason,
+       };

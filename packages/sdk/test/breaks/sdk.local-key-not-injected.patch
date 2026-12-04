@@ -1,0 +1,12 @@
+diff --git a/packages/sdk/src/index.ts b/packages/sdk/src/index.ts
+--- a/packages/sdk/src/index.ts
++++ b/packages/sdk/src/index.ts
+@@ -95,7 +95,7 @@
+       const app = await startup;
+       if (request.headers.has("authorization")) return app.handler(request);
+       const headers = new Headers(request.headers);
+-      headers.set("authorization", `Bearer ${localKey}`);
++      headers.set("authorization", `Bearer wrong-${localKey}`);
+       return app.handler(new Request(request, { headers }));
+     },
+   };
