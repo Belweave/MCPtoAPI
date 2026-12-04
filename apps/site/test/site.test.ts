@@ -45,7 +45,7 @@ function ldObjects(head: ReturnType<typeof pageHead>) {
 describe('site SEO, AEO and AI surfaces', () => {
   beforeAll(() => {
     execFileSync(process.execPath, [join(siteDir, 'node_modules/vite/bin/vite.js'), 'build'], { cwd: siteDir, stdio: 'pipe' });
-  });
+  }, 180_000);
 
   it('sends noindex headers, meta and robots directives by default', () => {
     expect(pageHeaders(false)['X-Robots-Tag']).toBe('noindex, nofollow');
@@ -108,7 +108,7 @@ describe('site SEO, AEO and AI surfaces', () => {
     expect(xml.match(/<lastmod>2026-12-04<\/lastmod>/gu)?.length).toBe(entries.length);
   });
 
-  it('links Sign in from the marketing navigation to the dashboard path', () => {
+  it('links Sign in from the marketing navigation to the sign-in path', () => {
     const server = readDist('server');
     expect(server).toContain('Sign in');
     expect(server).toContain('/sign-in');

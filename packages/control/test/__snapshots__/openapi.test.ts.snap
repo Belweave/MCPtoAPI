@@ -1586,6 +1586,18 @@ exports[`control plane OpenAPI > serves the stable OpenAPI document and Scalar d
                   "items": {
                     "additionalProperties": false,
                     "properties": {
+                      "command": {
+                        "items": {
+                          "type": "string",
+                        },
+                        "minItems": 1,
+                        "prefixItems": [
+                          {
+                            "type": "string",
+                          },
+                        ],
+                        "type": "array",
+                      },
                       "createdAt": {
                         "maximum": 9007199254740991,
                         "minimum": -9007199254740991,
@@ -1696,6 +1708,18 @@ exports[`control plane OpenAPI > serves the stable OpenAPI document and Scalar d
               "schema": {
                 "additionalProperties": false,
                 "properties": {
+                  "command": {
+                    "items": {
+                      "type": "string",
+                    },
+                    "minItems": 1,
+                    "prefixItems": [
+                      {
+                        "type": "string",
+                      },
+                    ],
+                    "type": "array",
+                  },
                   "credentialMode": {
                     "enum": [
                       "none",
@@ -1743,6 +1767,18 @@ exports[`control plane OpenAPI > serves the stable OpenAPI document and Scalar d
                 "schema": {
                   "additionalProperties": false,
                   "properties": {
+                    "command": {
+                      "items": {
+                        "type": "string",
+                      },
+                      "minItems": 1,
+                      "prefixItems": [
+                        {
+                          "type": "string",
+                        },
+                      ],
+                      "type": "array",
+                    },
                     "createdAt": {
                       "maximum": 9007199254740991,
                       "minimum": -9007199254740991,
@@ -1936,6 +1972,18 @@ exports[`control plane OpenAPI > serves the stable OpenAPI document and Scalar d
                 "schema": {
                   "additionalProperties": false,
                   "properties": {
+                    "command": {
+                      "items": {
+                        "type": "string",
+                      },
+                      "minItems": 1,
+                      "prefixItems": [
+                        {
+                          "type": "string",
+                        },
+                      ],
+                      "type": "array",
+                    },
                     "createdAt": {
                       "maximum": 9007199254740991,
                       "minimum": -9007199254740991,
@@ -2053,6 +2101,18 @@ exports[`control plane OpenAPI > serves the stable OpenAPI document and Scalar d
               "schema": {
                 "additionalProperties": false,
                 "properties": {
+                  "command": {
+                    "items": {
+                      "type": "string",
+                    },
+                    "minItems": 1,
+                    "prefixItems": [
+                      {
+                        "type": "string",
+                      },
+                    ],
+                    "type": "array",
+                  },
                   "credentialMode": {
                     "enum": [
                       "none",
@@ -2090,6 +2150,18 @@ exports[`control plane OpenAPI > serves the stable OpenAPI document and Scalar d
                 "schema": {
                   "additionalProperties": false,
                   "properties": {
+                    "command": {
+                      "items": {
+                        "type": "string",
+                      },
+                      "minItems": 1,
+                      "prefixItems": [
+                        {
+                          "type": "string",
+                        },
+                      ],
+                      "type": "array",
+                    },
                     "createdAt": {
                       "maximum": 9007199254740991,
                       "minimum": -9007199254740991,
@@ -2372,6 +2444,18 @@ exports[`control plane OpenAPI > serves the stable OpenAPI document and Scalar d
                 "schema": {
                   "additionalProperties": false,
                   "properties": {
+                    "command": {
+                      "items": {
+                        "type": "string",
+                      },
+                      "minItems": 1,
+                      "prefixItems": [
+                        {
+                          "type": "string",
+                        },
+                      ],
+                      "type": "array",
+                    },
                     "createdAt": {
                       "maximum": 9007199254740991,
                       "minimum": -9007199254740991,
@@ -3492,6 +3576,18 @@ exports[`control plane OpenAPI > serves the stable OpenAPI document and Scalar d
                 "schema": {
                   "additionalProperties": false,
                   "properties": {
+                    "command": {
+                      "items": {
+                        "type": "string",
+                      },
+                      "minItems": 1,
+                      "prefixItems": [
+                        {
+                          "type": "string",
+                        },
+                      ],
+                      "type": "array",
+                    },
                     "createdAt": {
                       "maximum": 9007199254740991,
                       "minimum": -9007199254740991,

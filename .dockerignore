@@ -1,0 +1,9 @@
+.git
+.turbo
+reference
+**/node_modules
+**/dist
+**/coverage
+**/*.sqlite
+**/*.sqlite-*
+.env*

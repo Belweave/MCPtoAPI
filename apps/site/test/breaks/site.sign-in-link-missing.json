@@ -1,1 +1,1 @@
-{"fails": "links Sign in from the marketing navigation to the dashboard path", "why": "Removing the navigation link makes the dashboard unreachable from the marketing site even though sign-in is a core entrypoint."}
+{"fails": "links Sign in from the marketing navigation to the sign-in path", "why": "Pointing the marketing Sign in action at /app skips the first sign-in screen and depends on client-side redirection instead of linking the public sign-in path directly."}

@@ -1,0 +1,1 @@
+{ "fails": "refuses unauthenticated try projects that would reach this host's private network", "why": "Without the check, anyone who can reach a self-hosted server can make it dial loopback services, the private network and cloud metadata endpoints (SSRF)." }

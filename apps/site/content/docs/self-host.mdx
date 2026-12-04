@@ -4,37 +4,97 @@ description: One MIT-licensed Docker image with SQLite by default and Postgres a
 icon: Container
 ---
 
-MCPtoAPI is MIT-licensed open source. The self-host runtime uses the same packages as the hosted service, packaged as one Node process.
+MCPtoAPI is MIT-licensed open source. The self-host runtime uses the same packages as the hosted service, packaged as one Node 26 process.
 
 ```bash
+openssl rand 32 | base64 | tr '+/' '-_' | tr -d '='
+
 docker run -p 3000:3000 \
-  -e MCPTOAPI_ROOT_KEY=… \
+  -e MCPTOAPI_ROOT_KEY=<base64url-32-bytes> \
   ghcr.io/belweave/mcptoapi
 ```
 
-## Topology
+The process listens on port `3000` inside the container. `GET /health` returns `{ "ok": true, "mode": "self-host" }`.
 
-- SQLite by default;
-- Postgres as an opt-in;
-- in-process job runner;
-- upstream MCP over network transports;
-- stdio upstreams only in self-host;
-- no requirement to run Cloudflare infrastructure.
+## Try an MCP server
 
-Self-host is community-supported and does not carry a hosted-service LTS commitment.
-
-## Configuration as code
-
-Projects are intended to be declared with `defineProject` in `mcptoapi.config.ts` or YAML and synchronized with:
+Paste a streamable-HTTP MCP server URL into `/v1/try`; no management token is needed for network upstreams:
 
 ```bash
-npx mcptoapi deploy mcptoapi.config.ts
+curl -X POST http://localhost:3000/v1/try \
+  -H 'content-type: application/json' \
+  -d '{"url":"http://host.docker.internal:8080/mcp"}'
 ```
 
-<Callout type="info" title="CLI and Docker image coming soon">
-The CLI, self-host server and image are active implementation tasks. The repository and ADRs define the contract before the release artifacts are published.
-</Callout>
+The `201` response contains a project slug, an `mta_live_…` API key, `baseUrl`, the public OpenAPI document URL, counts, the first tool and an expiry time. Try projects are real control-plane rows and are removed by the in-process job runner after 24 hours.
+
+## Management API and stdio upstreams
+
+Set `MCPTOAPI_ADMIN_TOKEN` to enable the bootstrap operator token for `/api` requests:
+
+```bash
+docker run -p 3000:3000 \
+  -e MCPTOAPI_ROOT_KEY=<base64url-32-bytes> \
+  -e MCPTOAPI_ADMIN_TOKEN=<long-random-token> \
+  ghcr.io/belweave/mcptoapi
+```
+
+Use it as `Authorization: Bearer <token>`. Without this variable, `/api` remains closed and `/v1/try` is the onboarding path.
+
+Self-host can execute local stdio MCP servers. Because a stdio command is local code execution, `/v1/try` accepts a `command` array only with the admin token:
+
+```bash
+curl -X POST http://localhost:3000/v1/try \
+  -H 'content-type: application/json' \
+  -H 'authorization: Bearer <long-random-token>' \
+  -d '{"command":["npx","-y","@modelcontextprotocol/server-filesystem","/data"]}'
+```
+
+Commands run inside the container as the non-root `node` user. Mount only the files and tools you intend to expose.
+
+## Storage
+
+SQLite is the default. The image stores it at `/data/mcptoapi.sqlite`; bind-mount `/data` for persistence:
+
+```bash
+docker run -p 3000:3000 \
+  -v mcptoapi-data:/data \
+  -e MCPTOAPI_ROOT_KEY=<base64url-32-bytes> \
+  ghcr.io/belweave/mcptoapi
+```
+
+For a local source checkout, `MCPTOAPI_SQLITE` selects the file and defaults to `./mcptoapi.sqlite`.
+
+Postgres is an opt-in through `DATABASE_URL`:
+
+```bash
+docker run -p 3000:3000 \
+  -e MCPTOAPI_ROOT_KEY=<base64url-32-bytes> \
+  -e DATABASE_URL=postgres://user:password@postgres:5432/mcptoapi \
+  ghcr.io/belweave/mcptoapi
+```
+
+Only `postgres://` and `postgresql://` URLs are accepted. The same migrations and control-plane stores back both databases.
+
+## Topology and configuration
+
+- one Node process serving `/api`, `/v1/try`, generated project APIs and `/health`;
+- an in-process rate limiter and expiry job runner;
+- upstream MCP over streamable HTTP and SSE;
+- stdio upstreams only in self-host and only behind the admin token;
+- permissive bearer-token-oriented CORS for browser clients;
+- no requirement to run Cloudflare infrastructure.
+
+## Network safety
+
+`POST /v1/try` needs no account, so by default it only reaches public hosts. URLs that point at loopback, private, link-local (cloud metadata) or `.local` addresses need the admin bearer token. On a server that only you can reach, `MCPTOAPI_TRY_ALLOW_PRIVATE=1` lifts that.
+
+Behind a reverse proxy that overwrites `X-Forwarded-For`, `X-Forwarded-Host` and `X-Forwarded-Proto`, set `MCPTOAPI_TRUST_PROXY=1` so rate limits and returned URLs use the real client and host. Without a proxy, leave it unset: anyone can forge those headers.
+
+`HOST` and `PORT` override the listen address and port. `MCPTOAPI_ROOT_KEY` is required and must decode to exactly 32 bytes.
 
 ## Secrets
 
-Use a random 256-bit `MCPTOAPI_ROOT_KEY`. Rotating the root key re-wraps data-encryption keys; it does not require rewriting every secret payload. Store the key in your platform's secret manager, not in git or images.
+Use a random 256-bit `MCPTOAPI_ROOT_KEY`. Rotating the root key re-wraps data-encryption keys; it does not require rewriting every secret payload. Store the key in your platform's secret manager, not in git or images. Never reuse the root key as the admin token.
+
+Self-host is community-supported and does not carry a hosted-service LTS commitment.

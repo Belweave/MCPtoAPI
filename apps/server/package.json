@@ -10,5 +10,19 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@effect/platform-node": "4.2.0",
+    "@effect/sql-pg": "4.2.0",
+    "@mcptoapi/connector": "workspace:*",
+    "@mcptoapi/control": "workspace:*",
+    "@mcptoapi/gateway": "workspace:*",
+    "@mcptoapi/ir": "workspace:*",
+    "@mcptoapi/vault": "workspace:*",
+    "effect": "4.2.0"
+  },
+  "devDependencies": {
+    "@mcptoapi/testing": "workspace:*",
+    "@modelcontextprotocol/server": "2.4.0"
   }
 }

@@ -1,12 +1,8 @@
 import { useState } from 'react';
+import { buildAgentPrompt } from '@/lib/agent-prompt';
+import { CheckIcon, CopyIcon, useCopy } from '@/components/brand';
 
-type DemoState =
-  | { status: 'idle' }
-  | { status: 'loading' }
-  | { status: 'success'; body: TryResult }
-  | { status: 'error'; message: string };
-
-interface TryResult {
+export interface TryResult {
   readonly project: string;
   readonly server: string;
   readonly tools: number;
@@ -20,35 +16,38 @@ interface TryResult {
   readonly firstTool?: string;
 }
 
-const exampleServer = 'https://mcp.deepwiki.com/mcp';
+type TryState =
+  | { status: 'idle' }
+  | { status: 'loading' }
+  | { status: 'success'; body: TryResult }
+  | { status: 'error'; message: string };
 
-const curlFor = (result: TryResult): string =>
-  result.firstTool === undefined
-    ? `curl ${result.openapi}`
-    : `curl -X POST ${result.baseUrl}/v1/${result.server}/${result.firstTool} \\\n  -H "Authorization: Bearer ${result.apiKey}" \\\n  -H "content-type: application/json" \\\n  -d '{}'`;
+export const exampleServer = 'https://mcp.deepwiki.com/mcp';
 
-const apiBase = (): string | undefined => {
+export const apiBase = (): string => {
   const value = (import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env?.VITE_API_BASE;
-  return value?.replace(/\/$/u, '');
+  return (value ?? 'https://api.mcptoapi.com').replace(/\/$/u, '');
 };
 
-export function DemoIsland() {
-  const [url, setUrl] = useState('');
-  const [state, setState] = useState<DemoState>({ status: 'idle' });
-  const base = apiBase();
+function SolidArrow({ className, fill }: { className?: string; fill: string }) {
+  return (
+    <svg viewBox="0 0 22 18" className={className} aria-hidden focusable="false">
+      <polygon points="0,6 12,6 12,0 22,9 12,18 12,12 0,12" fill={fill} />
+    </svg>
+  );
+}
 
-  if (!base) {
-    return (
-      <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-left text-sm text-amber-900 dark:text-amber-100">
-        <strong className="font-semibold">Demo backend coming online.</strong> The compiler API is not configured for
-        this deployment yet, so this demo intentionally does not invent a result.
-      </div>
-    );
-  }
+/** The paste box, the "make it an API" action and the agent prompt, on the yellow panel. */
+export function TryForm({ onResult }: { onResult?: (result: TryResult | undefined) => void }) {
+  const [url, setUrl] = useState('');
+  const [state, setState] = useState<TryState>({ status: 'idle' });
+  const [promptCopied, copyPrompt] = useCopy(3200);
+  const base = apiBase();
 
   async function compile(target: string) {
     if (!target.trim()) return;
     setState({ status: 'loading' });
+    onResult?.(undefined);
     try {
       const response = await fetch(`${base}/v1/try`, {
         method: 'POST',
@@ -57,63 +56,82 @@ export function DemoIsland() {
       });
       const body: unknown = await response.json().catch(() => null);
       if (!response.ok) {
+        const problem = typeof body === 'object' && body !== null ? (body as { title?: unknown; detail?: unknown }) : {};
         setState({
           status: 'error',
-          message:
-            typeof body === 'object' && body && 'title' in body
-              ? `${String(body.title)}${'detail' in body && body.detail ? `: ${String(body.detail)}` : ''}`
-              : `HTTP ${response.status}`,
+          message: problem.title
+            ? `${String(problem.title)}.${problem.detail ? ` ${String(problem.detail)}` : ''}`
+            : `The API answered ${response.status}.`,
         });
         return;
       }
       setState({ status: 'success', body: body as TryResult });
-    } catch (error) {
-      setState({ status: 'error', message: error instanceof Error ? error.message : 'Network request failed' });
+      onResult?.(body as TryResult);
+    } catch {
+      setState({ status: 'error', message: 'Could not reach MCPtoAPI. Check your connection and try again.' });
     }
   }
 
-  function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    void compile(url);
-  }
-
-  function tryExample() {
-    setUrl(exampleServer);
-    void compile(exampleServer);
-  }
-
   return (
-    <div className="text-left">
-      <form onSubmit={submit} className="flex flex-col gap-3 sm:flex-row">
+    <div className="flex flex-col gap-3">
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          void compile(url);
+        }}
+        className="flex flex-col gap-3"
+      >
         <label htmlFor="mcp-url" className="sr-only">
           MCP server URL
         </label>
         <input
           id="mcp-url"
           type="url"
+          inputMode="url"
+          autoComplete="off"
+          spellCheck={false}
           required
           value={url}
           onChange={(event) => setUrl(event.target.value)}
-          placeholder="https://mcp.example.com"
-          className="min-w-0 flex-1 rounded-lg border border-fd-border bg-fd-background px-4 py-3 font-mono text-sm outline-none ring-fd-primary transition focus:ring-2"
+          placeholder={exampleServer}
+          className="mta-focus w-full border-2 border-mta-fg bg-mta-bg px-[18px] py-4 text-[16px] font-medium text-mta-fg placeholder:text-mta-muted"
         />
         <button
           type="submit"
           disabled={state.status === 'loading'}
-          className="rounded-lg bg-fd-primary px-5 py-3 text-sm font-semibold text-fd-primary-foreground transition hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
+          className="mta-focus group flex items-center justify-between bg-mta-fg px-[18px] py-5 text-left text-[17px] font-bold tracking-[0.04em] text-mta-accent disabled:cursor-wait"
         >
-          {state.status === 'loading' ? 'Compiling…' : 'Compile it'}
+          {state.status === 'loading' ? 'MAKING YOUR API…' : 'MAKE IT AN API'}
+          <SolidArrow className="h-[18px] w-[22px] transition-transform group-hover:translate-x-1" fill="#FFD400" />
         </button>
       </form>
-      <div aria-live="polite" className="mt-3 min-h-6 text-sm">
-        {state.status === 'error' && <p className="text-red-600 dark:text-red-400">{state.message}</p>}
-        {state.status === 'idle' && (
-          <p className="text-fd-muted-foreground">
-            Paste a public MCP server URL, or{' '}
-            <button type="button" onClick={tryExample} className="font-medium text-fd-primary underline underline-offset-4">
-              try DeepWiki's
-            </button>
-            .
+      <button
+        type="button"
+        onClick={() => void copyPrompt(buildAgentPrompt({ url, apiBase: base }))}
+        className={`mta-focus flex items-center justify-between gap-3 border-2 border-mta-fg px-[18px] py-4 text-left text-[16px] font-bold tracking-[0.04em] transition-colors ${
+          promptCopied ? 'bg-mta-fg text-mta-accent' : 'text-mta-fg hover:bg-mta-fg hover:text-mta-accent'
+        }`}
+      >
+        <span aria-live="polite">{promptCopied ? 'COPIED. PASTE IT INTO YOUR AGENT' : 'COPY PROMPT FOR YOUR AGENT'}</span>
+        {promptCopied ? <CheckIcon className="h-4 w-5 shrink-0" /> : <CopyIcon className="size-[18px] shrink-0" />}
+      </button>
+      <div aria-live="polite" className="pt-1 text-[16px] leading-6 font-medium text-mta-fg">
+        {state.status === 'error' && <p className="border-l-4 border-mta-fg pl-3 font-semibold">{state.message}</p>}
+        {(state.status === 'idle' || state.status === 'loading') && (
+          <p>
+            No signup. Your API and key last 24 hours.{' '}
+            {url === '' && state.status === 'idle' && (
+              <button
+                type="button"
+                className="mta-focus font-bold underline decoration-2 underline-offset-4"
+                onClick={() => {
+                  setUrl(exampleServer);
+                  void compile(exampleServer);
+                }}
+              >
+                Try DeepWiki
+              </button>
+            )}
           </p>
         )}
         {state.status === 'success' && <TryResultCard result={state.body} />}
@@ -122,34 +140,45 @@ export function DemoIsland() {
   );
 }
 
-function TryResultCard({ result }: { result: TryResult }) {
-  const counts = [
-    `${result.tools} tool${result.tools === 1 ? '' : 's'}`,
-    result.resources > 0 ? `${result.resources} resources` : undefined,
-    result.prompts > 0 ? `${result.prompts} prompts` : undefined,
-  ].filter(Boolean);
+function ResultRow({ label, value }: { label: string; value: string }) {
+  const [copied, copy] = useCopy();
   return (
-    <div className="space-y-3 rounded-xl border border-fd-border bg-fd-card p-4">
-      <p>
-        <strong className="font-semibold">{result.server}</strong> is now a REST API with {counts.join(', ')}. This
-        project and key expire at {new Date(result.expiresAt).toLocaleString()}.
+    <div className="flex items-start justify-between gap-3 border-t border-[#2a2a2d] py-3 first:border-t-0">
+      <div className="min-w-0">
+        <p className="mta-label text-mta-panel-muted">{label}</p>
+        <p className="mt-1 text-[15px] break-all text-mta-panel-fg">{value}</p>
+      </div>
+      <button
+        type="button"
+        onClick={() => void copy(value)}
+        aria-label={`Copy ${label.toLowerCase()}`}
+        className="mta-focus-dark mt-1 shrink-0 p-1 text-mta-panel-fg hover:text-mta-accent"
+      >
+        {copied ? <CheckIcon className="h-3.5 w-4" /> : <CopyIcon className="size-4" />}
+      </button>
+    </div>
+  );
+}
+
+function TryResultCard({ result }: { result: TryResult }) {
+  const tools = `${result.tools} tool${result.tools === 1 ? '' : 's'}`;
+  return (
+    <div className="bg-mta-panel p-5 text-mta-panel-fg">
+      <p className="text-[16px] font-semibold">
+        <span className="text-mta-accent">{result.server}</span> is live. {tools}.
       </p>
-      <dl className="grid gap-2 font-mono text-xs sm:grid-cols-[8rem_1fr]">
-        <dt className="text-fd-muted-foreground">Base URL</dt>
-        <dd className="break-all">{result.baseUrl}</dd>
-        <dt className="text-fd-muted-foreground">API key</dt>
-        <dd className="break-all">{result.apiKey}</dd>
-      </dl>
-      <p className="text-xs text-fd-muted-foreground">The key is shown once. Copy it now.</p>
-      <div className="flex flex-wrap gap-3 text-sm font-medium">
-        <a className="text-fd-primary underline underline-offset-4" href={result.docs} target="_blank" rel="noreferrer">
-          Interactive docs
+      <div className="mt-3">
+        <ResultRow label="API key. Shown once" value={result.apiKey} />
+        <ResultRow label="Base URL" value={result.baseUrl} />
+      </div>
+      <div className="mt-2 flex gap-5 text-[16px] font-bold">
+        <a className="mta-focus-dark underline underline-offset-4 hover:text-mta-accent" href={result.docs} target="_blank" rel="noreferrer">
+          Docs
         </a>
-        <a className="text-fd-primary underline underline-offset-4" href={result.openapi} target="_blank" rel="noreferrer">
-          OpenAPI 3.1
+        <a className="mta-focus-dark underline underline-offset-4 hover:text-mta-accent" href={result.openapi} target="_blank" rel="noreferrer">
+          OpenAPI
         </a>
       </div>
-      <pre className="overflow-auto rounded-lg bg-black p-3 text-xs text-green-300">{curlFor(result)}</pre>
     </div>
   );
 }

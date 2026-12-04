@@ -1,0 +1,13 @@
+diff --git a/apps/site/src/lib/agent-prompt.ts b/apps/site/src/lib/agent-prompt.ts
+index f10f14d..0cceec2 100644
+--- a/apps/site/src/lib/agent-prompt.ts
++++ b/apps/site/src/lib/agent-prompt.ts
+@@ -19,7 +19,7 @@ export function promptServerUrl(raw: string | undefined): string | undefined {
+   if (url.protocol !== 'https:' && url.protocol !== 'http:') return undefined;
+   if (url.username !== '' || url.password !== '') return undefined;
+   // Single quotes would end the shell string the URL sits in.
+-  return url.href.replace(/'/gu, '%27');
++  return url.href;
+ }
+ 
+ export function buildAgentPrompt(input: { url?: string | undefined; apiBase?: string | undefined; siteUrl?: string | undefined } = {}): string {
