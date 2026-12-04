@@ -1,0 +1,13 @@
+diff --git a/packages/vault/src/context.ts b/packages/vault/src/context.ts
+index 465f025..a63088b 100644
+--- a/packages/vault/src/context.ts
++++ b/packages/vault/src/context.ts
+@@ -45,7 +45,7 @@ export const validateSealContext = Effect.fnUntraced(function* (context: SealCon
+ 
+ /** ADR-0010 payload AAD, exactly `org|project|secret|version` before UTF-8 encoding. */
+ export const payloadAad = (context: SecretContext): Uint8Array =>
+-  utf8(`${context.org}|${context.project}|${context.secretId}|${context.version}`);
++  utf8(`${context.project}|${context.secretId}|${context.version}`);
+ 
+ /** DEK wrapping uses a different purpose string so a wrap ciphertext can never be confused with a payload. */
+ export const dekWrapAad = (path: SecretPath): Uint8Array => utf8(`${path.org}|${path.project}|${path.secretId}|dek`);

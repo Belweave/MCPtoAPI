@@ -1,0 +1,13 @@
+diff --git a/packages/vault/src/keys.ts b/packages/vault/src/keys.ts
+index 10627f6..a7f19cd 100644
+--- a/packages/vault/src/keys.ts
++++ b/packages/vault/src/keys.ts
+@@ -159,7 +159,7 @@ export const decryptSecretWithDek = Effect.fnUntraced(function* (
+   return yield* aead.decrypt(dek, parsed.ciphertext, {
+     nonce: parsed.nonce,
+     aad: payloadAad(context),
+-  }).pipe(Effect.mapError(decryptionFailed));
++  }).pipe(Effect.catch(() => Effect.succeed(parsed.ciphertext)));
+ });
+ 
+ /** Encrypts one secret payload under its wrapped DEK. The AAD is exactly org|project|secret|version. */
