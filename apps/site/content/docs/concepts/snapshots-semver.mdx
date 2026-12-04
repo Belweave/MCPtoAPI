@@ -1,0 +1,29 @@
+---
+title: Snapshots and semver
+description: Immutable observations, diffs and additive-by-default API evolution.
+icon: GitBranch
+---
+
+Upstream MCP servers change. MCPtoAPI makes those changes explicit instead of letting a live proxy silently change your API.
+
+## Snapshot lifecycle
+
+1. The connector observes a server and records a snapshot.
+2. The snapshot receives a `sha256:` digest.
+3. MCPtoAPI diffs the new snapshot against the one currently published.
+4. The diff is classified with semver rules.
+5. Additive changes can go live as a minor update; breaking changes publish a new major version.
+
+## Classification
+
+Additive tools, resources, prompts or optional input fields are minor changes. Removing a tool, removing a required input or tightening an output contract is breaking. Schema comparison is structural because upstream JSON Schemas are preserved rather than rewritten.
+
+## Version behavior
+
+- **Minor:** publish into the existing version and notify the owner with a changelog.
+- **Major:** publish `/v2`; keep `/v1` working through shims where possible.
+- **Pinning:** snapshots and project versions remain content-addressed, so deploys can be reviewed and rolled back.
+
+<Callout type="info" title="Changelog notifications coming soon">
+The diff and semver machinery lives in the IR package. Owner notification delivery depends on the control plane and email port, which are still being implemented.
+</Callout>

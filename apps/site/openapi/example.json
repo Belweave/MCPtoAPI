@@ -1,0 +1,211 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "MCPtoAPI Management API (sample)",
+    "version": "0.0.0",
+    "description": "A checked-in sample document used to wire the API reference. The generated management API specification replaces this file when the control plane ships."
+  },
+  "jsonSchemaDialect": "https://json.schemastore.org/draft/2020-12/schema",
+  "servers": [
+    { "url": "https://api.mcptoapi.com", "description": "Hosted API (coming soon)" }
+  ],
+  "security": [{ "bearerAuth": [] }],
+  "tags": [
+    { "name": "Projects", "description": "Projects combine upstream MCP server snapshots into one API." },
+    { "name": "Keys", "description": "Scoped consumer credentials." }
+  ],
+  "paths": {
+    "/v1/projects": {
+      "get": {
+        "operationId": "listProjects",
+        "summary": "List projects",
+        "description": "Returns a cursor-paginated list of projects visible to the authenticated organization.",
+        "tags": ["Projects"],
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" },
+            "description": "Opaque pagination cursor returned by a previous response."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of projects.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["items", "nextCursor"],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Project" }
+                    },
+                    "nextCursor": { "type": ["string", "null"] }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      },
+      "post": {
+        "operationId": "createProject",
+        "summary": "Create a project",
+        "description": "Creates a project from one or more upstream MCP server URLs. Compilation is queued and snapshots are immutable once recorded.",
+        "tags": ["Projects"],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string", "minLength": 8 }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "servers"],
+                "properties": {
+                  "name": { "type": "string", "example": "workspace-tools" },
+                  "servers": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "required": ["url"],
+                      "properties": {
+                        "url": { "type": "string", "format": "uri" },
+                        "credentialId": { "type": "string" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created project.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Project" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "422": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/v1/projects/{projectId}/keys": {
+      "post": {
+        "operationId": "createProjectKey",
+        "summary": "Create a project API key",
+        "description": "Creates an opaque scoped consumer key. The plaintext is returned once; MCPtoAPI stores only a keyed hash.",
+        "tags": ["Keys"],
+        "parameters": [
+          { "name": "projectId", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "Idempotency-Key", "in": "header", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "scopes"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "scopes": {
+                    "type": "array",
+                    "items": { "type": "string", "examples": ["tools:call", "resources:read"] }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The key secret, shown once.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["id", "secret"],
+                  "properties": {
+                    "id": { "type": "string" },
+                    "secret": { "type": "string", "examples": ["mta_live_…"] }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "A scoped MCPtoAPI API key."
+      }
+    },
+    "schemas": {
+      "Project": {
+        "type": "object",
+        "required": ["id", "name", "status", "createdAt"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "status": { "type": "string", "enum": ["compiling", "ready", "failed"] },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "snapshotDigests": {
+            "type": "array",
+            "items": { "type": "string", "examples": ["sha256:…"] }
+          }
+        }
+      },
+      "Problem": {
+        "type": "object",
+        "required": ["type", "title", "status"],
+        "properties": {
+          "type": { "type": "string", "format": "uri" },
+          "title": { "type": "string" },
+          "status": { "type": "integer" },
+          "detail": { "type": "string" },
+          "instance": { "type": "string" }
+        }
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "Authentication failed or the key lacks the required scope.",
+        "content": {
+          "application/problem+json": {
+            "schema": { "$ref": "#/components/schemas/Problem" }
+          }
+        }
+      },
+      "Problem": {
+        "description": "A deterministic machine-readable problem.",
+        "content": {
+          "application/problem+json": {
+            "schema": { "$ref": "#/components/schemas/Problem" }
+          }
+        }
+      }
+    }
+  }
+}

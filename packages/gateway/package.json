@@ -14,6 +14,11 @@
   "dependencies": {
     "@mcptoapi/connector": "workspace:*",
     "@mcptoapi/ir": "workspace:*",
+    "@mcptoapi/surface-kit": "workspace:*",
+    "@mcptoapi/surface-rest": "workspace:*",
     "effect": "4.2.0"
+  },
+  "devDependencies": {
+    "@mcptoapi/testing": "workspace:*"
   }
 }

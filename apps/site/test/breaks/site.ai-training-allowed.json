@@ -1,0 +1,1 @@
+{ "fails": "allows search and answer engines without allowing training when indexable", "why": "Allowing AI training reverses the published content-signal policy while still permitting search and answer-engine use." }

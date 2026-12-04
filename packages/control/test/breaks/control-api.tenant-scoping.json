@@ -1,0 +1,4 @@
+{
+  "fails": "keeps org B from reading org A projects or keys through tenant-scoped queries",
+  "why": "Models the tenant isolation mistake of looking up a project only by id while ignoring org_id."
+}

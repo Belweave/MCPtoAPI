@@ -1,0 +1,33 @@
+---
+title: Lenses
+description: Declarative server-specific adaptations, with Executor as the built-in lens.
+icon: ScanSearch
+---
+
+A lens is server-specific behavior kept out of the generic core. It is primarily data:
+
+- meta-tool expansion rules;
+- URI scheme maps;
+- renames;
+- argument transforms in a small pure expression language.
+
+The rare code lens runs in an isolated Dynamic Worker on Cloudflare or a V8 isolate in self-host. Its only network access is through the gateway.
+
+## The Executor lens
+
+Executor exposes many application operations through meta-tools such as `search`, `describe` and `call`. The built-in Executor lens compiles those into first-class API endpoints:
+
+- expand meta-tools into one endpoint per underlying app tool;
+- map `app://`, `skill://` and `ui://` into resource surfaces;
+- map `resume` onto interactions;
+- expose `execute` as a guarded code-mode endpoint.
+
+Code mode is off by default and requires an explicit API-key scope.
+
+<Callout type="info" title="Lens conformance coming soon">
+A lens-synthesis agent may draft a lens at design time, but acceptance requires recorded-transcript conformance. The golden transcripts compare expanded endpoints with the paths returned by the server.
+</Callout>
+
+## Boundary
+
+Server-specific logic belongs in `packages/lens`. The IR, surfaces and gateway stay generic. If a behavior cannot be represented as data and verified, it does not belong on the deterministic request path.

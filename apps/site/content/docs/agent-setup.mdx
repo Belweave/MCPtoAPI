@@ -1,0 +1,31 @@
+---
+title: Agent setup
+description: Machine-readable docs and scoped device-code credentials for coding agents.
+icon: Bot
+---
+
+MCPtoAPI treats code-writing agents as first-class API consumers. Setup intentionally does **not** expose MCPtoAPI as an MCP server.
+
+## Machine-readable documentation
+
+Agents can start at:
+
+- `/llms.txt` for an index of documentation;
+- `/llms-full.txt` for the complete documentation text;
+- any docs URL with `Accept: text/markdown`;
+- any docs URL with `.md` appended for raw Markdown;
+- the per-project generated OpenAPI document and `.d.ts` output once a project is compiled.
+
+## Device-code authorization
+
+An agent can request its own scoped key through an RFC 8628 device-code flow. The human approves the request in the dashboard, including the scopes and project. The agent never needs the owner's personal session cookie or a broadly scoped key.
+
+## Recommended agent prompt
+
+```text
+Read https://mcptoapi.com/llms.txt first. Use the generated OpenAPI document as the API contract. Use my scoped MCPtoAPI key only for the approved project. Preserve Idempotency-Key usage for every mutating call, handle 202 input_required explicitly, and never retry a mutating call without the same idempotency key.
+```
+
+## Deterministic agent experience
+
+Generated surfaces provide machine-readable errors, readable limit headers, stable snapshots and explicit continuation URLs. That design lets agents recover from input requests and transient upstream failures without relying on natural-language guesses.

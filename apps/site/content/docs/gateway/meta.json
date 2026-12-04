@@ -1,0 +1,5 @@
+{
+  "title": "Gateway semantics",
+  "defaultOpen": true,
+  "pages": ["content-negotiation", "interactions", "idempotency-pagination-caching"]
+}

@@ -1,0 +1,34 @@
+---
+title: REST and OpenAPI 3.1
+description: Tool annotations compile into HTTP verbs, routes and an OpenAPI 3.1 document.
+icon: Braces
+---
+
+REST is a compiler surface, not a hand-written proxy route table. Input is one or more IR snapshots plus explicit project overrides; output is an OpenAPI 3.1 artifact and a route/handler table.
+
+## HTTP semantics
+
+`httpSemantics(annotations)` chooses the verb:
+
+| Annotation | Method | Meaning |
+| --- | --- | --- |
+| `readOnlyHint: true` | `GET` | Safe and cacheable when the server allows it |
+| `idempotentHint` + `destructiveHint` | `DELETE` | Idempotent removal |
+| `idempotentHint` | `PUT` | Idempotent replacement or execution |
+| otherwise | `POST` | The conservative MCP default |
+
+Per-tool overrides come from `mcptoapi.config.ts`, YAML or the dashboard. Overrides are part of the project version, so they are reviewable and reproducible.
+
+## Request and response bodies
+
+Tool input validates against the preserved input JSON Schema. By default, `application/json` responses contain `structuredContent` or parsed JSON content. Use `?envelope=full` when you need the raw `CallToolResult`, including content blocks and metadata.
+
+Failures are `application/problem+json` with stable machine-readable types. Validation, authentication, upstream and interaction errors are deliberately distinct.
+
+## OpenAPI artifact
+
+Each project has an OpenAPI 3.1 document. Schemas are the upstream JSON Schemas as recorded in the snapshot. MCPtoAPI does not weaken them into untyped objects unless the upstream itself provided no usable schema.
+
+<Callout type="info" title="REST compiler in progress">
+The REST surface package and conformance suite are active implementation work. The semantics above are the accepted contract; generated per-project docs appear when the gateway ships.
+</Callout>

@@ -1,0 +1,12 @@
+diff --git a/packages/control/src/stores.ts b/packages/control/src/stores.ts
+--- a/packages/control/src/stores.ts
++++ b/packages/control/src/stores.ts
+@@ -269,7 +269,7 @@
+ 
+   const projectRow = Effect.fnUntraced(function* (orgId: string, projectId: string) {
+     const rows = yield* exec(sql`
+-      SELECT * FROM projects WHERE org_id = ${orgId} AND project_id = ${projectId}
++      SELECT * FROM projects WHERE project_id = ${projectId}
+     `.withoutTransform);
+     return rowsAs<ProjectRow>(rows)[0];
+   });

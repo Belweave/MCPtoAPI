@@ -1,0 +1,1 @@
+{ "fails": "sends noindex headers, meta and robots directives by default", "why": "Omitting the default X-Robots-Tag before launch would make staging pages indexable even though the pre-launch contract requires a header, meta tag and disallowing robots.txt." }

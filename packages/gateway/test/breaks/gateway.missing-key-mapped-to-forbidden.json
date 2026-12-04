@@ -1,0 +1,4 @@
+{
+  "fails": "returns 401 when the API key is missing",
+  "why": "Models mapping authentication failure to the authorization status, which breaks the stable error contract."
+}

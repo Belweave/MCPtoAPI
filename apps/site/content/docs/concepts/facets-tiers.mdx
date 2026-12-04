@@ -1,0 +1,25 @@
+---
+title: Facets and tiers
+description: API features light up only from capabilities the server advertised.
+icon: Layers
+---
+
+MCP has a guaranteed core plus negotiated features. MCPtoAPI calls those features **facets**, grouped into tiers. `facetsOf` derives them only from advertised capabilities — never from a heuristic or a server name.
+
+| Tier | Facet group | Examples | Surface effect |
+| --- | --- | --- | --- |
+| 0 | Universal | tools | Tool endpoints and GraphQL fields |
+| 1 | Common | structured output, annotations, resources, templates, prompts, completions | Typed JSON, HTTP verbs, resource reads, prompt and completion routes |
+| 2 | Interactive | interactions, tasks, progress | `202 input_required`, continuation routes, task routes, SSE progress |
+| 3 | Extensions | MCP Apps UI, skills, events | Hosted UI pages, skill endpoints, webhooks and event streams |
+| 4 | Lenses | server-specific adaptations | Meta-tool expansion and URI-scheme mapping |
+
+## Advertised means advertised
+
+A server that returns tools but never advertised the `tools` capability does not light the tools facet. A server without `io.modelcontextprotocol/events` does not gain webhooks. A server without interaction support never emits the interactive `202` flow.
+
+This rule protects consumers. Generated documentation is a contract, not a hopeful guess.
+
+## v1 scope
+
+v1 ships tiers 0 through 3 plus the Executor lens. The surface compiler interface is open, so additional surfaces — for example AsyncAPI or another language SDK — can consume the same snapshots without changing the IR.

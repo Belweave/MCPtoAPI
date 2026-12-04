@@ -1,0 +1,13 @@
+diff --git a/apps/cloud/src/worker.ts b/apps/cloud/src/worker.ts
+index 66329ad..269cd06 100644
+--- a/apps/cloud/src/worker.ts
++++ b/apps/cloud/src/worker.ts
+@@ -21,7 +21,7 @@ const health = Effect.gen(function* () {
+ 
+ const gatewayNotImplemented = ProblemDetails.toResponse({
+   type: "https://mcptoapi.com/problems/gateway-not-implemented",
+-  status: 501,
++  status: 500,
+   title: "Gateway not implemented",
+   detail: "The T06 gateway application layer has not been mounted yet.",
+ });
