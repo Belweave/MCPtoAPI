@@ -54,6 +54,14 @@
     "packages/control": {
       "name": "@mcptoapi/control",
       "version": "0.0.0",
+      "dependencies": {
+        "@effect/sql-sqlite-node": "4.2.0",
+        "@mcptoapi/connector": "workspace:*",
+        "@mcptoapi/gateway": "workspace:*",
+        "@mcptoapi/ir": "workspace:*",
+        "@mcptoapi/vault": "workspace:*",
+        "effect": "4.2.0",
+      },
     },
     "packages/gateway": {
       "name": "@mcptoapi/gateway",
@@ -109,9 +117,14 @@
     "packages/vault": {
       "name": "@mcptoapi/vault",
       "version": "0.0.0",
+      "dependencies": {
+        "effect": "4.2.0",
+      },
     },
   },
   "packages": {
+    "@effect/sql-sqlite-node": ["@effect/sql-sqlite-node@4.2.0", "", { "peerDependencies": { "effect": "^4.2.0" } }, "sha512-nfhXkslZZESO7jrLhMCxkZLcY1ebfzOsfUL/Jv0Us9Vctw/qmSGhHEuV2ZfZqJzogHpdDnACa2berUdblZdOMw=="],
+
     "@effect/tsgo": ["@effect/tsgo@0.74.3", "", { "optionalDependencies": { "@effect/tsgo-darwin-arm64": "0.74.3", "@effect/tsgo-darwin-x64": "0.74.3", "@effect/tsgo-linux-arm": "0.74.3", "@effect/tsgo-linux-arm64": "0.74.3", "@effect/tsgo-linux-x64": "0.74.3", "@effect/tsgo-win32-arm64": "0.74.3", "@effect/tsgo-win32-x64": "0.74.3" }, "bin": { "effect-tsgo": "dist/effect-tsgo.cjs" } }, "sha512-DU3lRVLPhtbmXHf8tbnnv41wmCVeqQ8WxGt/cygqZG3pqAQ0/C1OT/t4h3A7JqrqFNLqfS7ADN7PGiN1B7yBuw=="],
 
     "@effect/tsgo-darwin-arm64": ["@effect/tsgo-darwin-arm64@0.74.3", "", { "os": "darwin", "cpu": "arm64" }, "sha512-MKJ7fqUyJQxT/Nc8cBm8wPGUGobwf0b0+tf/0MyATDEPIkNXZw5nwDuEXwQEOp03rLpk6ADUkYF+8MpgFrdjxA=="],

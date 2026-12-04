@@ -1,0 +1,4 @@
+{
+  "fails": "serves the stable OpenAPI document and Scalar documentation",
+  "why": "Models the routing mistake of serving the generated OpenAPI document outside the public /api namespace."
+}

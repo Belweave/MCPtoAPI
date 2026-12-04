@@ -1,0 +1,3487 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`control plane OpenAPI > serves the stable OpenAPI document and Scalar documentation 1`] = `
+{
+  "components": {
+    "schemas": {
+      "ConflictEncoded": {
+        "additionalProperties": false,
+        "properties": {
+          "_tag": {
+            "enum": [
+              "Conflict",
+            ],
+            "type": "string",
+          },
+          "id": {
+            "type": "string",
+          },
+          "message": {
+            "type": "string",
+          },
+          "resource": {
+            "type": "string",
+          },
+        },
+        "required": [
+          "_tag",
+          "resource",
+          "id",
+          "message",
+        ],
+        "type": "object",
+      },
+      "DiscoveryFailedEncoded": {
+        "additionalProperties": false,
+        "properties": {
+          "_tag": {
+            "enum": [
+              "DiscoveryFailed",
+            ],
+            "type": "string",
+          },
+          "message": {
+            "type": "string",
+          },
+        },
+        "required": [
+          "_tag",
+          "message",
+        ],
+        "type": "object",
+      },
+      "DiscoveryUnavailableEncoded": {
+        "additionalProperties": false,
+        "properties": {
+          "_tag": {
+            "enum": [
+              "DiscoveryUnavailable",
+            ],
+            "type": "string",
+          },
+          "message": {
+            "type": "string",
+          },
+        },
+        "required": [
+          "_tag",
+          "message",
+        ],
+        "type": "object",
+      },
+      "NotFoundEncoded": {
+        "additionalProperties": false,
+        "properties": {
+          "_tag": {
+            "enum": [
+              "NotFound",
+            ],
+            "type": "string",
+          },
+          "id": {
+            "type": "string",
+          },
+          "resource": {
+            "type": "string",
+          },
+        },
+        "required": [
+          "_tag",
+          "resource",
+          "id",
+        ],
+        "type": "object",
+      },
+      "UnauthorizedEncoded": {
+        "additionalProperties": false,
+        "properties": {
+          "_tag": {
+            "enum": [
+              "Unauthorized",
+            ],
+            "type": "string",
+          },
+          "message": {
+            "type": "string",
+          },
+        },
+        "required": [
+          "_tag",
+          "message",
+        ],
+        "type": "object",
+      },
+    },
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "Bearer",
+        "type": "http",
+      },
+    },
+  },
+  "info": {
+    "description": "The public management API for MCPtoAPI control-plane resources.",
+    "title": "MCPtoAPI Control Plane",
+    "version": "0.0.0",
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/orgs": {
+      "get": {
+        "operationId": "control.listOrgs",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "createdAt": {
+                        "maximum": 9007199254740991,
+                        "minimum": -9007199254740991,
+                        "type": "integer",
+                      },
+                      "id": {
+                        "type": "string",
+                      },
+                      "name": {
+                        "type": "string",
+                      },
+                      "slug": {
+                        "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+                        "type": "string",
+                      },
+                      "updatedAt": {
+                        "maximum": 9007199254740991,
+                        "minimum": -9007199254740991,
+                        "type": "integer",
+                      },
+                    },
+                    "required": [
+                      "id",
+                      "slug",
+                      "name",
+                      "createdAt",
+                      "updatedAt",
+                    ],
+                    "type": "object",
+                  },
+                  "type": "array",
+                },
+              },
+            },
+            "description": "Success",
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedEncoded",
+                },
+              },
+            },
+            "description": "Unauthorized",
+          },
+        },
+        "security": [
+          {
+            "bearer": [],
+          },
+        ],
+        "tags": [
+          "Control plane",
+        ],
+      },
+      "post": {
+        "operationId": "control.createOrg",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                  },
+                  "slug": {
+                    "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+                    "type": "string",
+                  },
+                },
+                "required": [
+                  "slug",
+                  "name",
+                ],
+                "type": "object",
+              },
+            },
+          },
+          "required": true,
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "createdAt": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer",
+                    },
+                    "id": {
+                      "type": "string",
+                    },
+                    "name": {
+                      "type": "string",
+                    },
+                    "slug": {
+                      "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+                      "type": "string",
+                    },
+                    "updatedAt": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer",
+                    },
+                  },
+                  "required": [
+                    "id",
+                    "slug",
+                    "name",
+                    "createdAt",
+                    "updatedAt",
+                  ],
+                  "type": "object",
+                },
+              },
+            },
+            "description": "Success",
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedEncoded",
+                },
+              },
+            },
+            "description": "Unauthorized",
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictEncoded",
+                },
+              },
+            },
+            "description": "Conflict",
+          },
+        },
+        "security": [
+          {
+            "bearer": [],
+          },
+        ],
+        "tags": [
+          "Control plane",
+        ],
+      },
+    },
+    "/api/orgs/{orgId}": {
+      "delete": {
+        "operationId": "control.deleteOrg",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+        ],
+        "responses": {
+          "204": {
+            "description": "<No Content>",
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedEncoded",
+                },
+              },
+            },
+            "description": "Unauthorized",
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundEncoded",
+                },
+              },
+            },
+            "description": "NotFound",
+          },
+        },
+        "security": [
+          {
+            "bearer": [],
+          },
+        ],
+        "tags": [
+          "Control plane",
+        ],
+      },
+      "get": {
+        "operationId": "control.getOrg",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "createdAt": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer",
+                    },
+                    "id": {
+                      "type": "string",
+                    },
+                    "name": {
+                      "type": "string",
+                    },
+                    "slug": {
+                      "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+                      "type": "string",
+                    },
+                    "updatedAt": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer",
+                    },
+                  },
+                  "required": [
+                    "id",
+                    "slug",
+                    "name",
+                    "createdAt",
+                    "updatedAt",
+                  ],
+                  "type": "object",
+                },
+              },
+            },
+            "description": "Success",
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedEncoded",
+                },
+              },
+            },
+            "description": "Unauthorized",
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundEncoded",
+                },
+              },
+            },
+            "description": "NotFound",
+          },
+        },
+        "security": [
+          {
+            "bearer": [],
+          },
+        ],
+        "tags": [
+          "Control plane",
+        ],
+      },
+      "patch": {
+        "operationId": "control.updateOrg",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                  },
+                  "slug": {
+                    "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+                    "type": "string",
+                  },
+                },
+                "type": "object",
+              },
+            },
+          },
+          "required": true,
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "createdAt": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer",
+                    },
+                    "id": {
+                      "type": "string",
+                    },
+                    "name": {
+                      "type": "string",
+                    },
+                    "slug": {
+                      "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+                      "type": "string",
+                    },
+                    "updatedAt": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer",
+                    },
+                  },
+                  "required": [
+                    "id",
+                    "slug",
+                    "name",
+                    "createdAt",
+                    "updatedAt",
+                  ],
+                  "type": "object",
+                },
+              },
+            },
+            "description": "Success",
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedEncoded",
+                },
+              },
+            },
+            "description": "Unauthorized",
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundEncoded",
+                },
+              },
+            },
+            "description": "NotFound",
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictEncoded",
+                },
+              },
+            },
+            "description": "Conflict",
+          },
+        },
+        "security": [
+          {
+            "bearer": [],
+          },
+        ],
+        "tags": [
+          "Control plane",
+        ],
+      },
+    },
+    "/api/orgs/{orgId}/audit": {
+      "get": {
+        "operationId": "control.listAudit",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                      },
+                      "actor": {
+                        "type": "string",
+                      },
+                      "createdAt": {
+                        "maximum": 9007199254740991,
+                        "minimum": -9007199254740991,
+                        "type": "integer",
+                      },
+                      "id": {
+                        "type": "string",
+                      },
+                      "metadata": {
+                        "type": "object",
+                      },
+                      "orgId": {
+                        "type": "string",
+                      },
+                      "resourceId": {
+                        "type": "string",
+                      },
+                      "resourceType": {
+                        "type": "string",
+                      },
+                    },
+                    "required": [
+                      "id",
+                      "orgId",
+                      "actor",
+                      "action",
+                      "resourceType",
+                      "resourceId",
+                      "metadata",
+                      "createdAt",
+                    ],
+                    "type": "object",
+                  },
+                  "type": "array",
+                },
+              },
+            },
+            "description": "Success",
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedEncoded",
+                },
+              },
+            },
+            "description": "Unauthorized",
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundEncoded",
+                },
+              },
+            },
+            "description": "NotFound",
+          },
+        },
+        "security": [
+          {
+            "bearer": [],
+          },
+        ],
+        "tags": [
+          "Control plane",
+        ],
+      },
+    },
+    "/api/orgs/{orgId}/projects": {
+      "get": {
+        "operationId": "control.listProjects",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "createdAt": {
+                        "maximum": 9007199254740991,
+                        "minimum": -9007199254740991,
+                        "type": "integer",
+                      },
+                      "id": {
+                        "type": "string",
+                      },
+                      "name": {
+                        "type": "string",
+                      },
+                      "orgId": {
+                        "type": "string",
+                      },
+                      "publicDocs": {
+                        "type": "boolean",
+                      },
+                      "publicSlug": {
+                        "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+                        "type": "string",
+                      },
+                      "slug": {
+                        "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+                        "type": "string",
+                      },
+                      "updatedAt": {
+                        "maximum": 9007199254740991,
+                        "minimum": -9007199254740991,
+                        "type": "integer",
+                      },
+                    },
+                    "required": [
+                      "id",
+                      "orgId",
+                      "slug",
+                      "publicSlug",
+                      "name",
+                      "publicDocs",
+                      "createdAt",
+                      "updatedAt",
+                    ],
+                    "type": "object",
+                  },
+                  "type": "array",
+                },
+              },
+            },
+            "description": "Success",
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedEncoded",
+                },
+              },
+            },
+            "description": "Unauthorized",
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundEncoded",
+                },
+              },
+            },
+            "description": "NotFound",
+          },
+        },
+        "security": [
+          {
+            "bearer": [],
+          },
+        ],
+        "tags": [
+          "Control plane",
+        ],
+      },
+      "post": {
+        "operationId": "control.createProject",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                  },
+                  "publicDocs": {
+                    "type": "boolean",
+                  },
+                  "publicSlug": {
+                    "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+                    "type": "string",
+                  },
+                  "slug": {
+                    "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+                    "type": "string",
+                  },
+                },
+                "required": [
+                  "slug",
+                  "name",
+                ],
+                "type": "object",
+              },
+            },
+          },
+          "required": true,
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "createdAt": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer",
+                    },
+                    "id": {
+                      "type": "string",
+                    },
+                    "name": {
+                      "type": "string",
+                    },
+                    "orgId": {
+                      "type": "string",
+                    },
+                    "publicDocs": {
+                      "type": "boolean",
+                    },
+                    "publicSlug": {
+                      "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+                      "type": "string",
+                    },
+                    "slug": {
+                      "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+                      "type": "string",
+                    },
+                    "updatedAt": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer",
+                    },
+                  },
+                  "required": [
+                    "id",
+                    "orgId",
+                    "slug",
+                    "publicSlug",
+                    "name",
+                    "publicDocs",
+                    "createdAt",
+                    "updatedAt",
+                  ],
+                  "type": "object",
+                },
+              },
+            },
+            "description": "Success",
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedEncoded",
+                },
+              },
+            },
+            "description": "Unauthorized",
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundEncoded",
+                },
+              },
+            },
+            "description": "NotFound",
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictEncoded",
+                },
+              },
+            },
+            "description": "Conflict",
+          },
+        },
+        "security": [
+          {
+            "bearer": [],
+          },
+        ],
+        "tags": [
+          "Control plane",
+        ],
+      },
+    },
+    "/api/orgs/{orgId}/projects/{projectId}": {
+      "delete": {
+        "operationId": "control.deleteProject",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+          {
+            "in": "path",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+        ],
+        "responses": {
+          "204": {
+            "description": "<No Content>",
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedEncoded",
+                },
+              },
+            },
+            "description": "Unauthorized",
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundEncoded",
+                },
+              },
+            },
+            "description": "NotFound",
+          },
+        },
+        "security": [
+          {
+            "bearer": [],
+          },
+        ],
+        "tags": [
+          "Control plane",
+        ],
+      },
+      "get": {
+        "operationId": "control.getProject",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+          {
+            "in": "path",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "createdAt": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer",
+                    },
+                    "id": {
+                      "type": "string",
+                    },
+                    "name": {
+                      "type": "string",
+                    },
+                    "orgId": {
+                      "type": "string",
+                    },
+                    "publicDocs": {
+                      "type": "boolean",
+                    },
+                    "publicSlug": {
+                      "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+                      "type": "string",
+                    },
+                    "slug": {
+                      "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+                      "type": "string",
+                    },
+                    "updatedAt": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer",
+                    },
+                  },
+                  "required": [
+                    "id",
+                    "orgId",
+                    "slug",
+                    "publicSlug",
+                    "name",
+                    "publicDocs",
+                    "createdAt",
+                    "updatedAt",
+                  ],
+                  "type": "object",
+                },
+              },
+            },
+            "description": "Success",
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedEncoded",
+                },
+              },
+            },
+            "description": "Unauthorized",
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundEncoded",
+                },
+              },
+            },
+            "description": "NotFound",
+          },
+        },
+        "security": [
+          {
+            "bearer": [],
+          },
+        ],
+        "tags": [
+          "Control plane",
+        ],
+      },
+      "patch": {
+        "operationId": "control.updateProject",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+          {
+            "in": "path",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                  },
+                  "publicDocs": {
+                    "type": "boolean",
+                  },
+                  "publicSlug": {
+                    "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+                    "type": "string",
+                  },
+                  "slug": {
+                    "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+                    "type": "string",
+                  },
+                },
+                "type": "object",
+              },
+            },
+          },
+          "required": true,
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "createdAt": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer",
+                    },
+                    "id": {
+                      "type": "string",
+                    },
+                    "name": {
+                      "type": "string",
+                    },
+                    "orgId": {
+                      "type": "string",
+                    },
+                    "publicDocs": {
+                      "type": "boolean",
+                    },
+                    "publicSlug": {
+                      "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+                      "type": "string",
+                    },
+                    "slug": {
+                      "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+                      "type": "string",
+                    },
+                    "updatedAt": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer",
+                    },
+                  },
+                  "required": [
+                    "id",
+                    "orgId",
+                    "slug",
+                    "publicSlug",
+                    "name",
+                    "publicDocs",
+                    "createdAt",
+                    "updatedAt",
+                  ],
+                  "type": "object",
+                },
+              },
+            },
+            "description": "Success",
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedEncoded",
+                },
+              },
+            },
+            "description": "Unauthorized",
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundEncoded",
+                },
+              },
+            },
+            "description": "NotFound",
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictEncoded",
+                },
+              },
+            },
+            "description": "Conflict",
+          },
+        },
+        "security": [
+          {
+            "bearer": [],
+          },
+        ],
+        "tags": [
+          "Control plane",
+        ],
+      },
+    },
+    "/api/orgs/{orgId}/projects/{projectId}/keys": {
+      "get": {
+        "operationId": "control.listApiKeys",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+          {
+            "in": "path",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "allow": {
+                        "items": {
+                          "type": "string",
+                        },
+                        "type": "array",
+                      },
+                      "createdAt": {
+                        "maximum": 9007199254740991,
+                        "minimum": -9007199254740991,
+                        "type": "integer",
+                      },
+                      "id": {
+                        "type": "string",
+                      },
+                      "name": {
+                        "type": "string",
+                      },
+                      "orgId": {
+                        "type": "string",
+                      },
+                      "prefix": {
+                        "type": "string",
+                      },
+                      "projectId": {
+                        "type": "string",
+                      },
+                      "revokedAt": {
+                        "anyOf": [
+                          {
+                            "maximum": 9007199254740991,
+                            "minimum": -9007199254740991,
+                            "type": "integer",
+                          },
+                          {
+                            "type": "null",
+                          },
+                        ],
+                      },
+                    },
+                    "required": [
+                      "id",
+                      "orgId",
+                      "projectId",
+                      "name",
+                      "prefix",
+                      "revokedAt",
+                      "createdAt",
+                    ],
+                    "type": "object",
+                  },
+                  "type": "array",
+                },
+              },
+            },
+            "description": "Success",
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedEncoded",
+                },
+              },
+            },
+            "description": "Unauthorized",
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundEncoded",
+                },
+              },
+            },
+            "description": "NotFound",
+          },
+        },
+        "security": [
+          {
+            "bearer": [],
+          },
+        ],
+        "tags": [
+          "Control plane",
+        ],
+      },
+      "post": {
+        "operationId": "control.createApiKey",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+          {
+            "in": "path",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "allow": {
+                    "items": {
+                      "type": "string",
+                    },
+                    "type": "array",
+                  },
+                  "name": {
+                    "type": "string",
+                  },
+                },
+                "type": "object",
+              },
+            },
+          },
+          "required": true,
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "allow": {
+                      "items": {
+                        "type": "string",
+                      },
+                      "type": "array",
+                    },
+                    "createdAt": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer",
+                    },
+                    "id": {
+                      "type": "string",
+                    },
+                    "name": {
+                      "type": "string",
+                    },
+                    "orgId": {
+                      "type": "string",
+                    },
+                    "prefix": {
+                      "type": "string",
+                    },
+                    "projectId": {
+                      "type": "string",
+                    },
+                    "revokedAt": {
+                      "anyOf": [
+                        {
+                          "maximum": 9007199254740991,
+                          "minimum": -9007199254740991,
+                          "type": "integer",
+                        },
+                        {
+                          "type": "null",
+                        },
+                      ],
+                    },
+                    "token": {
+                      "type": "string",
+                    },
+                  },
+                  "required": [
+                    "id",
+                    "orgId",
+                    "projectId",
+                    "name",
+                    "prefix",
+                    "token",
+                    "revokedAt",
+                    "createdAt",
+                  ],
+                  "type": "object",
+                },
+              },
+            },
+            "description": "Success",
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedEncoded",
+                },
+              },
+            },
+            "description": "Unauthorized",
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundEncoded",
+                },
+              },
+            },
+            "description": "NotFound",
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictEncoded",
+                },
+              },
+            },
+            "description": "Conflict",
+          },
+        },
+        "security": [
+          {
+            "bearer": [],
+          },
+        ],
+        "tags": [
+          "Control plane",
+        ],
+      },
+    },
+    "/api/orgs/{orgId}/projects/{projectId}/keys/{keyId}/revoke": {
+      "post": {
+        "operationId": "control.revokeApiKey",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+          {
+            "in": "path",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+          {
+            "in": "path",
+            "name": "keyId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "allow": {
+                      "items": {
+                        "type": "string",
+                      },
+                      "type": "array",
+                    },
+                    "createdAt": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer",
+                    },
+                    "id": {
+                      "type": "string",
+                    },
+                    "name": {
+                      "type": "string",
+                    },
+                    "orgId": {
+                      "type": "string",
+                    },
+                    "prefix": {
+                      "type": "string",
+                    },
+                    "projectId": {
+                      "type": "string",
+                    },
+                    "revokedAt": {
+                      "anyOf": [
+                        {
+                          "maximum": 9007199254740991,
+                          "minimum": -9007199254740991,
+                          "type": "integer",
+                        },
+                        {
+                          "type": "null",
+                        },
+                      ],
+                    },
+                  },
+                  "required": [
+                    "id",
+                    "orgId",
+                    "projectId",
+                    "name",
+                    "prefix",
+                    "revokedAt",
+                    "createdAt",
+                  ],
+                  "type": "object",
+                },
+              },
+            },
+            "description": "Success",
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedEncoded",
+                },
+              },
+            },
+            "description": "Unauthorized",
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundEncoded",
+                },
+              },
+            },
+            "description": "NotFound",
+          },
+        },
+        "security": [
+          {
+            "bearer": [],
+          },
+        ],
+        "tags": [
+          "Control plane",
+        ],
+      },
+    },
+    "/api/orgs/{orgId}/projects/{projectId}/servers": {
+      "get": {
+        "operationId": "control.listServers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+          {
+            "in": "path",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "createdAt": {
+                        "maximum": 9007199254740991,
+                        "minimum": -9007199254740991,
+                        "type": "integer",
+                      },
+                      "credentialMode": {
+                        "enum": [
+                          "none",
+                          "shared",
+                          "per-consumer",
+                        ],
+                        "type": "string",
+                      },
+                      "slug": {
+                        "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+                        "type": "string",
+                      },
+                      "snapshotDigest": {
+                        "type": "string",
+                      },
+                      "transport": {
+                        "enum": [
+                          "auto",
+                          "streamable-http",
+                          "sse",
+                          "stdio",
+                        ],
+                        "type": "string",
+                      },
+                      "updatedAt": {
+                        "maximum": 9007199254740991,
+                        "minimum": -9007199254740991,
+                        "type": "integer",
+                      },
+                      "url": {
+                        "type": "string",
+                      },
+                    },
+                    "required": [
+                      "slug",
+                      "url",
+                      "snapshotDigest",
+                      "credentialMode",
+                      "createdAt",
+                      "updatedAt",
+                    ],
+                    "type": "object",
+                  },
+                  "type": "array",
+                },
+              },
+            },
+            "description": "Success",
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedEncoded",
+                },
+              },
+            },
+            "description": "Unauthorized",
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundEncoded",
+                },
+              },
+            },
+            "description": "NotFound",
+          },
+        },
+        "security": [
+          {
+            "bearer": [],
+          },
+        ],
+        "tags": [
+          "Control plane",
+        ],
+      },
+      "post": {
+        "operationId": "control.attachServer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+          {
+            "in": "path",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "credentialMode": {
+                    "enum": [
+                      "none",
+                      "shared",
+                      "per-consumer",
+                    ],
+                    "type": "string",
+                  },
+                  "slug": {
+                    "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+                    "type": "string",
+                  },
+                  "snapshotDigest": {
+                    "type": "string",
+                  },
+                  "transport": {
+                    "enum": [
+                      "auto",
+                      "streamable-http",
+                      "sse",
+                      "stdio",
+                    ],
+                    "type": "string",
+                  },
+                  "url": {
+                    "type": "string",
+                  },
+                },
+                "required": [
+                  "slug",
+                  "url",
+                  "snapshotDigest",
+                  "credentialMode",
+                ],
+                "type": "object",
+              },
+            },
+          },
+          "required": true,
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "createdAt": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer",
+                    },
+                    "credentialMode": {
+                      "enum": [
+                        "none",
+                        "shared",
+                        "per-consumer",
+                      ],
+                      "type": "string",
+                    },
+                    "slug": {
+                      "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+                      "type": "string",
+                    },
+                    "snapshotDigest": {
+                      "type": "string",
+                    },
+                    "transport": {
+                      "enum": [
+                        "auto",
+                        "streamable-http",
+                        "sse",
+                        "stdio",
+                      ],
+                      "type": "string",
+                    },
+                    "updatedAt": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer",
+                    },
+                    "url": {
+                      "type": "string",
+                    },
+                  },
+                  "required": [
+                    "slug",
+                    "url",
+                    "snapshotDigest",
+                    "credentialMode",
+                    "createdAt",
+                    "updatedAt",
+                  ],
+                  "type": "object",
+                },
+              },
+            },
+            "description": "Success",
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedEncoded",
+                },
+              },
+            },
+            "description": "Unauthorized",
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundEncoded",
+                },
+              },
+            },
+            "description": "NotFound",
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictEncoded",
+                },
+              },
+            },
+            "description": "Conflict",
+          },
+        },
+        "security": [
+          {
+            "bearer": [],
+          },
+        ],
+        "tags": [
+          "Control plane",
+        ],
+      },
+    },
+    "/api/orgs/{orgId}/projects/{projectId}/servers/{slug}": {
+      "delete": {
+        "operationId": "control.deleteServer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+          {
+            "in": "path",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+              "type": "string",
+            },
+          },
+        ],
+        "responses": {
+          "204": {
+            "description": "<No Content>",
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedEncoded",
+                },
+              },
+            },
+            "description": "Unauthorized",
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundEncoded",
+                },
+              },
+            },
+            "description": "NotFound",
+          },
+        },
+        "security": [
+          {
+            "bearer": [],
+          },
+        ],
+        "tags": [
+          "Control plane",
+        ],
+      },
+      "get": {
+        "operationId": "control.getServer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+          {
+            "in": "path",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+              "type": "string",
+            },
+          },
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "createdAt": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer",
+                    },
+                    "credentialMode": {
+                      "enum": [
+                        "none",
+                        "shared",
+                        "per-consumer",
+                      ],
+                      "type": "string",
+                    },
+                    "slug": {
+                      "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+                      "type": "string",
+                    },
+                    "snapshotDigest": {
+                      "type": "string",
+                    },
+                    "transport": {
+                      "enum": [
+                        "auto",
+                        "streamable-http",
+                        "sse",
+                        "stdio",
+                      ],
+                      "type": "string",
+                    },
+                    "updatedAt": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer",
+                    },
+                    "url": {
+                      "type": "string",
+                    },
+                  },
+                  "required": [
+                    "slug",
+                    "url",
+                    "snapshotDigest",
+                    "credentialMode",
+                    "createdAt",
+                    "updatedAt",
+                  ],
+                  "type": "object",
+                },
+              },
+            },
+            "description": "Success",
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedEncoded",
+                },
+              },
+            },
+            "description": "Unauthorized",
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundEncoded",
+                },
+              },
+            },
+            "description": "NotFound",
+          },
+        },
+        "security": [
+          {
+            "bearer": [],
+          },
+        ],
+        "tags": [
+          "Control plane",
+        ],
+      },
+      "patch": {
+        "operationId": "control.updateServer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+          {
+            "in": "path",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+              "type": "string",
+            },
+          },
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "credentialMode": {
+                    "enum": [
+                      "none",
+                      "shared",
+                      "per-consumer",
+                    ],
+                    "type": "string",
+                  },
+                  "snapshotDigest": {
+                    "type": "string",
+                  },
+                  "transport": {
+                    "enum": [
+                      "auto",
+                      "streamable-http",
+                      "sse",
+                      "stdio",
+                    ],
+                    "type": "string",
+                  },
+                  "url": {
+                    "type": "string",
+                  },
+                },
+                "type": "object",
+              },
+            },
+          },
+          "required": true,
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "createdAt": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer",
+                    },
+                    "credentialMode": {
+                      "enum": [
+                        "none",
+                        "shared",
+                        "per-consumer",
+                      ],
+                      "type": "string",
+                    },
+                    "slug": {
+                      "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+                      "type": "string",
+                    },
+                    "snapshotDigest": {
+                      "type": "string",
+                    },
+                    "transport": {
+                      "enum": [
+                        "auto",
+                        "streamable-http",
+                        "sse",
+                        "stdio",
+                      ],
+                      "type": "string",
+                    },
+                    "updatedAt": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer",
+                    },
+                    "url": {
+                      "type": "string",
+                    },
+                  },
+                  "required": [
+                    "slug",
+                    "url",
+                    "snapshotDigest",
+                    "credentialMode",
+                    "createdAt",
+                    "updatedAt",
+                  ],
+                  "type": "object",
+                },
+              },
+            },
+            "description": "Success",
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedEncoded",
+                },
+              },
+            },
+            "description": "Unauthorized",
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundEncoded",
+                },
+              },
+            },
+            "description": "NotFound",
+          },
+        },
+        "security": [
+          {
+            "bearer": [],
+          },
+        ],
+        "tags": [
+          "Control plane",
+        ],
+      },
+    },
+    "/api/orgs/{orgId}/projects/{projectId}/servers/{slug}/credential": {
+      "delete": {
+        "operationId": "control.deleteServerCredential",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+          {
+            "in": "path",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+              "type": "string",
+            },
+          },
+        ],
+        "responses": {
+          "204": {
+            "description": "<No Content>",
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedEncoded",
+                },
+              },
+            },
+            "description": "Unauthorized",
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundEncoded",
+                },
+              },
+            },
+            "description": "NotFound",
+          },
+        },
+        "security": [
+          {
+            "bearer": [],
+          },
+        ],
+        "tags": [
+          "Control plane",
+        ],
+      },
+      "put": {
+        "operationId": "control.setServerCredential",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+          {
+            "in": "path",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+              "type": "string",
+            },
+          },
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "headerName": {
+                    "minLength": 1,
+                    "type": "string",
+                  },
+                  "value": {
+                    "type": "string",
+                  },
+                },
+                "required": [
+                  "headerName",
+                  "value",
+                ],
+                "type": "object",
+              },
+            },
+          },
+          "required": true,
+        },
+        "responses": {
+          "204": {
+            "description": "<No Content>",
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedEncoded",
+                },
+              },
+            },
+            "description": "Unauthorized",
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundEncoded",
+                },
+              },
+            },
+            "description": "NotFound",
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictEncoded",
+                },
+              },
+            },
+            "description": "Conflict",
+          },
+        },
+        "security": [
+          {
+            "bearer": [],
+          },
+        ],
+        "tags": [
+          "Control plane",
+        ],
+      },
+    },
+    "/api/orgs/{orgId}/projects/{projectId}/servers/{slug}/refresh": {
+      "post": {
+        "operationId": "control.refreshServer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+          {
+            "in": "path",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+              "type": "string",
+            },
+          },
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "createdAt": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer",
+                    },
+                    "credentialMode": {
+                      "enum": [
+                        "none",
+                        "shared",
+                        "per-consumer",
+                      ],
+                      "type": "string",
+                    },
+                    "slug": {
+                      "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+                      "type": "string",
+                    },
+                    "snapshotDigest": {
+                      "type": "string",
+                    },
+                    "transport": {
+                      "enum": [
+                        "auto",
+                        "streamable-http",
+                        "sse",
+                        "stdio",
+                      ],
+                      "type": "string",
+                    },
+                    "updatedAt": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer",
+                    },
+                    "url": {
+                      "type": "string",
+                    },
+                  },
+                  "required": [
+                    "slug",
+                    "url",
+                    "snapshotDigest",
+                    "credentialMode",
+                    "createdAt",
+                    "updatedAt",
+                  ],
+                  "type": "object",
+                },
+              },
+            },
+            "description": "Success",
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedEncoded",
+                },
+              },
+            },
+            "description": "Unauthorized",
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundEncoded",
+                },
+              },
+            },
+            "description": "NotFound",
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscoveryUnavailableEncoded",
+                },
+              },
+            },
+            "description": "DiscoveryUnavailable",
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscoveryFailedEncoded",
+                },
+              },
+            },
+            "description": "DiscoveryFailed",
+          },
+        },
+        "security": [
+          {
+            "bearer": [],
+          },
+        ],
+        "tags": [
+          "Control plane",
+        ],
+      },
+    },
+    "/api/orgs/{orgId}/projects/{projectId}/usage": {
+      "get": {
+        "operationId": "control.listUsage",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+          {
+            "in": "path",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "count": {
+                        "maximum": 9007199254740991,
+                        "minimum": -9007199254740991,
+                        "type": "integer",
+                      },
+                      "day": {
+                        "maximum": 9007199254740991,
+                        "minimum": -9007199254740991,
+                        "type": "integer",
+                      },
+                      "keyId": {
+                        "type": "string",
+                      },
+                    },
+                    "required": [
+                      "keyId",
+                      "day",
+                      "count",
+                    ],
+                    "type": "object",
+                  },
+                  "type": "array",
+                },
+              },
+            },
+            "description": "Success",
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedEncoded",
+                },
+              },
+            },
+            "description": "Unauthorized",
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundEncoded",
+                },
+              },
+            },
+            "description": "NotFound",
+          },
+        },
+        "security": [
+          {
+            "bearer": [],
+          },
+        ],
+        "tags": [
+          "Control plane",
+        ],
+      },
+    },
+    "/api/orgs/{orgId}/snapshots": {
+      "post": {
+        "operationId": "control.putSnapshot",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "capabilities": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "completions": {
+                        "type": "object",
+                      },
+                      "extensions": {
+                        "additionalProperties": {
+                          "type": "object",
+                        },
+                        "type": "object",
+                      },
+                      "logging": {
+                        "type": "object",
+                      },
+                      "prompts": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "listChanged": {
+                            "type": "boolean",
+                          },
+                        },
+                        "type": "object",
+                      },
+                      "resources": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "listChanged": {
+                            "type": "boolean",
+                          },
+                          "subscribe": {
+                            "type": "boolean",
+                          },
+                        },
+                        "type": "object",
+                      },
+                      "tools": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "listChanged": {
+                            "type": "boolean",
+                          },
+                        },
+                        "type": "object",
+                      },
+                    },
+                    "type": "object",
+                  },
+                  "events": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "_meta": {
+                          "type": "object",
+                        },
+                        "delivery": {
+                          "items": {
+                            "enum": [
+                              "poll",
+                              "push",
+                              "webhook",
+                            ],
+                            "type": "string",
+                          },
+                          "type": "array",
+                        },
+                        "description": {
+                          "type": "string",
+                        },
+                        "inputSchema": {
+                          "type": "object",
+                        },
+                        "name": {
+                          "minLength": 1,
+                          "type": "string",
+                        },
+                        "payloadSchema": {
+                          "type": "object",
+                        },
+                      },
+                      "required": [
+                        "name",
+                        "inputSchema",
+                        "payloadSchema",
+                        "delivery",
+                      ],
+                      "type": "object",
+                    },
+                    "type": "array",
+                  },
+                  "ir": {
+                    "enum": [
+                      "mcptoapi.ir/v0",
+                    ],
+                    "type": "string",
+                  },
+                  "prompts": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "_meta": {
+                          "type": "object",
+                        },
+                        "arguments": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "description": {
+                                "type": "string",
+                              },
+                              "name": {
+                                "minLength": 1,
+                                "type": "string",
+                              },
+                              "required": {
+                                "type": "boolean",
+                              },
+                            },
+                            "required": [
+                              "name",
+                            ],
+                            "type": "object",
+                          },
+                          "type": "array",
+                        },
+                        "description": {
+                          "type": "string",
+                        },
+                        "name": {
+                          "minLength": 1,
+                          "type": "string",
+                        },
+                        "title": {
+                          "type": "string",
+                        },
+                      },
+                      "required": [
+                        "name",
+                      ],
+                      "type": "object",
+                    },
+                    "type": "array",
+                  },
+                  "protocolVersion": {
+                    "enum": [
+                      "2024-11-05",
+                      "2025-03-26",
+                      "2025-06-18",
+                      "2025-11-25",
+                      "2026-07-28",
+                    ],
+                    "type": "string",
+                  },
+                  "resourceTemplates": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "_meta": {
+                          "type": "object",
+                        },
+                        "description": {
+                          "type": "string",
+                        },
+                        "mimeType": {
+                          "type": "string",
+                        },
+                        "name": {
+                          "type": "string",
+                        },
+                        "title": {
+                          "type": "string",
+                        },
+                        "uriTemplate": {
+                          "minLength": 1,
+                          "type": "string",
+                        },
+                      },
+                      "required": [
+                        "uriTemplate",
+                        "name",
+                      ],
+                      "type": "object",
+                    },
+                    "type": "array",
+                  },
+                  "resources": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "_meta": {
+                          "type": "object",
+                        },
+                        "description": {
+                          "type": "string",
+                        },
+                        "mimeType": {
+                          "type": "string",
+                        },
+                        "name": {
+                          "type": "string",
+                        },
+                        "size": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                            },
+                            {
+                              "enum": [
+                                "Infinity",
+                                "-Infinity",
+                                "NaN",
+                              ],
+                              "type": "string",
+                            },
+                          ],
+                        },
+                        "title": {
+                          "type": "string",
+                        },
+                        "uri": {
+                          "minLength": 1,
+                          "type": "string",
+                        },
+                      },
+                      "required": [
+                        "uri",
+                        "name",
+                      ],
+                      "type": "object",
+                    },
+                    "type": "array",
+                  },
+                  "server": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "instructions": {
+                        "type": "string",
+                      },
+                      "name": {
+                        "minLength": 1,
+                        "type": "string",
+                      },
+                      "title": {
+                        "type": "string",
+                      },
+                      "version": {
+                        "type": "string",
+                      },
+                    },
+                    "required": [
+                      "name",
+                      "version",
+                    ],
+                    "type": "object",
+                  },
+                  "tools": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "_meta": {
+                          "type": "object",
+                        },
+                        "annotations": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "destructiveHint": {
+                              "type": "boolean",
+                            },
+                            "idempotentHint": {
+                              "type": "boolean",
+                            },
+                            "openWorldHint": {
+                              "type": "boolean",
+                            },
+                            "readOnlyHint": {
+                              "type": "boolean",
+                            },
+                            "title": {
+                              "type": "string",
+                            },
+                          },
+                          "type": "object",
+                        },
+                        "description": {
+                          "type": "string",
+                        },
+                        "inputSchema": {
+                          "type": "object",
+                        },
+                        "name": {
+                          "minLength": 1,
+                          "type": "string",
+                        },
+                        "outputSchema": {
+                          "type": "object",
+                        },
+                        "title": {
+                          "type": "string",
+                        },
+                      },
+                      "required": [
+                        "name",
+                        "inputSchema",
+                      ],
+                      "type": "object",
+                    },
+                    "type": "array",
+                  },
+                },
+                "required": [
+                  "ir",
+                  "server",
+                  "protocolVersion",
+                  "capabilities",
+                  "tools",
+                  "resources",
+                  "resourceTemplates",
+                  "prompts",
+                  "events",
+                ],
+                "type": "object",
+              },
+            },
+          },
+          "required": true,
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "digest": {
+                      "type": "string",
+                    },
+                  },
+                  "required": [
+                    "digest",
+                  ],
+                  "type": "object",
+                },
+              },
+            },
+            "description": "Success",
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedEncoded",
+                },
+              },
+            },
+            "description": "Unauthorized",
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundEncoded",
+                },
+              },
+            },
+            "description": "NotFound",
+          },
+        },
+        "security": [
+          {
+            "bearer": [],
+          },
+        ],
+        "tags": [
+          "Control plane",
+        ],
+      },
+    },
+    "/api/orgs/{orgId}/snapshots/{digest}": {
+      "get": {
+        "operationId": "control.getSnapshot",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "orgId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+          {
+            "in": "path",
+            "name": "digest",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "capabilities": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "completions": {
+                          "type": "object",
+                        },
+                        "extensions": {
+                          "additionalProperties": {
+                            "type": "object",
+                          },
+                          "type": "object",
+                        },
+                        "logging": {
+                          "type": "object",
+                        },
+                        "prompts": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "listChanged": {
+                              "type": "boolean",
+                            },
+                          },
+                          "type": "object",
+                        },
+                        "resources": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "listChanged": {
+                              "type": "boolean",
+                            },
+                            "subscribe": {
+                              "type": "boolean",
+                            },
+                          },
+                          "type": "object",
+                        },
+                        "tools": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "listChanged": {
+                              "type": "boolean",
+                            },
+                          },
+                          "type": "object",
+                        },
+                      },
+                      "type": "object",
+                    },
+                    "events": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "_meta": {
+                            "type": "object",
+                          },
+                          "delivery": {
+                            "items": {
+                              "enum": [
+                                "poll",
+                                "push",
+                                "webhook",
+                              ],
+                              "type": "string",
+                            },
+                            "type": "array",
+                          },
+                          "description": {
+                            "type": "string",
+                          },
+                          "inputSchema": {
+                            "type": "object",
+                          },
+                          "name": {
+                            "minLength": 1,
+                            "type": "string",
+                          },
+                          "payloadSchema": {
+                            "type": "object",
+                          },
+                        },
+                        "required": [
+                          "name",
+                          "inputSchema",
+                          "payloadSchema",
+                          "delivery",
+                        ],
+                        "type": "object",
+                      },
+                      "type": "array",
+                    },
+                    "ir": {
+                      "enum": [
+                        "mcptoapi.ir/v0",
+                      ],
+                      "type": "string",
+                    },
+                    "prompts": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "_meta": {
+                            "type": "object",
+                          },
+                          "arguments": {
+                            "items": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "description": {
+                                  "type": "string",
+                                },
+                                "name": {
+                                  "minLength": 1,
+                                  "type": "string",
+                                },
+                                "required": {
+                                  "type": "boolean",
+                                },
+                              },
+                              "required": [
+                                "name",
+                              ],
+                              "type": "object",
+                            },
+                            "type": "array",
+                          },
+                          "description": {
+                            "type": "string",
+                          },
+                          "name": {
+                            "minLength": 1,
+                            "type": "string",
+                          },
+                          "title": {
+                            "type": "string",
+                          },
+                        },
+                        "required": [
+                          "name",
+                        ],
+                        "type": "object",
+                      },
+                      "type": "array",
+                    },
+                    "protocolVersion": {
+                      "enum": [
+                        "2024-11-05",
+                        "2025-03-26",
+                        "2025-06-18",
+                        "2025-11-25",
+                        "2026-07-28",
+                      ],
+                      "type": "string",
+                    },
+                    "resourceTemplates": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "_meta": {
+                            "type": "object",
+                          },
+                          "description": {
+                            "type": "string",
+                          },
+                          "mimeType": {
+                            "type": "string",
+                          },
+                          "name": {
+                            "type": "string",
+                          },
+                          "title": {
+                            "type": "string",
+                          },
+                          "uriTemplate": {
+                            "minLength": 1,
+                            "type": "string",
+                          },
+                        },
+                        "required": [
+                          "uriTemplate",
+                          "name",
+                        ],
+                        "type": "object",
+                      },
+                      "type": "array",
+                    },
+                    "resources": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "_meta": {
+                            "type": "object",
+                          },
+                          "description": {
+                            "type": "string",
+                          },
+                          "mimeType": {
+                            "type": "string",
+                          },
+                          "name": {
+                            "type": "string",
+                          },
+                          "size": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                              },
+                              {
+                                "enum": [
+                                  "Infinity",
+                                  "-Infinity",
+                                  "NaN",
+                                ],
+                                "type": "string",
+                              },
+                            ],
+                          },
+                          "title": {
+                            "type": "string",
+                          },
+                          "uri": {
+                            "minLength": 1,
+                            "type": "string",
+                          },
+                        },
+                        "required": [
+                          "uri",
+                          "name",
+                        ],
+                        "type": "object",
+                      },
+                      "type": "array",
+                    },
+                    "server": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "instructions": {
+                          "type": "string",
+                        },
+                        "name": {
+                          "minLength": 1,
+                          "type": "string",
+                        },
+                        "title": {
+                          "type": "string",
+                        },
+                        "version": {
+                          "type": "string",
+                        },
+                      },
+                      "required": [
+                        "name",
+                        "version",
+                      ],
+                      "type": "object",
+                    },
+                    "tools": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "_meta": {
+                            "type": "object",
+                          },
+                          "annotations": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "destructiveHint": {
+                                "type": "boolean",
+                              },
+                              "idempotentHint": {
+                                "type": "boolean",
+                              },
+                              "openWorldHint": {
+                                "type": "boolean",
+                              },
+                              "readOnlyHint": {
+                                "type": "boolean",
+                              },
+                              "title": {
+                                "type": "string",
+                              },
+                            },
+                            "type": "object",
+                          },
+                          "description": {
+                            "type": "string",
+                          },
+                          "inputSchema": {
+                            "type": "object",
+                          },
+                          "name": {
+                            "minLength": 1,
+                            "type": "string",
+                          },
+                          "outputSchema": {
+                            "type": "object",
+                          },
+                          "title": {
+                            "type": "string",
+                          },
+                        },
+                        "required": [
+                          "name",
+                          "inputSchema",
+                        ],
+                        "type": "object",
+                      },
+                      "type": "array",
+                    },
+                  },
+                  "required": [
+                    "ir",
+                    "server",
+                    "protocolVersion",
+                    "capabilities",
+                    "tools",
+                    "resources",
+                    "resourceTemplates",
+                    "prompts",
+                    "events",
+                  ],
+                  "type": "object",
+                },
+              },
+            },
+            "description": "Success",
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedEncoded",
+                },
+              },
+            },
+            "description": "Unauthorized",
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundEncoded",
+                },
+              },
+            },
+            "description": "NotFound",
+          },
+        },
+        "security": [
+          {
+            "bearer": [],
+          },
+        ],
+        "tags": [
+          "Control plane",
+        ],
+      },
+    },
+    "/api/projects/{projectId}/servers/{slug}/refresh": {
+      "post": {
+        "operationId": "control.refreshServerByProjectId",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+              "type": "string",
+            },
+          },
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "createdAt": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer",
+                    },
+                    "credentialMode": {
+                      "enum": [
+                        "none",
+                        "shared",
+                        "per-consumer",
+                      ],
+                      "type": "string",
+                    },
+                    "slug": {
+                      "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+                      "type": "string",
+                    },
+                    "snapshotDigest": {
+                      "type": "string",
+                    },
+                    "transport": {
+                      "enum": [
+                        "auto",
+                        "streamable-http",
+                        "sse",
+                        "stdio",
+                      ],
+                      "type": "string",
+                    },
+                    "updatedAt": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer",
+                    },
+                    "url": {
+                      "type": "string",
+                    },
+                  },
+                  "required": [
+                    "slug",
+                    "url",
+                    "snapshotDigest",
+                    "credentialMode",
+                    "createdAt",
+                    "updatedAt",
+                  ],
+                  "type": "object",
+                },
+              },
+            },
+            "description": "Success",
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedEncoded",
+                },
+              },
+            },
+            "description": "Unauthorized",
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundEncoded",
+                },
+              },
+            },
+            "description": "NotFound",
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscoveryUnavailableEncoded",
+                },
+              },
+            },
+            "description": "DiscoveryUnavailable",
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscoveryFailedEncoded",
+                },
+              },
+            },
+            "description": "DiscoveryFailed",
+          },
+        },
+        "security": [
+          {
+            "bearer": [],
+          },
+        ],
+        "tags": [
+          "Control plane",
+        ],
+      },
+    },
+  },
+  "security": [],
+  "tags": [
+    {
+      "description": "Organizations, projects, servers, snapshots, API keys, secrets, usage and audit",
+      "name": "Control plane",
+    },
+  ],
+}
+`;
