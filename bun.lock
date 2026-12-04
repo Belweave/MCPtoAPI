@@ -23,14 +23,6 @@
       "name": "@mcptoapi/cloud",
       "version": "0.0.0",
     },
-    "apps/docs": {
-      "name": "@mcptoapi/docs",
-      "version": "0.0.0",
-    },
-    "apps/marketing": {
-      "name": "@mcptoapi/marketing",
-      "version": "0.0.0",
-    },
     "apps/server": {
       "name": "@mcptoapi/server",
       "version": "0.0.0",
@@ -114,6 +106,9 @@
     "packages/vault": {
       "name": "@mcptoapi/vault",
       "version": "0.0.0",
+      "dependencies": {
+        "effect": "4.2.0",
+      },
     },
   },
   "packages": {
@@ -153,15 +148,11 @@
 
     "@mcptoapi/control": ["@mcptoapi/control@workspace:packages/control"],
 
-    "@mcptoapi/docs": ["@mcptoapi/docs@workspace:apps/docs"],
-
     "@mcptoapi/gateway": ["@mcptoapi/gateway@workspace:packages/gateway"],
 
     "@mcptoapi/ir": ["@mcptoapi/ir@workspace:packages/ir"],
 
     "@mcptoapi/lens": ["@mcptoapi/lens@workspace:packages/lens"],
-
-    "@mcptoapi/marketing": ["@mcptoapi/marketing@workspace:apps/marketing"],
 
     "@mcptoapi/pattern-kit": ["@mcptoapi/pattern-kit@workspace:packages/pattern-kit"],
 
