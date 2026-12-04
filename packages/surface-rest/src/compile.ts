@@ -75,7 +75,7 @@ interface TemplateParameter {
   readonly allowReserved: boolean;
 }
 
-const templateExpression = /\{(\+?)([A-Za-z0-9_]+)\}/gu;
+const templateExpression = /\{(\+?)([A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*)\}/gu;
 
 const templateRoute = (
   server: string,
@@ -183,7 +183,7 @@ const pathParameters = (parameters: ReadonlyArray<TemplateParameter>): ReadonlyA
     in: "path",
     required: true,
     schema: { type: "string" },
-    ...(parameter.allowReserved ? { allowReserved: true } : {}),
+    ...(parameter.allowReserved ? { "x-mcptoapi-allowReserved": true } : {}),
   }));
 
 const paginationParameter = (schema: JsonSchemaDocument | undefined): ReadonlyArray<Record<string, unknown>> => {
@@ -414,7 +414,7 @@ const compileTool = (
   override: ToolOverride | undefined,
   operationIds: Record<string, unknown>,
   components: MutableComponents,
-): { readonly route?: RouteTableEntry; readonly operation?: Record<string, unknown>; readonly error?: SurfaceCompileError } => {
+): { readonly route?: RouteTableEntry; readonly operation?: Record<string, unknown> } => {
   if (override?.hide === true) return {};
   const server = snapshot.server.name;
   const exposedName = override?.rename ?? tool.name;
@@ -454,7 +454,9 @@ const compileTool = (
 };
 
 const generatedStringInput = (
-  entries: ReadonlyArray<readonly [string, { readonly description?: string | undefined; readonly required: boolean }]>,
+  entries: ReadonlyArray<
+    readonly [string, { readonly description?: string | undefined; readonly required: boolean; readonly allowReserved?: boolean }]
+  >,
 ): JsonSchemaDocument => ({
   type: "object",
   properties: Object.fromEntries(
@@ -463,6 +465,7 @@ const generatedStringInput = (
       {
         type: "string",
         ...(entry.description === undefined ? {} : { description: entry.description }),
+        ...(entry.allowReserved === true ? { "x-mcptoapi-allowReserved": true } : {}),
       },
     ]),
   ),
@@ -520,7 +523,6 @@ export const compileRest = Effect.fnUntraced(function* (project: SurfaceProject)
           operationIds,
           components,
         );
-        if (compiled.error !== undefined) return yield* compiled.error;
         if (compiled.route !== undefined && compiled.operation !== undefined) {
           const error = addOperation(paths, routeKeys, compiled.route, compiled.operation);
           if (error !== undefined) return yield* error;
@@ -563,7 +565,9 @@ export const compileRest = Effect.fnUntraced(function* (project: SurfaceProject)
       for (const template of snapshot.resourceTemplates) {
         const compiledTemplate = templateRoute(server, template.uriTemplate);
         const inputSchema = generatedStringInput(
-          compiledTemplate.parameters.map((parameter) => [parameter.name, { required: true }] as const),
+          compiledTemplate.parameters.map(
+            (parameter) => [parameter.name, { required: true, ...(parameter.allowReserved ? { allowReserved: true } : {}) }] as const,
+          ),
         );
         const route: RouteTableEntry = {
           method: "GET",

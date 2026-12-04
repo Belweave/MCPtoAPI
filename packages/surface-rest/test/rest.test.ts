@@ -80,6 +80,7 @@ const richSnapshotJson = {
   ],
   resourceTemplates: [
     { uriTemplate: "linear://teams/{team}/issues/{issue}", name: "issue", description: "One issue" },
+    { uriTemplate: "linear://files/{+path}", name: "file", description: "One file by path" },
   ],
   prompts: [
     {
@@ -138,6 +139,9 @@ describe("REST/OpenAPI surface", () => {
       expect(byName("resourceTemplate", "linear://teams/{team}/issues/{issue}")?.path).toBe(
         "/v1/linear/resources/linear://teams/{team}/issues/{issue}",
       );
+      expect(byName("resourceTemplate", "linear://files/{+path}")?.inputSchema?.properties).toMatchObject({
+        path: { type: "string", "x-mcptoapi-allowReserved": true },
+      });
       expect(byName("prompt", "triage")?.path).toBe("/v1/linear/prompts/triage");
       expect(byName("complete", "complete")?.path).toBe("/v1/linear/complete");
       expect(routes.every((route) => route.server === "linear" && typeof route.path === "string")).toBe(true);
@@ -249,6 +253,29 @@ describe("REST/OpenAPI surface", () => {
           artifactFacets: openApiProjectedFacets,
         }).ok,
       ).toBe(true);
+    }),
+  );
+
+  it.effect("keeps multiple servers separate and percent-encodes path segments", () =>
+    Effect.gen(function* () {
+      const first = yield* decodeRich;
+      const second = yield* decodeServerSnapshot({
+        ...emptySnapshotJson,
+        server: { name: "weather api", version: "1.0.0" },
+        capabilities: { tools: {} },
+        tools: [{ name: "get/temperature", inputSchema: { type: "object", properties: {} } }],
+      });
+      const compiled = yield* compileRest({ snapshots: [first, second] }).pipe(Effect.provide(Digest.layerWebCrypto));
+      expect(compiled.artifact["x-mcptoapi-project"].snapshots.map((snapshot) => snapshot.server)).toEqual([
+        "linear",
+        "weather api",
+      ]);
+      expect(
+        compiled.routes.find((route) => route.server === "weather api" && route.name === "get/temperature")?.path,
+      ).toBe("/v1/weather%20api/get%2Ftemperature");
+      expect(operation(compiled.artifact, "/v1/weather%20api/get%2Ftemperature", "post")["x-mcptoapi-server"]).toBe(
+        "weather api",
+      );
     }),
   );
 
