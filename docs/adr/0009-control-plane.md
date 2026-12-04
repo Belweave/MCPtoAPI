@@ -5,7 +5,7 @@
 ## Decision
 - One public management API (Effect `HttpApi` → OpenAPI) used by the dashboard, CLI, SDK and agents. Nothing is private-only.
 - Better Auth (self-hostable): orgs with owner, admin and member roles, invitations, audit log and per-key usage analytics.
-  SSO/SCIM come after the beta.
+  Sign-in methods, SSO and SCIM are decided in ADR-0017 (enterprise SSO/SCIM are wired but off, per-org flag).
 - Config as code: `mcptoapi.config.ts` (`defineProject`) or YAML. `mcptoapi deploy` syncs it, and the dashboard exports it.
 - Agent-first setup with no MCP server: `mcptoapi.com/llms.txt` + an Agent Skill + `npx mcptoapi`. The agent gets its own
   scoped key through an RFC 8628 device code that the user approves.
