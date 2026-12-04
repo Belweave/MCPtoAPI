@@ -1,0 +1,1 @@
+{ "fails": "rejects an unknown protocol version", "why": "Accepting any protocol string lets an unnegotiated revision reach surfaces that assume known semantics." }

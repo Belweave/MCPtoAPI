@@ -1,0 +1,10 @@
+diff --git a/packages/ir/src/schema.ts b/packages/ir/src/schema.ts
+index f06759d..3c6b4fb 100644
+--- a/packages/ir/src/schema.ts
++++ b/packages/ir/src/schema.ts
+@@ -133,4 +133,4 @@ export type ServerSnapshot = typeof ServerSnapshot.Type;
+ export const decodeServerSnapshot = Schema.decodeUnknownEffect(ServerSnapshot);
+ 
+ /** The IR as a JSON Schema 2020-12 document: the open spec published at mcptoapi.com/ir/v0 (ADR-0002). */
+-export const irJsonSchema = () => Schema.toJsonSchemaDocument(ServerSnapshot);
++export const irJsonSchema = () => Schema.toJsonSchemaDocument(Tool);

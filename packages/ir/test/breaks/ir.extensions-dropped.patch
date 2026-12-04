@@ -1,0 +1,13 @@
+diff --git a/packages/ir/src/schema.ts b/packages/ir/src/schema.ts
+index f06759d..4c43086 100644
+--- a/packages/ir/src/schema.ts
++++ b/packages/ir/src/schema.ts
+@@ -105,7 +105,7 @@ export const Capabilities = Schema.Struct({
+   prompts: Schema.optionalKey(Schema.Struct({ listChanged: Schema.optionalKey(Schema.Boolean) })),
+   completions: Schema.optionalKey(Meta),
+   logging: Schema.optionalKey(Meta),
+-  extensions: Schema.optionalKey(Schema.Record(Schema.String, Meta)),
++
+ });
+ export type Capabilities = typeof Capabilities.Type;
+ 

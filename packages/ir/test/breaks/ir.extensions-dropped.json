@@ -1,0 +1,1 @@
+{ "fails": "decodes a 2026-07-28 snapshot losslessly", "why": "Dropping capability extensions silently removes MCP Apps, Skills and Events support for that server." }

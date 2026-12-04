@@ -1,0 +1,12 @@
+diff --git a/packages/ir/src/digest.ts b/packages/ir/src/digest.ts
+index b187e3c..25792d3 100644
+--- a/packages/ir/src/digest.ts
++++ b/packages/ir/src/digest.ts
+@@ -26,6 +26,6 @@ const sortKeys = (value: unknown): unknown => {
+ export const snapshotDigest = (snapshot: ServerSnapshot) =>
+   Effect.gen(function* () {
+     const digest = yield* Digest.Digest;
+-    const hex = yield* digest.digestHex(Digest.sha256, new TextEncoder().encode(canonicalJson(snapshot)));
++    const hex = yield* digest.digestHex(Digest.sha256, new TextEncoder().encode(canonicalJson({ ...snapshot, tools: snapshot.tools.map((t) => t.name) })));
+     return `sha256:${hex}` as const;
+   });

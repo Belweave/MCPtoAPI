@@ -5,7 +5,8 @@
 // The checker applies each patch, runs the test file, requires a failure naming `fails`, then reverts.
 // A test whose breaks never make it fail is decoration and fails the gate.
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 
 type Break = { readonly fails: string; readonly why: string };
@@ -48,8 +49,9 @@ for (const testFile of testFiles) {
     const meta = JSON.parse(readFileSync(metaPath, "utf8")) as Break;
     execFileSync("git", ["apply", patchPath]);
     try {
-      const run = spawnSync("bunx", ["vitest", "run", testFile, "--reporter=json"], { encoding: "utf8" });
-      const report = JSON.parse(run.stdout.slice(run.stdout.indexOf("{"))) as {
+      const out = join(mkdtempSync(join(tmpdir(), "breaks-")), "report.json");
+      spawnSync("bunx", ["vitest", "run", testFile, "--reporter=json", `--outputFile=${out}`], { encoding: "utf8" });
+      const report = JSON.parse(readFileSync(out, "utf8")) as {
         testResults: { assertionResults: { title: string; status: string }[] }[];
       };
       const failed = report.testResults.flatMap((r) => r.assertionResults).filter((a) => a.status === "failed");

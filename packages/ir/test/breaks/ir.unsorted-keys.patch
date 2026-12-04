@@ -1,0 +1,13 @@
+diff --git a/packages/ir/src/digest.ts b/packages/ir/src/digest.ts
+index b187e3c..bfb709b 100644
+--- a/packages/ir/src/digest.ts
++++ b/packages/ir/src/digest.ts
+@@ -13,7 +13,7 @@ const sortKeys = (value: unknown): unknown => {
+   if (Array.isArray(value)) return value.map(sortKeys);
+   if (value !== null && typeof value === "object") {
+     const out: Record<string, unknown> = {};
+-    for (const key of Object.keys(value).sort()) {
++    for (const key of Object.keys(value)) {
+       const child = (value as Record<string, unknown>)[key];
+       if (child !== undefined) out[key] = sortKeys(child);
+     }

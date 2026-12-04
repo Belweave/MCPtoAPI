@@ -1,0 +1,1 @@
+{ "fails": "digest is stable under key reordering", "why": "Canonical JSON that keeps server key order gives the same snapshot two digests, which breaks caching and versioning." }

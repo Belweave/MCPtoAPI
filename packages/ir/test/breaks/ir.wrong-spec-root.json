@@ -1,0 +1,1 @@
+{ "fails": "publishes the IR as a JSON Schema 2020-12 document", "why": "Publishing the wrong root schema as the open IR spec misleads third-party surface authors." }

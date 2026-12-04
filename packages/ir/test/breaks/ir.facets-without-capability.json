@@ -1,0 +1,1 @@
+{ "fails": "lights facets only from advertised capabilities", "why": "Inferring the tools facet from listed tools without the advertised capability (the real bug this test first caught)." }

@@ -1,0 +1,13 @@
+diff --git a/packages/ir/src/schema.ts b/packages/ir/src/schema.ts
+index f06759d..6c3d31d 100644
+--- a/packages/ir/src/schema.ts
++++ b/packages/ir/src/schema.ts
+@@ -120,7 +120,7 @@ export const ServerInfo = Schema.Struct({
+ export const ServerSnapshot = Schema.Struct({
+   ir: Schema.Literal("mcptoapi.ir/v0"),
+   server: ServerInfo,
+-  protocolVersion: ProtocolVersion,
++  protocolVersion: Schema.String,
+   capabilities: Capabilities,
+   tools: Schema.Array(Tool),
+   resources: Schema.Array(Resource),

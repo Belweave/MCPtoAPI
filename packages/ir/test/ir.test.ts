@@ -29,6 +29,14 @@ const linearLike = {
 
 const decode = (input: unknown) => decodeServerSnapshot(input);
 
+/** Reverses object key order at every depth, as a server with a different serializer would. */
+const reverseKeysDeep = (value: unknown): unknown =>
+  Array.isArray(value)
+    ? value.map(reverseKeysDeep)
+    : value !== null && typeof value === "object"
+      ? Object.fromEntries(Object.entries(value).reverse().map(([k, v]) => [k, reverseKeysDeep(v)]))
+      : value;
+
 describe("Capability IR", () => {
   it.effect("decodes a 2026-07-28 snapshot losslessly", () =>
     Effect.gen(function* () {
@@ -50,8 +58,8 @@ describe("Capability IR", () => {
   it.effect("digest is stable under key reordering", () =>
     Effect.gen(function* () {
       const a = yield* decode(linearLike);
-      const reordered = JSON.parse(JSON.stringify(linearLike, Object.keys(linearLike).reverse()));
-      const b = yield* decode({ ...reordered, ...Object.fromEntries(Object.entries(linearLike).reverse()) });
+      const b = yield* decode(reverseKeysDeep(linearLike));
+      expect(JSON.stringify(b.tools[0]?.inputSchema)).not.toBe(JSON.stringify(a.tools[0]?.inputSchema));
       expect(yield* snapshotDigest(a)).toBe(yield* snapshotDigest(b));
     }).pipe(Effect.provide(Digest.layerWebCrypto)),
   );

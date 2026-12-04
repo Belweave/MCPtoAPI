@@ -1,0 +1,13 @@
+diff --git a/packages/ir/src/semantics.ts b/packages/ir/src/semantics.ts
+index c28f066..f3abbf9 100644
+--- a/packages/ir/src/semantics.ts
++++ b/packages/ir/src/semantics.ts
+@@ -22,7 +22,7 @@ export interface HttpSemantics {
+ export const httpSemantics = (annotations: ToolAnnotations | undefined): HttpSemantics => {
+   const readOnly = annotations?.readOnlyHint ?? false;
+   if (readOnly) return { method: "GET", safe: true, idempotent: true, graphql: "query" };
+-  const destructive = annotations?.destructiveHint ?? true;
++  const destructive = annotations?.destructiveHint ?? false;
+   const idempotent = annotations?.idempotentHint ?? false;
+   if (idempotent && destructive) return { method: "DELETE", safe: false, idempotent: true, graphql: "mutation" };
+   if (idempotent) return { method: "PUT", safe: false, idempotent: true, graphql: "mutation" };

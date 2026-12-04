@@ -1,0 +1,1 @@
+{ "fails": "maps annotations to HTTP semantics with MCP defaults", "why": "Read-only tools mapped to POST lose caching and safe retries." }

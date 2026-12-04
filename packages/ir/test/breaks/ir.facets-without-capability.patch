@@ -1,0 +1,13 @@
+diff --git a/packages/ir/src/tiers.ts b/packages/ir/src/tiers.ts
+index cd71ab0..61c1d47 100644
+--- a/packages/ir/src/tiers.ts
++++ b/packages/ir/src/tiers.ts
+@@ -31,7 +31,7 @@ export const facetsOf = (snapshot: ServerSnapshot): ReadonlySet<Facet> => {
+   const facets = new Set<Facet>();
+   const caps = snapshot.capabilities;
+   const ext = caps.extensions ?? {};
+-  if (caps.tools !== undefined && snapshot.tools.length > 0) {
++  if (snapshot.tools.length > 0) {
+     facets.add("tools");
+     if (snapshot.tools.some((t) => t.outputSchema !== undefined)) facets.add("structuredOutput");
+     if (snapshot.tools.some((t) => t.annotations !== undefined)) facets.add("annotations");

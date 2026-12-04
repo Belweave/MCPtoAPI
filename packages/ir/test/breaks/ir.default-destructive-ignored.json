@@ -1,0 +1,1 @@
+{ "fails": "maps annotations to HTTP semantics with MCP defaults", "why": "MCP defaults destructiveHint to true; assuming false turns an idempotent destructive tool into PUT instead of DELETE." }
