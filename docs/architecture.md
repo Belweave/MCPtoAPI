@@ -85,6 +85,7 @@ Self-host runs the same packages in one Node process with SQLite (Postgres opt-i
 | S3 graphql + lens | surface-graphql, lens runtime, Executor lens | REST ≡ GraphQL ≡ IR property test; Executor golden transcripts |
 | S4 cloud + self-host | Alchemy infra, Workers/DOs, Docker image, control API, Better Auth | deploy to staging; journeys |
 | S5 product | dashboard, site (marketing + Fumadocs docs), Scalar/GraphiQL, hero demo, CLI, agent setup | time-to-API < 3 s measured |
+| S6 accounts + launch | Better Auth accounts (ADR-0017), hosted control plane + dashboard, GraphQL serving, events, upstream OAuth | sign-up → claim → call on staging |
 
 Out of scope for the beta: billing, SSO/SCIM, Python client, desktop app, public catalog.
 

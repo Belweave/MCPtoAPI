@@ -61,3 +61,13 @@ These can run in parallel once T00 lands: T01, T03, T04, T05. After T01: T02. Af
 | T14 | S5 | [CLI and agent setup](T14-cli.md) | T10, T11 |
 | T15 | S5 | [Marketing, docs, hero demo](T15-site.md) | T12 |
 | T16 | S5 | [Events out and service ports](T16-events-ports.md) | T06, T10 |
+| T17 | S6 | [Accounts and sign-in](T17-accounts.md) | T10, T11, T13 |
+| T18 | S6 | [Hosted control plane and dashboard on staging](T18-hosted-control-plane.md) | T12, T17 |
+| T19 | S6 | [Serve GraphQL from the gateway](T19-graphql-serving.md) | T08 |
+| T20 | S6 | [Upstream OAuth credentials](T20-upstream-credentials.md) | T10, T17 |
+
+## Status (2026-12-04)
+
+Merged to `main`: T00 to T15 (T08 compiles GraphQL artifacts; serving is T19; T10 has no Better Auth yet, that is T17;
+T12 runs the gateway and `/v1/try` on Workers + KV; T13 is built but not deployed, that is T18) and the release tooling.
+Not started: T16, T17, T18, T19, T20. Order for the next session: T17 → T18, with T19 and T16 in parallel.
