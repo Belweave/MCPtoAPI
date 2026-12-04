@@ -1,0 +1,1 @@
+{ "fails": "service: consumers see whichever layer is provided", "why": "putIfAbsent that overwrites breaks content-addressed snapshot immutability." }

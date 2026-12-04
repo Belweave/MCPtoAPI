@@ -1,0 +1,13 @@
+diff --git a/packages/vault/src/keys.ts b/packages/vault/src/keys.ts
+index 10627f6..b73196e 100644
+--- a/packages/vault/src/keys.ts
++++ b/packages/vault/src/keys.ts
+@@ -138,7 +138,7 @@ export const encryptSecretWithDek = Effect.fnUntraced(function* (
+   yield* validateSecretContext(context);
+   const random = yield* SecureRandom.SecureRandom;
+   const aead = yield* Aead.Aead;
+-  const nonce = yield* random.randomBytes(algorithm.nonceLength);
++  const nonce = new Uint8Array(algorithm.nonceLength);
+   const ciphertext = yield* aead.encrypt(dek, plaintext, { nonce, aad: payloadAad(context) });
+   return serializeEnvelope({ keyId, nonce, ciphertext });
+ });

@@ -1,0 +1,11 @@
+--- a/packages/ir/src/diff.ts
++++ b/packages/ir/src/diff.ts
+@@ -79,7 +79,7 @@
+ };
+ 
+ const constraintBump = (direction: SchemaDirection, narrowing: boolean): ChangeBump =>
+-  direction === "input" ? (narrowing ? "major" : "minor") : "major";
++  direction === "input" ? (narrowing ? "major" : "minor") : "minor";
+ 
+ const schemaNoun = (direction: SchemaDirection) => (direction === "input" ? "accepted input" : "produced output");
+ 

@@ -1,0 +1,11 @@
+--- a/packages/ir/src/diff.ts
++++ b/packages/ir/src/diff.ts
+@@ -423,7 +423,7 @@
+     const wasRequired = beforeRequired.has(key);
+     const isRequired = afterRequired.has(key);
+     if (wasRequired === isRequired) continue;
+-    const bump = direction === "input" ? (isRequired ? "major" : "minor") : isRequired ? "minor" : "major";
++    const bump = direction === "input" ? "minor" : isRequired ? "minor" : "major";
+     emitChange(
+       emit,
+       bump,

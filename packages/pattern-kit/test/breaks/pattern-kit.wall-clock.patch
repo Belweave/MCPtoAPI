@@ -1,0 +1,22 @@
+diff --git a/packages/pattern-kit/src/ttl-cache.ts b/packages/pattern-kit/src/ttl-cache.ts
+index 4746312..f0ccfc3 100644
+--- a/packages/pattern-kit/src/ttl-cache.ts
++++ b/packages/pattern-kit/src/ttl-cache.ts
+@@ -9,7 +9,7 @@ export const makeTtlCache = <A>() => {
+   return {
+     get: (key: string) =>
+       Effect.gen(function* () {
+-        const now = yield* Clock.currentTimeMillis;
++        const now = Date.now();
+         const entry = entries.get(key);
+         if (entry === undefined) return undefined;
+         if (now >= entry.expiresAt) {
+@@ -21,7 +21,7 @@ export const makeTtlCache = <A>() => {
+     set: (key: string, value: A, ttlMs: number) =>
+       Effect.gen(function* () {
+         if (ttlMs <= 0) return;
+-        const now = yield* Clock.currentTimeMillis;
++        const now = Date.now();
+         entries.set(key, { value, expiresAt: now + ttlMs });
+       }),
+   };

@@ -1,0 +1,13 @@
+diff --git a/packages/pattern-kit/src/json-schema.ts b/packages/pattern-kit/src/json-schema.ts
+index 08c0df3..42ac3b1 100644
+--- a/packages/pattern-kit/src/json-schema.ts
++++ b/packages/pattern-kit/src/json-schema.ts
+@@ -33,7 +33,7 @@ const normalize = (schema: Record<string, unknown>) => {
+ };
+ 
+ export const compileValidator = (schema: Record<string, unknown>): Validator => {
+-  if (hasKey(schema, "pattern") && hasKey(schema, "oneOf")) return passthrough;
++
+   let codec: Schema.Codec<unknown, unknown>;
+   try {
+     codec = SchemaRepresentation.fromJsonSchemaDocument(normalize(schema), { patterns: "ignore" }) as Schema.Codec<

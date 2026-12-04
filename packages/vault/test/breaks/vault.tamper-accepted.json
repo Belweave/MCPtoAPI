@@ -1,0 +1,1 @@
+{"fails":"detects ciphertext tampering","why":"Treating an authentication failure as plaintext turns tampered ciphertexts into accepted input."}

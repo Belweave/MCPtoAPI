@@ -10,5 +10,10 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@mcptoapi/connector": "workspace:*",
+    "@mcptoapi/ir": "workspace:*",
+    "effect": "4.2.0"
   }
 }

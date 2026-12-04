@@ -1,0 +1,11 @@
+diff --git a/packages/pattern-kit/src/scoped.ts b/packages/pattern-kit/src/scoped.ts
+index 2f7652f..b8e97cd 100644
+--- a/packages/pattern-kit/src/scoped.ts
++++ b/packages/pattern-kit/src/scoped.ts
+@@ -16,5 +16,5 @@ export const connect = (url: string, log: Array<string>) =>
+       log.push(`open ${url}`);
+       return { url, send: (message) => Effect.sync(() => void log.push(`send ${message}`)) };
+     }),
+-    (connection) => Effect.sync(() => void log.push(`close ${connection.url}`)),
++    () => Effect.void,
+   );

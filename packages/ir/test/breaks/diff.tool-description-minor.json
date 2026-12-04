@@ -1,0 +1,1 @@
+{"fails": "classifies a description-only change as patch", "why": "A documentation-only edit must not force a feature-level API release."}

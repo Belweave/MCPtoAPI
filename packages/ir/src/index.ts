@@ -6,3 +6,4 @@ export * from "./schema.ts";
 export * from "./semantics.ts";
 export * from "./tiers.ts";
 export * from "./digest.ts";
+export * from "./diff.ts";

@@ -1,6 +1,4 @@
 /**
- * Data plane on Effect HttpRouter. Pipeline: auth, policy, validate, call, result mapping. Also handles interactions (MRTR), SSE, idempotency, caching and rate limits.
- *
- * Design: docs/adr (ADR-0007, ADR-0008). Not implemented yet.
+ * Data plane (ADR-0007). `ports.ts` is the stable seam every host implements.
  */
-export {};
+export * from "./ports.ts";
