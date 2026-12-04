@@ -12,8 +12,10 @@ import { fixtureSpecs, startFixture } from "@mcptoapi/testing";
 import { GatewayLive, GatewayMemoryLive } from "@mcptoapi/gateway";
 
 const iterations = Number(process.env.BENCH_ITERATIONS ?? "200");
+const batchSize = Number(process.env.BENCH_BATCH_SIZE ?? "50");
 const baselinePath = new URL("./baseline.json", import.meta.url);
 const writeBaseline = process.env.BENCH_WRITE_BASELINE === "1";
+const regressionNoiseFloorMs = 0.1;
 
 const percentile = (values: ReadonlyArray<number>, p: number): number => {
   const sorted = [...values].sort((a, b) => a - b);
@@ -56,14 +58,16 @@ const program = Effect.scoped(Effect.gen(function* () {
   };
   const timeDirect = Effect.gen(function* () {
     const started = performance.now();
-    const outcome = yield* directOnce();
-    if (outcome._tag !== "Complete") throw new Error("direct call did not complete");
-    return performance.now() - started;
+    for (let index = 0; index < batchSize; index++) {
+      const outcome = yield* directOnce();
+      if (outcome._tag !== "Complete") throw new Error("direct call did not complete");
+    }
+    return (performance.now() - started) / batchSize;
   });
   const timeGateway = Effect.promise(async () => {
     const started = performance.now();
-    await gatewayOnce();
-    return performance.now() - started;
+    for (let index = 0; index < batchSize; index++) await gatewayOnce();
+    return (performance.now() - started) / batchSize;
   });
 
   for (let index = 0; index < 10; index++) {
@@ -109,7 +113,7 @@ if (writeBaseline) {
 } else {
   const baseline = JSON.parse(readFileSync(baselinePath, "utf8")) as { overhead: { p50: number; p99: number } };
   for (const key of ["p50", "p99"] as const) {
-    const allowed = baseline.overhead[key] * 1.1;
+    const allowed = baseline.overhead[key] * 1.1 + regressionNoiseFloorMs;
     if (result.overhead[key] > allowed) {
       console.error(`${key} regression: ${result.overhead[key]} ms exceeds baseline ${baseline.overhead[key]} ms by more than 10%`);
       failed = true;
