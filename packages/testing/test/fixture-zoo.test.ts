@@ -196,6 +196,12 @@ describe("fixture zoo", () => {
       yield* Effect.promise(() => client.connect(transport));
       expect(transport.sessionId).toMatch(/^fixture-session-/u);
       expect(client.getServerVersion()).toEqual({ name: "fixture-2025-11-25", version: "1.0.0" });
+      const expected = expectedSnapshot(fixtureSpecs.legacy2025);
+      expect(client.getServerCapabilities()).toEqual(expected.capabilities);
+      const decoded = yield* decodeServerSnapshot(expected);
+      expect([...facetsOf(decoded)].sort()).toEqual(
+        ["annotations", "completions", "interactions", "prompts", "resourceTemplates", "resources", "structuredOutput", "tools"].sort(),
+      );
       const result = yield* Effect.promise(() => client.callTool({ name: "confirm_action", arguments: { action: "deploy" } }));
       expect(obj(arr(result.content)[0]).text).toBe("confirmed deploy");
       yield* Effect.promise(() => client.close());
@@ -209,6 +215,12 @@ describe("fixture zoo", () => {
       const client = new Client({ name: "fixture-zoo-test", version: "1.0.0" }, { capabilities: {} });
       yield* Effect.promise(() => client.connect(transport));
       expect(client.getServerVersion()).toEqual({ name: "fixture-2024-11-05", version: "1.0.0" });
+      const expected = expectedSnapshot(fixtureSpecs.sse2024);
+      expect(client.getServerCapabilities()).toEqual(expected.capabilities);
+      const decoded = yield* decodeServerSnapshot(expected);
+      expect([...facetsOf(decoded)].sort()).toEqual(
+        ["annotations", "completions", "interactions", "prompts", "resourceTemplates", "resources", "structuredOutput", "tools"].sort(),
+      );
       const tools = yield* Effect.promise(() => client.listTools());
       expect(tools.tools.length).toBe(3);
       expect(tools.nextCursor).toBe("tools:3");
