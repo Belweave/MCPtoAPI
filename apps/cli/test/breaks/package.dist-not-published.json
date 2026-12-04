@@ -1,0 +1,1 @@
+{ "fails": "packs only the publishable npm artifact with bundle metadata and declarations", "why": "Leaving dist out of files publishes a tarball whose bin and SDK entrypoints do not exist." }

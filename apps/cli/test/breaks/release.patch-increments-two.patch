@@ -1,0 +1,11 @@
+diff --git a/scripts/release.ts b/scripts/release.ts
+--- a/scripts/release.ts
++++ b/scripts/release.ts
+@@ -15,6 +15,6 @@ export const bumpVersion = (version: string, part: ReleasePart): string => {
+   const patch = Number(match[3]);
+   if (part === "major") return `${major + 1}.0.0`;
+   if (part === "minor") return `${major}.${minor + 1}.0`;
+-  if (part === "patch") return `${major}.${minor}.${patch + 1}`;
++  if (part === "patch") return `${major}.${minor}.${patch + 2}`;
+   throw new Error(`release part must be major, minor or patch, got ${part}`);
+ };
