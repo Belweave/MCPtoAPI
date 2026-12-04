@@ -1,0 +1,12 @@
+diff --git a/apps/cloud/src/worker.ts b/apps/cloud/src/worker.ts
+index c7c8993..7aaf0e6 100644
+--- a/apps/cloud/src/worker.ts
++++ b/apps/cloud/src/worker.ts
+@@ -82,7 +82,6 @@ export const makeWorker = (appLayer: Layer.Layer<never, never, HttpRouter.HttpRo
+       if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders });
+       const response = await app.handler(request);
+       const headers = new Headers(response.headers);
+-      for (const [name, value] of Object.entries(corsHeaders)) headers.set(name, value);
+       return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+     },
+     ready: app.ready,

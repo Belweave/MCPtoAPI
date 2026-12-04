@@ -1,6 +1,6 @@
 import * as Cloudflare from "@alchemy.run/cloudflare";
 import * as Alchemy from "alchemy";
-import { Effect } from "effect";
+import { Effect, Redacted } from "effect";
 
 const stages = ["dev", "staging", "prod"] as const;
 type Stage = (typeof stages)[number];
@@ -8,6 +8,8 @@ type Stage = (typeof stages)[number];
 const isStage = (stage: string): stage is Stage => (stages as readonly string[]).includes(stage);
 const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
 const buildSha = process.env.BUILD_SHA ?? "dev";
+/** 256-bit base64url root key per stage, from the deployer's environment; bound as a secret_text, never committed. */
+const rootKeyFor = (stage: string) => process.env[`MCPTOAPI_ROOT_KEY_${stage.toUpperCase()}`];
 
 export default Alchemy.Stack(
   "MCPtoAPI",
@@ -35,9 +37,25 @@ export default Alchemy.Stack(
       name: `mcptoapi-${stage}-webhooks`,
     });
 
+    const rootKey = rootKeyFor(stage);
+    if (rootKey === undefined) {
+      return yield* Effect.die(new Error(`MCPTOAPI_ROOT_KEY_${stage.toUpperCase()} is not set`));
+    }
+
     const gateway = yield* Cloudflare.Worker("Gateway", {
       name: `mcptoapi-gateway-${stage}`,
       main: "./src/worker.ts",
+      // The legacy MCP SDK imports Ajv statically; the connector never constructs it (see src/shims/ajv.ts).
+      build: {
+        input: {
+          resolve: {
+            alias: {
+              ajv: new URL("./src/shims/ajv.ts", import.meta.url).pathname,
+              "ajv-formats": new URL("./src/shims/ajv-formats.ts", import.meta.url).pathname,
+            },
+          },
+        },
+      },
       compatibility: {
         date: "2026-12-01",
         flags: ["nodejs_compat", "webcrypto_modern_algorithms"],
@@ -50,6 +68,12 @@ export default Alchemy.Stack(
           namespaceId: 1001,
           simple: { limit: 600, period: 60 },
         }),
+        // /v1/try dials arbitrary public upstreams, so it gets a much tighter per-address budget.
+        TRY_LIMITER: Cloudflare.RateLimit("TRY_LIMITER", {
+          namespaceId: 1002,
+          simple: { limit: 10, period: 60 },
+        }),
+        ROOT_KEY: Redacted.make(rootKey),
         ORG_DO: Cloudflare.DurableObject("OrgDO", { className: "OrgDO", storage: "sqlite" }),
         HELD_CALL_DO: Cloudflare.DurableObject("HeldCallDO", { className: "HeldCallDO", storage: "sqlite" }),
         WEBHOOKS: webhooks,

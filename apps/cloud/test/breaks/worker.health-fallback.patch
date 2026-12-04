@@ -1,8 +1,8 @@
 diff --git a/apps/cloud/src/worker.ts b/apps/cloud/src/worker.ts
-index 66329ad..adfea57 100644
+index c7c8993..7f95832 100644
 --- a/apps/cloud/src/worker.ts
 +++ b/apps/cloud/src/worker.ts
-@@ -14,7 +14,7 @@ const health = Effect.gen(function* () {
+@@ -23,7 +23,7 @@ const health = Effect.gen(function* () {
    const request = yield* HttpServerRequest.HttpServerRequest;
    return HttpServerResponse.jsonUnsafe({
      ok: true,

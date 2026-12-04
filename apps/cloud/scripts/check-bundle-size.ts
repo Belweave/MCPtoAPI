@@ -8,6 +8,10 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const outdir = resolve(root, "dist/bundle-check");
 const outfile = resolve(outdir, "worker.js");
 const budget = 350 * 1024;
+const workerAliases = {
+  ajv: resolve(root, "src/shims/ajv.ts"),
+  "ajv-formats": resolve(root, "src/shims/ajv-formats.ts"),
+};
 
 mkdirSync(outdir, { recursive: true });
 buildSync({
@@ -18,7 +22,9 @@ buildSync({
   platform: "neutral",
   target: "es2024",
   minify: true,
-  external: ["cloudflare:*"],
+  external: ["cloudflare:*", "node:*"],
+  conditions: ["workerd", "worker", "browser", "import"],
+  alias: workerAliases,
   logLevel: "silent",
 });
 

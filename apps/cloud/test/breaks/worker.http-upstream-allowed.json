@@ -1,0 +1,1 @@
+{"fails": "refuses plain-http, IP-literal and private upstream URLs in the hosted cloud", "why": "Dropping the https requirement lets /v1/try dial plaintext and internal endpoints from the hosted cloud."}
