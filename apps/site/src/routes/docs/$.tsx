@@ -39,7 +39,7 @@ export const Route = createFileRoute('/docs/$')({
       ...(path === '/docs' ? [] : [{ name: loaderData.title, path }]),
     ];
     return pageHead({
-      title: `${loaderData.title} — MCPtoAPI Docs`,
+      title: `${loaderData.title} | MCPtoAPI Docs`,
       description: loaderData.description ?? 'MCPtoAPI documentation for compiling MCP servers into APIs.',
       path,
       type: 'article',

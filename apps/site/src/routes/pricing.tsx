@@ -5,8 +5,8 @@ import { organizationJsonLd, pageHead } from '@/lib/seo';
 export const Route = createFileRoute('/pricing')({
   head: () =>
     pageHead({
-      title: 'Pricing — MCPtoAPI',
-      description: 'MCPtoAPI is free during beta and MIT-licensed for self-hosting.',
+      title: 'Pricing | MCPtoAPI',
+      description: 'MCPtoAPI Cloud is free during beta. Self-hosting is MIT licensed and free forever.',
       path: '/pricing',
       jsonLd: organizationJsonLd(),
     }),
