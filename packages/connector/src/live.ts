@@ -151,7 +151,7 @@ const listAll = async (
   const items: Array<unknown> = [];
   let cursor: string | undefined;
   do {
-    const page = await method({ cursor: cursor ?? "" }, { cacheMode: "bypass" });
+    const page = await method(cursor === undefined ? undefined : { cursor }, { cacheMode: "bypass" });
     items.push(...listItems(page, key));
     const nextCursor = asRecord(page).nextCursor;
     cursor = typeof nextCursor === "string" ? nextCursor : undefined;
@@ -174,6 +174,7 @@ const connectStreamable = (
       {
         capabilities: { elicitation: { form: {} } },
         inputRequired: { autoFulfill: false },
+        listMaxPages: Number.MAX_SAFE_INTEGER,
         ...(pinned === undefined
           ? { versionNegotiation: { mode: "auto" as const } }
           : modernPinned
