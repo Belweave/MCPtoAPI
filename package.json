@@ -1,0 +1,36 @@
+{
+  "name": "mcptoapi-monorepo",
+  "private": true,
+  "description": "MCPtoAPI: any MCP server, every API. Compiles MCP servers into REST, GraphQL, SDKs and webhooks.",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "bun@1.4.5",
+  "engines": {
+    "node": ">=26",
+    "bun": ">=1.4.5"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "prepare": "effect-tsgo patch --typescript",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "vitest run",
+    "test:breaks": "node scripts/check-breaks.ts",
+    "lint": "oxlint --deny-warnings",
+    "versions:check": "node scripts/check-exact-versions.ts",
+    "check": "bun run versions:check && bun run lint && bun run typecheck && bun run test && bun run test:breaks"
+  },
+  "devDependencies": {
+    "@effect/tsgo": "0.74.3",
+    "@effect/vitest": "4.2.0",
+    "@types/node": "26.6.11",
+    "effect": "4.2.0",
+    "oxlint": "1.96.0",
+    "turbo": "2.11.13",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

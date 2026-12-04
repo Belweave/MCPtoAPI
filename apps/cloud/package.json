@@ -1,0 +1,14 @@
+{
+  "name": "@mcptoapi/cloud",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Hosted cloud: Cloudflare Workers, Durable Objects, Workflows and Queues; infrastructure as code via Alchemy.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  }
+}

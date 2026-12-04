@@ -1,0 +1,26 @@
+# deps / build
+node_modules/
+dist/
+.turbo/
+.wrangler/
+.alchemy/
+.astro/
+.vite/
+coverage/
+*.tsbuildinfo
+
+# local-only
+reference/
+.delusional/
+.local/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# os / editor
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json

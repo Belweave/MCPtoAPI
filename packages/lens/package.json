@@ -1,0 +1,14 @@
+{
+  "name": "@mcptoapi/lens",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Declarative lenses (data), with a sandboxed code escape hatch and the built-in Executor lens (meta-tool expansion, app:// skill:// ui:// mapping, resume to interactions).",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  }
+}

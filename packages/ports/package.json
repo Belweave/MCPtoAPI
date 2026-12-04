@@ -1,0 +1,14 @@
+{
+  "name": "@mcptoapi/ports",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Service ports (Email, Model, Telemetry, Storage) and their adapters, including McpToolAdapter (dogfoods the IR).",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  }
+}

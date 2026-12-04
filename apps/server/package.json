@@ -1,0 +1,14 @@
+{
+  "name": "@mcptoapi/server",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Self-host Node server in a single Docker image; SQLite by default, Postgres opt-in.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  }
+}

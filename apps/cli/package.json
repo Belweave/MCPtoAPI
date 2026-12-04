@@ -1,0 +1,14 @@
+{
+  "name": "@mcptoapi/cli",
+  "version": "0.0.0",
+  "private": true,
+  "description": "`npx mcptoapi`: local gateway, deploy, call, events tail and device-code login.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "@mcptoapi/web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Dashboard: TanStack Start, React 19, Tailwind v4 and @effect/atom-react.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  }
+}

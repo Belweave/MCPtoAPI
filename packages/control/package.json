@@ -1,0 +1,14 @@
+{
+  "name": "@mcptoapi/control",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Control-plane domain plus the public management HttpApi (OpenAPI): orgs, projects, keys, snapshots and audit.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  }
+}

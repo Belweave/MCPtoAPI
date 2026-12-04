@@ -1,0 +1,14 @@
+{
+  "name": "@mcptoapi/connector",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Upstream MCP client. Puts the official SDK v2 (2026-07-28, 2025-11-25) and v1 (2024-11-05 to 2025-06-18, plus HTTP+SSE) behind one Effect service. Handles discovery into IR, OAuth (CIMD first, DCR fallback) and the PQ TLS posture probe.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  }
+}

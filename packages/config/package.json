@@ -1,0 +1,14 @@
+{
+  "name": "@mcptoapi/config",
+  "version": "0.0.0",
+  "private": true,
+  "description": "defineProject() TypeScript config plus a YAML loader; round-trips with the dashboard.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  }
+}

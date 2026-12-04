@@ -1,0 +1,17 @@
+{
+  "name": "@mcptoapi/ir",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Capability IR: a lossless model of MCP capabilities in Effect Schema. Exports a JSON Schema (open spec, mcptoapi.com/ir/v0), content-addressed snapshots and semver diffing.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "effect": "4.2.0"
+  }
+}

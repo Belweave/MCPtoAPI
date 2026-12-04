@@ -1,0 +1,14 @@
+{
+  "name": "@mcptoapi/testing",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Lab harness: fixture MCP server zoo, owned clock, no-network guard and transcript recorder.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  }
+}

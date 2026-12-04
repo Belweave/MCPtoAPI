@@ -1,0 +1,14 @@
+{
+  "name": "@mcptoapi/surface-kit",
+  "version": "0.0.0",
+  "private": true,
+  "description": "SurfaceCompiler interface plus the conformance kit every output surface must pass.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  }
+}
