@@ -487,6 +487,12 @@ const sseResponse = (response: GatewayResponse): GatewayResponse => {
 const expandTemplate = (template: string, values: Record<string, string>): string =>
   template.replace(/\{(\+?)([A-Za-z0-9_.]+)\}/gu, (_whole, _plus: string, name: string) => values[name] ?? "");
 
+const acceptWithoutEventStream = (accept: string | undefined): string | undefined => {
+  if (accept === undefined) return undefined;
+  const types = accept.split(",").map((part) => part.trim()).filter((part) => part.split(";")[0]!.trim().toLowerCase() !== "text/event-stream");
+  return types.length > 0 ? types.join(", ") : undefined;
+};
+
 interface ExecuteInput {
   readonly route: RouteTableEntry;
   readonly compiled: CompiledServer;
@@ -553,9 +559,10 @@ const executeRoute = (
       ).pipe(Effect.mapError(connectorFailure));
     }
 
+    const negotiationAccept = acceptWithoutEventStream(input.accept);
     let response: GatewayResponse;
-    if (input.route.kind === "tool") response = mapToolResult(result, input.accept, input.envelope);
-    else if (input.route.kind === "resource" || input.route.kind === "resourceTemplate") response = mapResourceResult(result, input.accept, input.envelope);
+    if (input.route.kind === "tool") response = mapToolResult(result, negotiationAccept, input.envelope);
+    else if (input.route.kind === "resource" || input.route.kind === "resourceTemplate") response = mapResourceResult(result, negotiationAccept, input.envelope);
     else response = jsonResponse(result);
     response = withHeaders(response, resultHeaders(result, input.requestUrl));
     if (acceptTypes(input.accept).includes("text/event-stream")) response = sseResponse(response);

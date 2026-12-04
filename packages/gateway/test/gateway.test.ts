@@ -5,7 +5,7 @@ import { HttpRouter } from "effect/http";
 import { McpUpstream, McpUpstreamLive } from "@mcptoapi/connector";
 import { snapshotDigest, type ServerSnapshot } from "@mcptoapi/ir";
 import { fixtureSpecs, startFixture, type FixtureHandle, type FixtureSpec } from "@mcptoapi/testing";
-import { GatewayLive, makeMemoryPorts, type MemoryKeySeed, type MemoryPortsSeed, type Project } from "@mcptoapi/gateway";
+import { CredentialResolver, GatewayLive, makeMemoryPorts, type MemoryKeySeed, type MemoryPortsSeed, type Project } from "@mcptoapi/gateway";
 
 const key = "test-key";
 
@@ -22,6 +22,7 @@ const makeRig = (
     readonly keys?: ReadonlyArray<MemoryKeySeed>;
     readonly rateLimit?: MemoryPortsSeed["rateLimit"];
     readonly publicDocs?: boolean;
+    readonly extraProjects?: ReadonlyArray<Project>;
   } = {},
 ) =>
   Effect.gen(function* () {
@@ -37,7 +38,7 @@ const makeRig = (
       servers: [{ slug: "fixture", target: { url: fixture.url }, snapshotDigest: digest, credentialMode: "none" }],
     };
     const memory = makeMemoryPorts({
-      projects: [project],
+      projects: [project, ...options.extraProjects ?? []],
       keys: options.keys ?? [{ key, projectId: project.id }],
       snapshots: [snapshot],
       ...(options.rateLimit === undefined ? {} : { rateLimit: options.rateLimit }),
@@ -210,20 +211,46 @@ describe("gateway end to end", () => {
       const body = yield* Effect.promise(() => response.text());
       expect(body).toContain("event: result");
       expect(body).toContain("fixture contents for a.txt");
+      const data = body.split("\n").find((line) => line.startsWith("data: "))?.slice(6);
+      expect(JSON.parse(data ?? "null")).toMatchObject({ status: "complete", result: { path: "a.txt" } });
     })),
   );
 
   it.effect("serves project-prefixed routes and rejects a key from the wrong project", () =>
     Effect.scoped(Effect.gen(function* () {
-      const rig = yield* makeRig(fixtureSpecs.modern);
+      const rig = yield* makeRig(fixtureSpecs.modern, {
+        extraProjects: [{ id: "project-2", orgId: "org-2", slug: "other", publicDocs: false, servers: [] }],
+      });
       const response = yield* Effect.promise(() => rig.app.handler(authed("/p/demo/v1/fixture/read_file?path=prefix.txt")));
       expect(response.status).toBe(200);
       expect(yield* Effect.promise(() => json(response))).toMatchObject({ path: "prefix.txt" });
       const foreign = yield* Effect.promise(() => rig.app.handler(new Request("http://other.test/p/other/v1/fixture/read_file?path=x", {
         headers: { authorization: `Bearer ${key}` },
       })));
-      expect(foreign.status).toBe(404);
+      expect(foreign.status).toBe(403);
     })),
+  );
+
+  it.effect("keeps per-consumer credentials scoped to the key subject", () =>
+    Effect.gen(function* () {
+      const server = { slug: "fixture", target: { url: "http://upstream.test" }, snapshotDigest: "sha256:test", credentialMode: "per-consumer" as const };
+      const project: Project = { id: "project-1", orgId: "org-1", slug: "demo", publicDocs: false, servers: [server] };
+      const memory = makeMemoryPorts({
+        projects: [project],
+        keys: [],
+        credentials: {
+          "project-1/fixture": { authorization: "Bearer shared" },
+          "project-1/fixture/alice": { authorization: "Bearer alice" },
+        },
+      });
+      yield* Effect.gen(function* () {
+        const credentials = yield* CredentialResolver;
+        const principal = { keyId: "key", orgId: "org-1", projectId: project.id, subject: "alice" };
+        expect(yield* credentials.headersFor(project, server, principal)).toEqual({ authorization: "Bearer alice" });
+        const anonymous = yield* Effect.flip(credentials.headersFor(project, server, { keyId: "key", orgId: "org-1", projectId: project.id }));
+        expect(anonymous.connectUrl).toBe("/connect/demo/fixture");
+      }).pipe(Effect.provide(memory.layer));
+    }),
   );
 
   it.effect("serves openapi.json with the request origin and Scalar docs without a key for public docs", () =>

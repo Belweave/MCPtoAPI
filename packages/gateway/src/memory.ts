@@ -97,9 +97,11 @@ const credentialLayer = (seed: MemoryPortsSeed) =>
     CredentialResolver.of({
       headersFor: (project, server, principal) => {
         if (server.credentialMode === "none") return Effect.succeed({});
-        const scoped = seed.credentials?.[`${project.id}/${server.slug}/${principal.subject ?? ""}`];
+        const scoped = principal.subject === undefined
+          ? undefined
+          : seed.credentials?.[`${project.id}/${server.slug}/${principal.subject}`];
         const shared = seed.credentials?.[`${project.id}/${server.slug}`];
-        const headers = scoped ?? shared;
+        const headers = server.credentialMode === "per-consumer" ? scoped : shared;
         if (headers !== undefined) return Effect.succeed(headers);
         return Effect.fail({
           _tag: "CredentialMissing" as const,
