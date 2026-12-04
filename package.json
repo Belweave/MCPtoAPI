@@ -21,8 +21,9 @@
     "test:breaks": "node scripts/check-breaks.ts",
     "lint": "oxlint --deny-warnings",
     "versions:check": "node scripts/check-exact-versions.ts",
-    "check": "bun run versions:check && bun run lint && bun run typecheck && bun run test && bun run bench:gateway && bun run test:breaks",
-    "bench:gateway": "cd packages/gateway && bun bench/gateway.ts"
+    "check": "bun run versions:check && bun run lint && bun run typecheck && bun run test && bun run bench:gateway && bun run bench:compile && bun run test:breaks",
+    "bench:gateway": "cd packages/gateway && bun bench/gateway.ts",
+    "bench:compile": "cd packages/surface-graphql && bun bench/compile.ts"
   },
   "devDependencies": {
     "@effect/tsgo": "0.74.3",

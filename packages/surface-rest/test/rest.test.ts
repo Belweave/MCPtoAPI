@@ -322,45 +322,6 @@ describe("REST/OpenAPI surface", () => {
     }),
   );
 
-  it("compiles a 500-tool snapshot in under 50 ms", async () => {
-    const tools = Array.from({ length: 500 }, (_, index) => {
-      const readOnly = index % 3 === 0;
-      return {
-        name: `tool_${index}`,
-        inputSchema: {
-          type: "object",
-          properties: { q: { type: "string" }, limit: { type: "integer" } },
-          required: ["q"],
-        },
-        ...(index % 2 === 0 ? { outputSchema: { type: "object", properties: { ok: { type: "boolean" } } } } : {}),
-        ...(readOnly ? { annotations: { readOnlyHint: true } } : {}),
-      };
-    });
-    const snapshot = await Effect.runPromise(
-      decodeServerSnapshot({
-        ...emptySnapshotJson,
-        server: { name: "bench", version: "1.0.0" },
-        capabilities: { tools: {} },
-        tools,
-      }),
-    );
-    const run = () => Effect.runPromise(compileRest({ servers: [mount(snapshot)] }).pipe(Effect.provide(Digest.layerWebCrypto)));
-    await run();
-    const times: number[] = [];
-    for (let index = 0; index < 7; index++) {
-      const started = performance.now();
-      const compiled = await run();
-      expect(compiled.routes).toHaveLength(500);
-      times.push(performance.now() - started);
-    }
-    times.sort((a, b) => a - b);
-    const median = times[3]!;
-    console.log(
-      `compile benchmark: 500 tools median=${median.toFixed(2)}ms runs=[${times.map((time) => time.toFixed(2)).join(", ")}]ms`,
-    );
-    expect(median).toBeLessThan(50);
-  });
-
   it.effect("routes use the project's mount slug, and two servers reporting the same name can both be mounted", () =>
     Effect.gen(function* () {
       const snapshot = yield* decodeRich;
