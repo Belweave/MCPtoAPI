@@ -140,7 +140,6 @@ const listItems = (value: unknown, key: string): Array<unknown> => {
   return Array.isArray(items) ? items : [];
 };
 
-const capabilityRecord = (value: unknown): JsonObject => asRecord(value);
 
 const negotiatedVersion = (client: SessionClient): string | undefined => client.getNegotiatedProtocolVersion?.();
 
@@ -285,6 +284,8 @@ const serverInfoFrom = (client: SessionClient): { name: string; version: string;
   const metaServer = asRecord(meta[SERVER_INFO_META_KEY]);
   const instructions = client.getInstructions?.() ?? (typeof discover.instructions === "string" ? discover.instructions : undefined);
   return {
+    ...metaServer,
+    ...version,
     name: typeof version.name === "string" ? version.name : typeof metaServer.name === "string" ? metaServer.name : "unknown",
     version: typeof version.version === "string" ? version.version : typeof metaServer.version === "string" ? metaServer.version : "unknown",
     ...(typeof version.title === "string"
@@ -296,17 +297,9 @@ const serverInfoFrom = (client: SessionClient): { name: string; version: string;
   };
 };
 
-const capabilitiesFrom = (value: unknown): ServerSnapshot["capabilities"] => {
-  const capabilities = asRecord(value);
-  const result: Record<string, unknown> = {};
-  if (capabilities.tools !== undefined) result.tools = capabilityRecord(capabilities.tools);
-  if (capabilities.resources !== undefined) result.resources = capabilityRecord(capabilities.resources);
-  if (capabilities.prompts !== undefined) result.prompts = capabilityRecord(capabilities.prompts);
-  if (capabilities.completions !== undefined) result.completions = capabilityRecord(capabilities.completions);
-  if (capabilities.logging !== undefined) result.logging = capabilityRecord(capabilities.logging);
-  if (capabilities.extensions !== undefined) result.extensions = capabilityRecord(capabilities.extensions);
-  return result as ServerSnapshot["capabilities"];
-};
+const capabilitiesFrom = (value: unknown): ServerSnapshot["capabilities"] =>
+  // Lossless (ADR-0002): every capability key the server sent, known or not, goes into the IR.
+  ({ ...asRecord(value) }) as ServerSnapshot["capabilities"];
 
 const decodeSnapshot = (target: UpstreamTarget, snapshot: unknown) =>
   decodeServerSnapshot(snapshot).pipe(

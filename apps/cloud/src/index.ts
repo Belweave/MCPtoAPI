@@ -1,6 +1,4 @@
 /**
- * Hosted cloud: Cloudflare Workers, Durable Objects, Workflows and Queues; infrastructure as code via Alchemy.
- *
- * Design: docs/adr (ADR-0008). Not implemented yet.
+ * @mcptoapi/cloud: hosted Cloudflare Workers scaffold (ADR-0008).
  */
-export {};
+export * from "./worker.ts";

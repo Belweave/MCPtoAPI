@@ -1,0 +1,1 @@
+{ "fails": "keeps fields the IR does not model yet, verbatim", "why": "Closed structs silently drop new spec fields (icons, execution, tasks, experimental) and break the lossless IR." }
