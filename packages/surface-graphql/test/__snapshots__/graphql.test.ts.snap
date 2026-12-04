@@ -1,0 +1,281 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`GraphQL surface > matches the SDL golden snapshot for a rich snapshot 1`] = `
+""""Arbitrary JSON. Used where JSON Schema has no faithful GraphQL type."""
+scalar JSON
+
+"""Answers to a previous InputRequired branch."""
+input ContinueInput {
+  requestState: String!
+  inputResponses: JSON!
+}
+
+"""The call needs more input before it can continue."""
+type InputRequired {
+  requestState: String!
+  inputRequests: JSON!
+}
+
+type PageInfo {
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+  startCursor: String
+  endCursor: String
+}
+
+type Query {
+  """Project tracking"""
+  linear: LinearQuery!
+}
+
+type LinearQuery {
+  """List issues in a team"""
+  list_issues(
+    """Tool input shaped from the upstream JSON Schema."""
+    input: LinearListIssuesInput!
+
+    """Continuation answers for a previous InputRequired result."""
+    continue: ContinueInput
+  ): LinearListIssuesResult
+  search_issues(
+    """Tool input shaped from the upstream JSON Schema."""
+    input: LinearSearchIssuesInput!
+
+    """Continuation answers for a previous InputRequired result."""
+    continue: ContinueInput
+  ): LinearSearchIssuesResult
+
+  """
+  Resource reads plus a Relay-style connection over snapshot resource metadata.
+  """
+  resources: LinearResources!
+  prompts: LinearPrompts!
+
+  """Complete a prompt or resource argument."""
+  complete(
+    """Tool input shaped from the upstream JSON Schema."""
+    input: LinearCompleteInput!
+
+    """Continuation answers for a previous InputRequired result."""
+    continue: ContinueInput
+  ): JSON
+}
+
+union LinearListIssuesResult = LinearListIssuesOutput | InputRequired
+
+type LinearListIssuesOutput {
+  issues: [LinearListIssuesOutputIssuesItem!]!
+  nextCursor: String
+}
+
+type LinearListIssuesOutputIssuesItem {
+  id: String!
+  title: String!
+  state: LinearListIssuesOutputIssuesItemStateEnum
+}
+
+enum LinearListIssuesOutputIssuesItemStateEnum {
+  TODO
+  IN_PROGRESS
+  DONE
+}
+
+input LinearListIssuesInput {
+  """Team key"""
+  team: String!
+  limit: Int
+  state: LinearListIssuesInputStateEnum
+}
+
+enum LinearListIssuesInputStateEnum {
+  TODO
+  IN_PROGRESS
+  DONE
+}
+
+union LinearSearchIssuesResult = LinearSearchIssuesOutput | InputRequired
+
+"""
+JSON payload wrapper. GraphQL unions cannot contain scalar output directly.
+"""
+type LinearSearchIssuesOutput {
+  value: JSON
+}
+
+input LinearSearchIssuesInput {
+  filter: LinearSearchIssuesInputFilter!
+}
+
+input LinearSearchIssuesInputFilter {
+  text: String
+}
+
+type LinearResources {
+  """
+  Relay-style connection over the resource metadata pinned in this snapshot.
+  """
+  list(first: Int, after: String, before: String, last: Int): LinearResourceConnection!
+
+  """All teams"""
+  teams(continue: ContinueInput): JSON
+
+  """All projects"""
+  projects(continue: ContinueInput): JSON
+  resourceTemplates: LinearResourceTemplates!
+}
+
+type LinearResourceConnection {
+  edges: [LinearResourceEdge!]!
+  pageInfo: PageInfo!
+}
+
+type LinearResourceEdge {
+  node: LinearResource!
+  cursor: String!
+}
+
+type LinearResource {
+  uri: String!
+  name: String!
+  title: String
+  description: String
+  mimeType: String
+  size: Int
+
+  """The resource metadata exactly as recorded in the IR."""
+  json: JSON!
+}
+
+type LinearResourceTemplates {
+  """One issue"""
+  issue(
+    """Tool input shaped from the upstream JSON Schema."""
+    input: LinearIssueInput!
+
+    """Continuation answers for a previous InputRequired result."""
+    continue: ContinueInput
+  ): JSON
+
+  """One file by path"""
+  file(
+    """Tool input shaped from the upstream JSON Schema."""
+    input: LinearFileInput!
+
+    """Continuation answers for a previous InputRequired result."""
+    continue: ContinueInput
+  ): JSON
+}
+
+input LinearIssueInput {
+  team: String!
+  issue: String!
+}
+
+input LinearFileInput {
+  path: String!
+}
+
+type LinearPrompts {
+  """Triage a ticket"""
+  triage(
+    """Tool input shaped from the upstream JSON Schema."""
+    input: LinearTriageInput!
+
+    """Continuation answers for a previous InputRequired result."""
+    continue: ContinueInput
+  ): JSON
+}
+
+input LinearTriageInput {
+  """Ticket text"""
+  ticket: String!
+}
+
+input LinearCompleteInput {
+  """Prompt or resource reference being completed."""
+  ref: JSON!
+  argument: LinearCompleteInputArgument!
+}
+
+input LinearCompleteInputArgument {
+  name: String!
+  value: String!
+}
+
+type Mutation {
+  """Project tracking"""
+  linear: LinearMutation!
+}
+
+type LinearMutation {
+  update_issue(
+    """Tool input shaped from the upstream JSON Schema."""
+    input: LinearUpdateIssueInput!
+
+    """Continuation answers for a previous InputRequired result."""
+    continue: ContinueInput
+  ): LinearUpdateIssueResult
+  create_issue(
+    """Tool input shaped from the upstream JSON Schema."""
+    input: LinearCreateIssueInput!
+
+    """Continuation answers for a previous InputRequired result."""
+    continue: ContinueInput
+  ): LinearCreateIssueResult
+}
+
+union LinearUpdateIssueResult = LinearUpdateIssueOutputVariant1 | LinearUpdateIssueOutputVariant2 | InputRequired
+
+type LinearUpdateIssueOutputVariant1 {
+  issue: LinearUpdateIssueOutputVariant1Issue!
+}
+
+type LinearUpdateIssueOutputVariant1Issue {
+  id: String
+}
+
+type LinearUpdateIssueOutputVariant2 {
+  archived: Boolean!
+}
+
+input LinearUpdateIssueInput {
+  id: String!
+}
+
+union LinearCreateIssueResult = LinearCreateIssueOutput | InputRequired
+
+type LinearCreateIssueOutput {
+  issue: LinearCreateIssueOutputIssue!
+}
+
+type LinearCreateIssueOutputIssue {
+  id: String!
+}
+
+input LinearCreateIssueInput {
+  issue: LinearCreateIssueInputIssue!
+  notify: Boolean
+}
+
+input LinearCreateIssueInputIssue {
+  title: String!
+}
+
+type Subscription {
+  """Project tracking"""
+  linear: LinearSubscription!
+}
+
+type LinearSubscription {
+  """An issue changed"""
+  issue_updated(input: LinearIssueUpdatedInput!): LinearIssueUpdatedPayload
+}
+
+type LinearIssueUpdatedPayload {
+  id: String!
+}
+
+input LinearIssueUpdatedInput {
+  team: String!
+}"
+`;

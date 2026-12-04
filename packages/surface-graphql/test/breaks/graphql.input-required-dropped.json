@@ -1,0 +1,4 @@
+{
+  "fails": "compiles namespaced query, mutation and subscription operations with a valid schema and route table",
+  "why": "Removing InputRequired from tool result unions makes interactive calls unrepresentable."
+}

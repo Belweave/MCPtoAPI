@@ -1,0 +1,13 @@
+diff --git a/packages/surface-graphql/src/runtime.ts b/packages/surface-graphql/src/runtime.ts
+index 702a4f2..21c4abb 100644
+--- a/packages/surface-graphql/src/runtime.ts
++++ b/packages/surface-graphql/src/runtime.ts
+@@ -58,7 +58,7 @@ const problemError = (
+   problem: Readonly<Record<string, unknown>>,
+ ): GraphQLError =>
+   new GraphQLError(message, {
+-    extensions: { problem },
++    extensions: {},
+   });
+ 
+ export const runtimeNotBoundError = (): GraphQLError =>

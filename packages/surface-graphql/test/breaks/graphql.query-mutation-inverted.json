@@ -1,0 +1,4 @@
+{
+  "fails": "compiles namespaced query, mutation and subscription operations with a valid schema and route table",
+  "why": "Inverting the annotation-derived GraphQL operation puts read-only tools under Mutation and write tools under Query."
+}

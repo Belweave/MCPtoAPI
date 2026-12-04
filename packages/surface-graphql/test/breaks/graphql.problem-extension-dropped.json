@@ -1,0 +1,4 @@
+{
+  "fails": "surfaces MCP isError as a GraphQL error with extensions.problem",
+  "why": "Dropping extensions.problem hides the problem+json shape required for upstream tool errors."
+}

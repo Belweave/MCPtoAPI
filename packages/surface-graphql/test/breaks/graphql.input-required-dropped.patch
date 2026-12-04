@@ -1,0 +1,13 @@
+diff --git a/packages/surface-graphql/src/compile.ts b/packages/surface-graphql/src/compile.ts
+index 379705b..b577b79 100644
+--- a/packages/surface-graphql/src/compile.ts
++++ b/packages/surface-graphql/src/compile.ts
+@@ -273,7 +273,7 @@ const compileToolField = (
+ 
+   const resultType = new GraphQLUnionType({
+     name: context.typeNames.allocateType(`${serverType}${toolType}Result`),
+-    types: [...outputMembers, inputRequiredType],
++    types: outputMembers,
+     resolveType: (value, graphqlContext, info) => {
+       if (isInputRequiredPayload(value)) return inputRequiredType.name;
+       if (outputUnion?.resolveType != null) return outputUnion.resolveType(value, graphqlContext, info, outputUnion);
