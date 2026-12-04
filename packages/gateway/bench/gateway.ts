@@ -115,8 +115,15 @@ if (writeBaseline) {
   for (const key of ["p50", "p99"] as const) {
     const allowed = baseline.overhead[key] * 1.1 + regressionNoiseFloorMs;
     if (result.overhead[key] > allowed) {
-      console.error(`${key} regression: ${result.overhead[key]} ms exceeds baseline ${baseline.overhead[key]} ms by more than 10%`);
-      failed = true;
+      // The baseline is one machine's measurement, so it gates only where it was taken (GATEWAY_BENCH_STRICT=1).
+      // Everywhere else the ADR-0016 absolute budget above is the gate and this is a signal to look.
+      const message = `${key} regression: ${result.overhead[key]} ms exceeds baseline ${baseline.overhead[key]} ms by more than 10%`;
+      if (process.env.GATEWAY_BENCH_STRICT === "1") {
+        console.error(message);
+        failed = true;
+      } else {
+        console.warn(`warning: ${message} (baseline gates only with GATEWAY_BENCH_STRICT=1)`);
+      }
     }
   }
 }
