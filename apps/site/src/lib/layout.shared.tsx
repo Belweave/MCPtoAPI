@@ -1,14 +1,11 @@
 import type { BaseLayoutProps } from 'fumadocs-ui/layouts/shared';
+import { Logo } from '@/components/brand';
 import { gitConfig } from './shared';
 
 export function baseOptions(): BaseLayoutProps {
   return {
     nav: {
-      title: (
-        <span className="font-mono text-sm font-semibold tracking-tight">
-          <span className="text-fd-primary">mcp</span>toapi
-        </span>
-      ),
+      title: <Logo tone="auto" />,
     },
     githubUrl: `https://github.com/${gitConfig.user}/${gitConfig.repo}`,
     links: [

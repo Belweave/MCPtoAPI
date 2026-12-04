@@ -1,7 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { generateOGImage } from 'fumadocs-ui/og/takumi';
+import { ogImage } from '@/lib/og';
 import { source } from '@/lib/source';
-import { appName } from '@/lib/shared';
 
 export const Route = createFileRoute('/og/docs/$')({
   server: {
@@ -10,13 +9,7 @@ export const Route = createFileRoute('/og/docs/$')({
         const slugs = (params._splat?.split('/') ?? []).filter((value) => value.length > 0).slice(0, -1);
         const page = source.getPage(slugs);
         if (!page) return new Response(undefined, { status: 404 });
-
-        return generateOGImage({
-          title: page.data.title,
-          description: page.data.description,
-          site: appName,
-          format: 'webp',
-        });
+        return ogImage({ label: 'Docs', title: page.data.title ?? 'MCPtoAPI docs', ...(page.data.description ? { description: page.data.description } : {}) });
       },
     },
   },
