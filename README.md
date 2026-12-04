@@ -28,7 +28,7 @@ upstream becomes a diffable, semver-versioned snapshot, and new surfaces are plu
 | `packages/vault` | Symmetric-only, post-quantum-conservative credential encryption |
 | `packages/control` | Control plane and the public management API |
 | `packages/ports` | Bring-your-own services: email, models, telemetry, storage |
-| `packages/sdk` | `mcptoapi` on npm: embed the gateway in any app |
+| `packages/sdk` | `@mcptoapi/sdk`: embed the gateway in any app; re-exported by the publishable CLI package |
 | `apps/*` | cloud (Cloudflare), server (Docker), web (dashboard), marketing, docs, cli |
 
 ## Develop

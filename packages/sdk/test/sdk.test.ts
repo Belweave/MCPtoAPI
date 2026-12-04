@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import { fixtureSpecs, startFixture } from "@mcptoapi/testing";
-import { createGateway } from "mcptoapi";
+import { createGateway } from "@mcptoapi/sdk";
 
 describe("mcptoapi sdk", () => {
   it.effect("discovers servers and serves gateway fetches without Effect types at the edge", () =>
