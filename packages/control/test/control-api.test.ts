@@ -90,6 +90,22 @@ describe("control plane HTTP API and SQL stores", () => {
     expect((await request("GET", "/api/orgs", undefined, "wrong")).status).toBe(401);
   });
 
+  it("discovers a server URL from the host, pins its snapshot and returns both", async () => {
+    const org = await json(await request("POST", "/api/orgs", { slug: "discovery", name: "Discovery" }));
+    const discovered = await request("POST", `/api/orgs/${org.id}/discover`, { url: "https://mcp.example.test/mcp" });
+    expect(discovered.status).toBe(201);
+    const body = await json(discovered);
+    expect(body.digest).toMatch(/^sha256:/u);
+    expect(body.snapshot.server).toEqual({ name: "fixture", version: "1.1.0" });
+    const pinned = await request("GET", `/api/orgs/${org.id}/snapshots/${body.digest}`);
+    expect(pinned.status).toBe(200);
+    expect((await json(pinned)).server.version).toBe("1.1.0");
+    const audit = await json(await request("GET", `/api/orgs/${org.id}/audit`));
+    expect(audit.some((entry: any) => entry.action === "snapshot.discover" && entry.resourceId === body.digest)).toBe(true);
+    const stdio = await request("POST", `/api/orgs/${org.id}/discover`, { url: "stdio:", transport: "stdio" });
+    expect(stdio.status).toBe(400);
+  });
+
   it("manages every resource and round-trips keys and credentials through the gateway stores", async () => {
     const createdOrg = await request("POST", "/api/orgs", { slug: "acme", name: "Acme" });
     expect(createdOrg.status).toBe(201);

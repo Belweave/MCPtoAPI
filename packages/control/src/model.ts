@@ -99,6 +99,13 @@ export const SnapshotReference = Schema.Struct({
 });
 export type SnapshotReference = typeof SnapshotReference.Type;
 
+/** A network MCP server to discover. Stdio upstreams are attached with their command, never discovered by URL. */
+export const DiscoverServerInput = Schema.Struct({
+  url: Schema.String,
+  transport: Schema.optionalKey(Schema.Literals(["auto", "streamable-http", "sse"])),
+});
+export type DiscoverServerInput = typeof DiscoverServerInput.Type;
+
 export const ApiKeyMetadata = Schema.Struct({
   id: Schema.String,
   orgId: Schema.String,

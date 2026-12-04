@@ -7,6 +7,7 @@ export type SessionState =
 
 export const sessionStateAtom = Atom.make<SessionState>({ status: 'loading' }).pipe(Atom.keepAlive);
 
+/** Kept in sessionStorage: the admin token lives only as long as the tab, never across browser restarts. */
 export const dashboardSessionKey = 'mcptoapi.dashboard.session.v1';
 
 export const readStoredSession = (storage: Pick<Storage, 'getItem'>): DashboardSession | null => {

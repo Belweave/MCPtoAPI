@@ -11,7 +11,7 @@ import {
   listOrgs,
   listProjects,
   listServers,
-  putSnapshot,
+  discoverSnapshot,
   getSnapshot,
   revokeApiKey,
   type ApiKeyCreated,
@@ -282,7 +282,7 @@ export function DashboardPage() {
     <DashboardHome
       session={sessionState.session}
       onSignOut={() => {
-        writeStoredSession(window.localStorage, null);
+        writeStoredSession(window.sessionStorage, null);
         setSessionState({ status: 'ready', session: null });
       }}
     />
@@ -292,7 +292,7 @@ export function DashboardPage() {
 export function SessionRestore() {
   const [, setSessionState] = useAtom(sessionStateAtom);
   useEffect(() => {
-    setSessionState({ status: 'ready', session: readStoredSession(window.localStorage) });
+    setSessionState({ status: 'ready', session: readStoredSession(window.sessionStorage) });
   }, [setSessionState]);
   return null;
 }
@@ -312,7 +312,7 @@ function DashboardHome({ session, onSignOut }: { readonly session: DashboardSess
   const [keyName, setKeyName] = useState('');
   const [newKey, setNewKey] = useState<ApiKeyCreated | null>(null);
   const [serverUrl, setServerUrl] = useState('');
-  const [preview, setPreview] = useState<{ readonly url: string; readonly snapshot: ServerSnapshot } | null>(null);
+  const [preview, setPreview] = useState<{ readonly url: string; readonly digest: string; readonly snapshot: ServerSnapshot } | null>(null);
   const [claimSlug, setClaimSlug] = useState('server');
   const [busy, setBusy] = useState<string | null>(null);
   const [projectDataVersion, setProjectDataVersion] = useState(0);
@@ -460,23 +460,9 @@ function DashboardHome({ session, onSignOut }: { readonly session: DashboardSess
     setError(null);
     setPreview(null);
     try {
-      const response = await fetch('/api/discover', {
-        method: 'POST',
-        headers: {
-          authorization: `Bearer ${session.token}`,
-          'content-type': 'application/json',
-        },
-        body: JSON.stringify({ url: serverUrl.trim(), controlBase: session.controlBase }),
-      });
-      const body: unknown = await response.json();
-      if (!response.ok) {
-        const message = typeof body === 'object' && body !== null && 'error' in body && typeof body.error === 'string'
-          ? body.error
-          : `Discovery returned ${response.status}`;
-        throw new Error(message);
-      }
-      const snapshot = body as ServerSnapshot;
-      setPreview({ url: serverUrl.trim(), snapshot });
+      if (org === undefined) return;
+      const { digest, snapshot } = await discoverSnapshot<ServerSnapshot>(session, org.id, serverUrl.trim());
+      setPreview({ url: serverUrl.trim(), digest, snapshot });
       setClaimSlug(slugify(snapshot.server.name));
     } catch (cause) {
       setError(messageOf(cause, 'Could not discover server'));
@@ -490,12 +476,11 @@ function DashboardHome({ session, onSignOut }: { readonly session: DashboardSess
     setBusy('add-server');
     setError(null);
     try {
-      const reference = await putSnapshot(session, org.id, preview.snapshot);
       const attached = await attachServer(session, org.id, project.id, {
         slug: slugify(claimSlug),
         url: preview.url,
         transport: 'auto',
-        snapshotDigest: reference.digest,
+        snapshotDigest: preview.digest,
         credentialMode: 'none',
       });
       setPreview(null);

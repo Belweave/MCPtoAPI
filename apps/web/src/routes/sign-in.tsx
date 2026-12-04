@@ -25,7 +25,7 @@ function SignInRoute() {
         setError(null);
         listOrgs(session)
           .then(() => {
-            writeStoredSession(window.localStorage, session);
+            writeStoredSession(window.sessionStorage, session);
             setSessionState({ status: 'ready', session });
             void navigate({ to: '/app' });
           })

@@ -14,7 +14,6 @@ import {
   controlBaseRejection,
   curlCommand,
   endpointPath,
-  upstreamUrlRejection,
   type ApiKeyCreated,
   type Project,
   type ProjectServer,
@@ -196,15 +195,12 @@ describe('dashboard public rendered surface', () => {
     expect(css).toContain('#eaeae6');
   });
 
-  it('keeps control URLs normalized and rejects unsafe discovery URLs', () => {
+  it('keeps control URLs normalized and rejects unsafe control bases', () => {
     expect(controlApiUrl('/api/', '/orgs')).toBe('/api/orgs');
     expect(controlApiUrl('https://control.example.com/api/', '/orgs')).toBe('https://control.example.com/api/orgs');
     expect(controlBaseRejection('//evil.example/api')).toContain('protocol-relative');
     expect(controlBaseRejection('http://control.example.com/api')).toContain('https');
     expect(controlBaseRejection('http://127.0.0.1:3000/api')).toBeUndefined();
-    expect(upstreamUrlRejection('https://user:pass@mcp.example.com')).toContain('credentials');
-    expect(upstreamUrlRejection('https://127.0.0.1/mcp')).toContain('public host');
-    expect(upstreamUrlRejection('http://127.0.0.1:3000/mcp', { allowLoopback: true })).toBeUndefined();
-    expect(upstreamUrlRejection('http://example.com/mcp', { allowLoopback: true })).toBe('URL must use https');
+    expect(controlBaseRejection('https://user:pass@control.example.com/api')).toContain('credentials');
   });
 });

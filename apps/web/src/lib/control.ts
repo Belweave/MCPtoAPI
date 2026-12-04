@@ -140,8 +140,9 @@ export const createProject = (
   orgId: string,
   input: { readonly slug: string; readonly publicSlug?: string; readonly name: string; readonly publicDocs?: boolean },
 ) => controlFetch<Project>(session, `/orgs/${orgId}/projects`, { method: 'POST', body: input });
-export const putSnapshot = (session: DashboardSession, orgId: string, snapshot: unknown) =>
-  controlFetch<{ readonly digest: string }>(session, `/orgs/${orgId}/snapshots`, { method: 'POST', body: snapshot });
+/** The control plane dials the server, pins the snapshot and returns both. The dashboard never dials upstreams. */
+export const discoverSnapshot = <T>(session: DashboardSession, orgId: string, url: string) =>
+  controlFetch<{ readonly digest: string; readonly snapshot: T }>(session, `/orgs/${orgId}/discover`, { method: 'POST', body: { url } });
 export const getSnapshot = <T>(session: DashboardSession, orgId: string, digest: string) =>
   controlFetch<T>(session, `/orgs/${orgId}/snapshots/${encodeURIComponent(digest)}`);
 export const attachServer = (

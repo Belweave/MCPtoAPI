@@ -13,4 +13,3 @@ export { controlApiUrl, controlBaseRejection, defaultControlBase, normalizeContr
 export type { ApiKeyCreated, ApiKeyMetadata, DashboardSession, Org, Project, ProjectServer } from './lib/control';
 export { curlCommand, endpointPath, facetLabels, gatewayOrigin, keyStatus, slugify, toolMethod } from './lib/format';
 export { readStoredSession } from './lib/session';
-export { upstreamUrlRejection } from './lib/upstream-policy';

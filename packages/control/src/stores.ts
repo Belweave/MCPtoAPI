@@ -483,6 +483,24 @@ const makeStores = Effect.gen(function* () {
     return { digest };
   });
 
+  const discoverSnapshot: ControlPlane["Service"]["discoverSnapshot"] = Effect.fnUntraced(function* (orgId, input, actor) {
+    yield* requireOrg(orgId);
+    const upstream = yield* Effect.serviceOption(McpUpstream);
+    if (Option.isNone(upstream)) {
+      return yield* new DiscoveryUnavailable({ message: "McpUpstream is not provided to this control-plane host" });
+    }
+    const target: UpstreamTarget = {
+      url: input.url,
+      ...(input.transport === undefined ? {} : { transport: input.transport }),
+    };
+    const snapshot = yield* upstream.value.discover(target).pipe(
+      Effect.mapError((error) => new DiscoveryFailed({ message: `${error._tag}: ${error.message}` })),
+    );
+    const digest = yield* putSnapshotInternal(orgId, snapshot);
+    yield* audit(orgId, actor, "snapshot.discover", "snapshot", digest, { url: input.url });
+    return { digest, snapshot };
+  });
+
   const getSnapshot: ControlPlane["Service"]["getSnapshot"] = Effect.fnUntraced(function* (orgId, digest) {
     yield* requireOrg(orgId);
     const rows = yield* exec(sql`
@@ -769,6 +787,7 @@ const makeStores = Effect.gen(function* () {
     deleteServer,
     refreshServer,
     refreshServerByProjectId,
+    discoverSnapshot,
     createApiKey,
     listApiKeys,
     revokeApiKey,
