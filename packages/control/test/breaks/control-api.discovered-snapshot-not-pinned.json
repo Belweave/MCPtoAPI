@@ -1,0 +1,1 @@
+{ "fails": "discovers a server URL from the host, pins its snapshot and returns both", "why": "Returning a digest without storing the snapshot lets the dashboard attach a server whose snapshot the gateway can never load." }

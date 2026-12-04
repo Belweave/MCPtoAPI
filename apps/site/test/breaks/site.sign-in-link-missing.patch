@@ -1,0 +1,12 @@
+diff --git a/apps/site/src/components/site-header.tsx b/apps/site/src/components/site-header.tsx
+--- a/apps/site/src/components/site-header.tsx
++++ b/apps/site/src/components/site-header.tsx
+@@ -4,7 +4,7 @@
+ 
+ export const githubUrl = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;
+ /** The dashboard is a separate app, so it is a document navigation, not a router link. */
+-export const appUrl = '/sign-in';
++export const appUrl = '/app';
+ 
+ /**
+  * One header for every page, rendered once by the root route so it never remounts: the logo and nav sit at the

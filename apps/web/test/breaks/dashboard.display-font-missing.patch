@@ -1,0 +1,12 @@
+diff --git a/apps/web/src/styles.css b/apps/web/src/styles.css
+--- a/apps/web/src/styles.css
++++ b/apps/web/src/styles.css
+@@ -38,7 +38,7 @@
+ 
+ @font-face {
+   font-family: 'OpenMono';
+-  src: url('/fonts/OpenMono-ExtraCondensedBlack.woff2') format('woff2');
++  src: url('/fonts/OpenMono-Bold.woff2') format('woff2');
+   font-weight: 900;
+   font-style: normal;
+   font-stretch: 62.5%;

@@ -32,6 +32,7 @@ export const ControlApiHandlersLive = HttpApiBuilder.group(
 
       putSnapshot: ({ params, payload }) => withActor((actor) => control.putSnapshot(params.orgId, payload, actor)),
       getSnapshot: ({ params }) => control.getSnapshot(params.orgId, params.digest),
+      discoverSnapshot: ({ params, payload }) => withActor((actor) => control.discoverSnapshot(params.orgId, payload, actor)),
 
       attachServer: ({ params, payload }) =>
         withActor((actor) => control.attachServer(params.orgId, params.projectId, payload, actor)),

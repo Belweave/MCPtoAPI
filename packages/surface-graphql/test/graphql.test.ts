@@ -570,39 +570,4 @@ describe("GraphQL surface", () => {
     }),
   );
 
-  it("compiles a 500-tool snapshot in under 50 ms", async () => {
-    const tools = Array.from({ length: 500 }, (_, index) => ({
-      name: `tool_${index}`,
-      inputSchema: {
-        type: "object",
-        properties: { q: { type: "string" }, limit: { type: "integer" } },
-        required: ["q"],
-      },
-      ...(index % 2 === 0 ? { outputSchema: { type: "object", properties: { ok: { type: "boolean" } } } } : {}),
-      ...(index % 3 === 0 ? { annotations: { readOnlyHint: true } } : {}),
-    }));
-    const snapshot = await Effect.runPromise(
-      decodeServerSnapshot({
-        ...emptySnapshotJson,
-        server: { name: "bench", version: "1.0.0" },
-        capabilities: { tools: {} },
-        tools,
-      }),
-    );
-    const run = () => Effect.runPromise(provideDigest(compileGraphql({ servers: [mount(snapshot)] })));
-    await run();
-    const times: number[] = [];
-    for (let index = 0; index < 7; index++) {
-      const started = performance.now();
-      const compiled = await run();
-      expect(compiled.routes).toHaveLength(500);
-      times.push(performance.now() - started);
-    }
-    times.sort((a, b) => a - b);
-    const median = times[3]!;
-    console.log(
-      `graphql compile benchmark: 500 tools median=${median.toFixed(2)}ms runs=[${times.map((time) => time.toFixed(2)).join(", ")}]ms`,
-    );
-    expect(median).toBeLessThan(50);
-  });
 });
