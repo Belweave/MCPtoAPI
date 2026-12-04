@@ -21,8 +21,17 @@ import { SSEClientTransport } from "@modelcontextprotocol/sdk/client/sse.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { ElicitRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 import { createHash } from "node:crypto";
+import net from "node:net";
 
 const probeFetch = (url: string) => fetch(url).then(() => "unexpected", (error: unknown) => String(error));
+const probeNetConnect = (host: string) => {
+  try {
+    net.connect(80, host);
+    return "unexpected";
+  } catch (error) {
+    return String(error);
+  }
+};
 
 
 
@@ -330,7 +339,9 @@ describe("fixture zoo", () => {
       const failure = yield* Effect.scoped(Effect.gen(function* () {
         yield* noNetworkGuard;
         expect(globalThis.fetch).not.toBe(original);
-        return yield* Effect.promise(() => probeFetch("http://169.254.169.254/latest"));
+        const fetchFailure = yield* Effect.promise(() => probeFetch("http://169.254.169.254/latest"));
+        const socketFailure = probeNetConnect("169.254.169.254");
+        return `${fetchFailure}\n${socketFailure}`;
       }));
       expect(failure).toContain("169.254.169.254");
       expect(globalThis.fetch).toBe(original);
