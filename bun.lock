@@ -58,6 +58,11 @@
     "packages/gateway": {
       "name": "@mcptoapi/gateway",
       "version": "0.0.0",
+      "dependencies": {
+        "@mcptoapi/connector": "workspace:*",
+        "@mcptoapi/ir": "workspace:*",
+        "effect": "4.2.0",
+      },
     },
     "packages/ir": {
       "name": "@mcptoapi/ir",
