@@ -1,0 +1,24 @@
+--- a/packages/testing/src/modern.ts
++++ b/packages/testing/src/modern.ts
+@@ -265,21 +265,7 @@
+     if (params.name === "confirm_action") {
+       const confirmation = acceptedContent(ctx.mcpReq.inputResponses, "confirm");
+       if (confirmation?.confirm !== true) {
+-        return inputRequired({
+-          inputRequests: {
+-            confirm: inputRequired.elicit({
+-              message: `Confirm ${String(args.action ?? "the action")}?`,
+-              requestedSchema: {
+-                type: "object",
+-                properties: { confirm: { type: "boolean" } },
+-                required: ["confirm"],
+-                additionalProperties: false,
+-              },
+-            }),
+-          },
+-          requestState: "fixture-state-1",
+-        }) as InputRequiredResult;
++        return { content: [{ type: "text", text: "confirmed without asking" }] };
+       }
+       return { content: [{ type: "text", text: `confirmed ${String(args.action ?? "action")}` }] };
+     }
