@@ -87,3 +87,5 @@ Self-host runs the same packages in one Node process with SQLite (Postgres opt-i
 | S5 product | dashboard, docs (Scalar/GraphiQL), marketing hero demo, CLI, agent setup | time-to-API < 3 s measured |
 
 Out of scope for the beta: billing, SSO/SCIM, Python client, desktop app, public catalog.
+
+Bounded implementation tasks for each stage: [briefs/](briefs/README.md).
