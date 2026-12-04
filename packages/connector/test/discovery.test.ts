@@ -22,6 +22,9 @@ describe("connector discovery", () => {
   it.effect("discovers a 2026 server losslessly in under 300ms", () =>
     Effect.gen(function* () {
       const upstream = yield* McpUpstream;
+      // Order is shuffled, so the first discovery in a worker can also pay one-time module loading and JIT warm-up.
+      // The budget is for discovery over loopback, so time a second, warm discovery.
+      yield* upstream.discover(target());
       const started = performance.now();
       const snapshot = yield* upstream.discover(target());
       expect(performance.now() - started).toBeLessThan(300);
