@@ -4,7 +4,7 @@ description: API features light up only from capabilities the server advertised.
 icon: Layers
 ---
 
-MCP has a guaranteed core plus negotiated features. MCPtoAPI calls those features **facets**, grouped into tiers. `facetsOf` derives them only from advertised capabilities — never from a heuristic or a server name.
+MCP has a guaranteed core plus negotiated features. MCPtoAPI calls those features **facets**, grouped into tiers. `facetsOf` derives them only from advertised capabilities, never from a heuristic or a server name.
 
 | Tier | Facet group | Examples | Surface effect |
 | --- | --- | --- | --- |
@@ -22,4 +22,4 @@ This rule protects consumers. Generated documentation is a contract, not a hopef
 
 ## v1 scope
 
-v1 ships tiers 0 through 3 plus the Executor lens. The surface compiler interface is open, so additional surfaces — for example AsyncAPI or another language SDK — can consume the same snapshots without changing the IR.
+v1 ships tiers 0 through 3 plus the Executor lens. The surface compiler interface is open, so additional surfaces (for example AsyncAPI or another language SDK) can consume the same snapshots without changing the IR.

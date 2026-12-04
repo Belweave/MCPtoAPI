@@ -1,0 +1,4 @@
+{
+  "fails": "requires admin authentication before creating a stdio try project",
+  "why": "Models the dangerous mistake of exposing local-command stdio upstream creation without verifying the admin bearer token."
+}

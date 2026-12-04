@@ -1,0 +1,13 @@
+diff --git a/apps/server/src/try.ts b/apps/server/src/try.ts
+index fb7b140..392a3db 100644
+--- a/apps/server/src/try.ts
++++ b/apps/server/src/try.ts
+@@ -142,7 +142,7 @@ const tryHandler = (
+     const raw = object.url;
+     const rejection = command === undefined ? upstreamUrlRejection(raw) : undefined;
+     if (rejection !== undefined) return problem(400, "invalid-upstream-url", "Invalid MCP server URL", rejection);
+-    if (command === undefined && !admin && !options.allowPrivate && (yield* reachesPrivateNetwork(raw as string))) {
++    if (command === undefined && !admin && !options.allowPrivate && false) {
+       return problem(403, "private-upstream-admin-required", "This MCP server is on a private network",
+         "Unauthenticated /v1/try only reaches public hosts. Send the admin bearer token, or set MCPTOAPI_TRY_ALLOW_PRIVATE=1 on a server only you can reach.");
+     }

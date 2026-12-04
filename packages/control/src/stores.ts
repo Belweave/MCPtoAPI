@@ -68,6 +68,7 @@ interface ServerRow {
   readonly slug: string;
   readonly target_url: string;
   readonly transport: string | null;
+  readonly command_json: string | null;
   readonly snapshot_digest: string;
   readonly credential_mode: "none" | "shared" | "per-consumer";
   readonly created_at: number;
@@ -136,6 +137,11 @@ const rowsAs = <A>(rows: ReadonlyArray<unknown>): ReadonlyArray<A> => rows as Re
 const parseStringArray = (json: string | null): ReadonlyArray<string> | undefined =>
   json === null ? undefined : JSON.parse(json) as ReadonlyArray<string>;
 
+const parseCommand = (json: string | null): readonly [string, ...Array<string>] | undefined => {
+  const parsed = parseStringArray(json);
+  return parsed !== undefined && parsed.length > 0 ? parsed as readonly [string, ...Array<string>] : undefined;
+};
+
 const orgFromRow = (row: OrgRow): Org => ({
   id: row.org_id,
   slug: row.slug,
@@ -155,25 +161,33 @@ const projectFromRow = (row: ProjectRow): Project => ({
   updatedAt: row.updated_at,
 });
 
-const serverFromRow = (row: ServerRow): ProjectServer => ({
-  slug: row.slug,
-  url: row.target_url,
-  ...(row.transport === null ? {} : { transport: row.transport as NonNullable<ProjectServer["transport"]> }),
-  snapshotDigest: row.snapshot_digest,
-  credentialMode: row.credential_mode,
-  createdAt: row.created_at,
-  updatedAt: row.updated_at,
-});
-
-const gatewayServerFromRow = (row: ServerRow): GatewayProjectServer => ({
-  slug: row.slug,
-  target: {
+const serverFromRow = (row: ServerRow): ProjectServer => {
+  const command = parseCommand(row.command_json);
+  return {
+    slug: row.slug,
     url: row.target_url,
-    ...(row.transport === null ? {} : { transport: row.transport as NonNullable<UpstreamTarget["transport"]> }),
-  },
-  snapshotDigest: row.snapshot_digest,
-  credentialMode: row.credential_mode,
-});
+    ...(row.transport === null ? {} : { transport: row.transport as NonNullable<ProjectServer["transport"]> }),
+    ...(command === undefined ? {} : { command }),
+    snapshotDigest: row.snapshot_digest,
+    credentialMode: row.credential_mode,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+};
+
+const gatewayServerFromRow = (row: ServerRow): GatewayProjectServer => {
+  const command = parseCommand(row.command_json);
+  return {
+    slug: row.slug,
+    target: {
+      url: row.target_url,
+      ...(row.transport === null ? {} : { transport: row.transport as NonNullable<UpstreamTarget["transport"]> }),
+      ...(command === undefined ? {} : { command }),
+    },
+    snapshotDigest: row.snapshot_digest,
+    credentialMode: row.credential_mode,
+  };
+};
 
 const apiKeyMetadataFromRow = (row: ApiKeyRow): ApiKeyMetadata => {
   const allow = parseStringArray(row.allow_json);
@@ -487,9 +501,10 @@ const makeStores = Effect.gen(function* () {
     const now = yield* Clock.currentTimeMillis;
     yield* execInsert(sql`
       INSERT INTO project_servers (
-        org_id, project_id, slug, target_url, transport, snapshot_digest, credential_mode, created_at, updated_at
+        org_id, project_id, slug, target_url, transport, command_json, snapshot_digest, credential_mode, created_at, updated_at
       ) VALUES (
         ${orgId}, ${projectId}, ${input.slug}, ${input.url}, ${input.transport ?? null},
+        ${input.command === undefined ? null : JSON.stringify(input.command)},
         ${input.snapshotDigest}, ${input.credentialMode}, ${now}, ${now}
       )
     `.withoutTransform, "project server", input.slug);
@@ -501,6 +516,7 @@ const makeStores = Effect.gen(function* () {
       slug: input.slug,
       url: input.url,
       ...(input.transport === undefined ? {} : { transport: input.transport }),
+      ...(input.command === undefined ? {} : { command: input.command }),
       snapshotDigest: input.snapshotDigest,
       credentialMode: input.credentialMode,
       createdAt: now,
@@ -525,14 +541,15 @@ const makeStores = Effect.gen(function* () {
     const next = {
       target_url: input.url ?? current.target_url,
       transport: input.transport ?? current.transport,
+      command_json: input.command === undefined ? current.command_json : JSON.stringify(input.command),
       snapshot_digest: input.snapshotDigest ?? current.snapshot_digest,
       credential_mode: input.credentialMode ?? current.credential_mode,
     };
     const now = yield* Clock.currentTimeMillis;
     yield* exec(sql`
       UPDATE project_servers
-      SET target_url = ${next.target_url}, transport = ${next.transport}, snapshot_digest = ${next.snapshot_digest},
-          credential_mode = ${next.credential_mode}, updated_at = ${now}
+      SET target_url = ${next.target_url}, transport = ${next.transport}, command_json = ${next.command_json},
+          snapshot_digest = ${next.snapshot_digest}, credential_mode = ${next.credential_mode}, updated_at = ${now}
       WHERE org_id = ${orgId} AND project_id = ${projectId} AND slug = ${slug}
     `.withoutTransform);
     if (next.credential_mode !== "shared") {
@@ -575,9 +592,11 @@ const makeStores = Effect.gen(function* () {
       return yield* new DiscoveryUnavailable({ message: "McpUpstream is not provided to this control-plane host" });
     }
     const headers = yield* sharedHeadersFor(current);
+    const command = parseCommand(current.command_json);
     const target: UpstreamTarget = {
       url: current.target_url,
       ...(current.transport === null ? {} : { transport: current.transport as NonNullable<UpstreamTarget["transport"]> }),
+      ...(command === undefined ? {} : { command }),
       ...(Object.keys(headers).length === 0 ? {} : { headers }),
     };
     const snapshot = yield* upstream.value.discover(target).pipe(

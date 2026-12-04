@@ -42,6 +42,20 @@
     "apps/server": {
       "name": "@mcptoapi/server",
       "version": "0.0.0",
+      "dependencies": {
+        "@effect/platform-node": "4.2.0",
+        "@effect/sql-pg": "4.2.0",
+        "@mcptoapi/connector": "workspace:*",
+        "@mcptoapi/control": "workspace:*",
+        "@mcptoapi/gateway": "workspace:*",
+        "@mcptoapi/ir": "workspace:*",
+        "@mcptoapi/vault": "workspace:*",
+        "effect": "4.2.0",
+      },
+      "devDependencies": {
+        "@mcptoapi/testing": "workspace:*",
+        "@modelcontextprotocol/server": "2.4.0",
+      },
     },
     "apps/site": {
       "name": "@mcptoapi/site",
@@ -316,6 +330,8 @@
     "@effect/platform-node-shared": ["@effect/platform-node-shared@4.2.0", "", { "dependencies": { "@types/ws": "^8.18.2", "ws": "^8.23.1" }, "peerDependencies": { "effect": "^4.2.0" } }, "sha512-jDUwIMXXv+K0cGVg/3P/rFeDNbmPZw1gMwLBXIl8YWo4tExNtE2BI6fSpiFG2ivF8vQ80ee9IZZ0D2YMoTXIEg=="],
 
     "@effect/sql-d1": ["@effect/sql-d1@4.2.0", "", { "dependencies": { "@cloudflare/workers-types": "^5.20261128.1" }, "peerDependencies": { "effect": "^4.2.0" } }, "sha512-qsmn9m34NF6hSIlYTxQMtKd7Fe4MD3BRx9vNZjTWXeokaZ2HPY+7ej5u14YfiB8sE2xU+l3R9qG93cbsoP4dYA=="],
+
+    "@effect/sql-pg": ["@effect/sql-pg@4.2.0", "", { "peerDependencies": { "effect": "^4.2.0" } }, "sha512-NDVY4mmoD3xU2QYH7lfafWYPRkAKwsIJWjEY1bEl0FybMqrjDBs+/P2jxbSpH9yoPu7Luq8/E9b+4sAefelTzQ=="],
 
     "@effect/sql-sqlite-node": ["@effect/sql-sqlite-node@4.2.0", "", { "peerDependencies": { "effect": "^4.2.0" } }, "sha512-nfhXkslZZESO7jrLhMCxkZLcY1ebfzOsfUL/Jv0Us9Vctw/qmSGhHEuV2ZfZqJzogHpdDnACa2berUdblZdOMw=="],
 

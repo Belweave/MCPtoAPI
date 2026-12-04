@@ -1,0 +1,1 @@
+{ "fails": "never lets a pasted URL end the shell string it is embedded in", "why": "URL parsing keeps single quotes in queries; without escaping them, a pasted URL ends the -d '…' string and the user's agent runs whatever follows in its shell." }
